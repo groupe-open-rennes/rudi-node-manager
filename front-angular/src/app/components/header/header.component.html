@@ -1,0 +1,54 @@
+<header class="app-header-container">
+  <div class="app-header">
+    <div class="logo">
+      <img src="assets/logo.svg" alt="Logo" />
+    </div>
+
+    <nav class="nav-menu">
+      <ul>
+        <li>
+          <a routerLink="/home" routerLinkActive="active" class="header-item">
+            <mat-icon>home</mat-icon>
+            <span>{{ 'header.menu.catalogue' | translate }}</span>
+          </a>
+        </li>
+        <li>
+          <a routerLink="/home" routerLinkActive="active" class="header-item">
+            <mat-icon>view_list</mat-icon>
+            <span>{{ 'header.menu.licence' | translate }}</span>
+          </a>
+        </li>
+        <li>
+          <a routerLink="/home" routerLinkActive="active" class="header-item">
+            <mat-icon>remove_red_eye</mat-icon>
+            <span>{{ 'header.menu.visualisation' | translate }}</span>
+          </a>
+        </li>
+        <li>
+          <button mat-button [matMenuTriggerFor]="menu" class="header-item">
+            <mat-icon>settings</mat-icon>
+            <span>{{ 'header.menu.gestion.title' | translate }}</span>
+            <mat-icon class="arrowDropDown">arrow_drop_down</mat-icon>
+          </button>
+          <mat-menu #menu="matMenu">
+            <button mat-menu-item>
+              <a routerLink="/home" routerLinkActive="active">
+                {{ 'header.menu.gestion.submenu.metadonnees' | translate }}
+              </a>
+            </button>
+            <button mat-menu-item>
+              <a routerLink="/home" routerLinkActive="active">
+                {{ 'header.menu.gestion.submenu.producteurs' | translate }}
+              </a>
+            </button>
+            <button mat-menu-item>
+              <a routerLink="/home" routerLinkActive="active">
+                {{ 'header.menu.gestion.submenu.contacts' | translate }}
+              </a>
+            </button>
+          </mat-menu>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</header>

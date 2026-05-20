@@ -1,0 +1,27 @@
+{
+  "header": {
+    "menu": {
+      "catalogue": "Catalogue",
+      "licence": "Licence",
+      "visualisation": "Visualisation",
+      "gestion": {
+        "title": "Gestion",
+        "submenu": {
+          "metadonnees": "Métadonnées",
+          "producteurs": "Producteurs",
+          "contacts": "Contacts"
+        }
+      }
+    }
+  },
+  "footer": {
+    "licence": "CC-BY-SA",
+    "version": "© Rudi - Version : 3.3.12-SNAPSHOT",
+    "links": {
+      "documentation": "Documentation",
+      "cgu": "CGU",
+      "mentions_legales": "Mentions Légales",
+      "confidentialite": "Politique de confidentialité"
+    }
+  }
+}

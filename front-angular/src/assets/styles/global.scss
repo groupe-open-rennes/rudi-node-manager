@@ -1,0 +1,13 @@
+@use "./constantes" as *;
+@use "./matSnackbar.scss" as *;
+@use "./matMenu.scss" as *;
+@use "../fonts/Montserrat.css";
+@import "@angular/material/prebuilt-themes/deeppurple-amber.css";
+
+body,
+html {
+  padding: 0;
+  margin: 0;
+  background-color: $background-color;
+  font-family: "Montserrat";
+}
