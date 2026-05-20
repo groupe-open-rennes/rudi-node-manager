@@ -1,0 +1,36 @@
+<footer class="app-footer-container">
+  <div class="app-footer">
+    <div class="logo">
+      <img src="assets/logo.svg" alt="Logo" />
+      <div>
+        <p>{{ 'footer.licence' | translate }}</p>
+        <p>{{ 'footer.version' | translate }}</p>
+      </div>
+    </div>
+
+    <nav class="nav-menu">
+      <ul>
+        <li>
+          <a routerLink="/home" routerLinkActive="active" class="footer-item">
+            <span>{{ 'footer.links.documentation' | translate }}</span>
+          </a>
+        </li>
+        <li>
+          <a routerLink="/home" routerLinkActive="active" class="footer-item">
+            <span>{{ 'footer.links.cgu' | translate }}</span>
+          </a>
+        </li>
+        <li>
+          <a routerLink="/home" routerLinkActive="active" class="footer-item">
+            <span>{{ 'footer.links.mentions_legales' | translate }}</span>
+          </a>
+        </li>
+        <li>
+          <a routerLink="/home" routerLinkActive="active" class="footer-item">
+            <span>{{ 'footer.links.confidentialite' | translate }}</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</footer>
