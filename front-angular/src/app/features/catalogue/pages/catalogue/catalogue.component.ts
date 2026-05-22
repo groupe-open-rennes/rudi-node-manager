@@ -1,8 +1,8 @@
 import { Component } from '@angular/core'
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar'
-import { SnackBarService } from '@/app/core/services/snackbar.service'
-import { Level } from '@/app/shared/components/notification-template/notification-template.component'
-import { ButtonComponent } from '@/app/shared/components/button/button.component'
+import { SnackBarService } from '../../core/services/snackbar.service'
+import { Level } from '../../components/notification-template/notification-template.component'
+import { ButtonComponent } from '../../components/button/button.component'
 
 @Component({
   selector: 'app-catalogue',

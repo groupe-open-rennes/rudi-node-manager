@@ -1,13 +1,11 @@
 import { Injectable } from '@angular/core'
 import { BehaviorSubject } from 'rxjs'
-import { AuthService } from '@/app/core/auth/auth.service'
+import { AuthService } from './auth.service'
 import { HttpClient } from '@angular/common/http'
-import { API_ENDPOINTS } from '@/app/core/constantes/API_ENDPOINTS'
-import { ConnectedUser } from '@/app/core/models/user.type'
 
 @Injectable({ providedIn: 'root' })
 export class UserService {
-  private user$ = new BehaviorSubject<ConnectedUser | null>(null)
+  private user$ = new BehaviorSubject<any>(null)
 
   constructor(
     private http: HttpClient,
@@ -19,13 +17,25 @@ export class UserService {
   loadUser() {
     if (!this.auth.isLogged()) return
 
-    this.http.get<ConnectedUser>(API_ENDPOINTS.auth.userInfo).subscribe({
+    this.http.get('/api/front/user-info').subscribe({
       next: (user) => this.user$.next(user),
       error: () => this.user$.next(null),
     })
   }
 
+  get user() {
+    return this.user$.asObservable()
+  }
+
   get currentUser() {
     return this.user$.value
+  }
+
+  isAdmin(): boolean {
+    return this.currentUser?.roles?.some((role: string) => ['Admin', 'SuperAdmin'].includes(role))
+  }
+
+  isEditor(): boolean {
+    return this.currentUser?.roles?.some((role: string) => ['Admin', 'SuperAdmin', 'Editeur'].includes(role))
   }
 }

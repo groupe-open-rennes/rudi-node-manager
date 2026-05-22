@@ -1,0 +1,43 @@
+<div class="container">
+  <div class="safezone">
+    <div class="table-container">
+      <table class="user-table">
+
+        <thead>
+          <tr>
+            <th>Actions</th>
+            <th>ID</th>
+            <th>Nom</th>
+            <th>Email</th>
+            <th>Tag</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (user of users; track user.email) {
+          <tr>
+            <td class="actions">
+              <div>
+                <app-button icon="edit" variant="secondary" size="s" />
+                <app-button icon="key" variant="secondary" size="s" />
+                <app-button icon="delete" variant="secondary" size="s" />
+              </div>
+            </td>
+            <td>{{ user.id }}</td>
+            <td>{{ user.nom }}</td>
+            <td>{{ user.email }}</td>
+            <td>
+              @if (user.tag) {
+              <span class="tag">
+                {{ user.tag }}
+              </span>
+              }
+            </td>
+          </tr>
+          }
+        </tbody>
+
+      </table>
+    </div>
+  </div>
+</div>

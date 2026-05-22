@@ -1,29 +1,32 @@
 import { Routes } from '@angular/router'
+import { AuthGuard, NoAuthGuard } from './core/auth/auth.guard'
 
 export const routes: Routes = [
   {
-    path: '',
-    loadChildren: () => import('./features/catalogue/catalogue.routes').then((m) => m.catalogueRoutes),
+    path: 'login',
+    canActivate: [NoAuthGuard],
+    loadComponent: () => import('./pages/account/login/login.component').then((m) => m.LoginComponent),
   },
   {
-    path: 'auth',
-    loadChildren: () => import('./features/auth/auth.routes').then((m) => m.authRoutes),
+    path: 'register',
+    canActivate: [NoAuthGuard],
+    loadComponent: () => import('./pages/account/register/register.component').then((m) => m.RegisterComponent),
+  },
+  {
+    path: 'forgot-password',
+    canActivate: [NoAuthGuard],
+    loadComponent: () =>
+      import('./pages/account/forgotpassword/forgotpassword.component').then((m) => m.ForgotpasswordComponent),
+  },
+  {
+    path: '',
+    canActivate: [AuthGuard],
+    loadComponent: () => import('./pages/catalogue/catalogue.component').then((m) => m.CatalogueComponent),
   },
   {
     path: 'users',
-    loadChildren: () => import('./features/users/users.routes').then((m) => m.usersRoutes),
-  },
-  {
-    path: 'producers',
-    loadChildren: () => import('./features/producers/producers.routes').then((m) => m.producersRoutes),
-  },
-  {
-    path: 'licences',
-    loadChildren: () => import('./features/licences/licences.routes').then((m) => m.licencesRoutes),
-  },
-  {
-    path: 'metadata',
-    loadChildren: () => import('./features/metadata/metadata.routes').then((m) => m.metadataRoutes),
+    canActivate: [AuthGuard],
+    loadComponent: () => import('./pages/admin/users/users.component').then((m) => m.UsersComponent),
   },
   {
     path: '**',
