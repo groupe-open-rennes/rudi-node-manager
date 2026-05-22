@@ -11,6 +11,14 @@
           "producteurs": "Producteurs",
           "contacts": "Contacts"
         }
+      },
+      "admin": {
+        "title": "Admin",
+        "submenu": {
+          "cles": "Clés",
+          "utilisateurs": "Utilisateurs",
+          "rapports": "Rapports portail"
+        }
       }
     }
   },

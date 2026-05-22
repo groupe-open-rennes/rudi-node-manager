@@ -1,0 +1,57 @@
+<div class="container">
+  <div class="safezone">
+    <div class="card">
+      <div class="head">
+        <h1>S'inscrire</h1>
+        <p>
+          Vous avez déjà un compte ?
+          <span>
+            <a [routerLink]="'/login'">Se connecter</a>
+          </span>
+        </p>
+      </div>
+
+      <form class="form" (ngSubmit)="onSubmit()">
+
+        <div class="inputs">
+          <div class="input">
+            <mat-label>Nom</mat-label>
+            <input matInput [(ngModel)]="username" name="username" type="text" placeholder="Votre nom" />
+          </div>
+
+          <div class="input">
+            <mat-label>Email</mat-label>
+            <input matInput [(ngModel)]="email" name="email" type="email" placeholder="Votre email" />
+          </div>
+
+          <div class="input">
+            <mat-label>Mot de passe</mat-label>
+            <input matInput [(ngModel)]="password" name="password" type="password" placeholder="Votre mot de passe" />
+          </div>
+
+          <div class="input">
+            <mat-label>Confirmation du mot de passe</mat-label>
+            <input matInput [(ngModel)]="confirmPassword" name="confirmPassword" type="password"
+              placeholder="Votre mot de passe" />
+          </div>
+        </div>
+
+        @if (successMessage) {
+        <div class="message success">
+          <p>{{ successMessage }}</p>
+        </div>
+        } @else if (errorMessage) {
+        <div class="message error">
+          <p>{{ errorMessage }}</p>
+        </div>
+        }
+
+        <div class="actions">
+          <app-button text="S'inscrire" icon="login" variant="secondary" type="submit" size="l"></app-button>
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+</div>

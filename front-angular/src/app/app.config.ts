@@ -1,11 +1,12 @@
-import { HttpClient, provideHttpClient } from '@angular/common/http'
+import { provideHttpClient, withInterceptors } from '@angular/common/http'
 import { ApplicationConfig, provideZoneChangeDetection, importProvidersFrom } from '@angular/core'
 import { provideRouter } from '@angular/router'
 import { routes } from './app.routes'
 import { provideAnimations } from '@angular/platform-browser/animations'
 
-import { TranslateModule, TranslateLoader } from '@ngx-translate/core'
+import { TranslateModule } from '@ngx-translate/core'
 import { provideTranslateHttpLoader, TranslateHttpLoader } from '@ngx-translate/http-loader'
+import { AuthInterceptor } from './core/auth/auth.interceptor'
 
 export function HttpLoaderFactory() {
   return new TranslateHttpLoader()
@@ -16,7 +17,7 @@ export const appConfig: ApplicationConfig = {
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideAnimations(),
     provideRouter(routes),
-    provideHttpClient(),
+    provideHttpClient(withInterceptors([AuthInterceptor])),
     importProvidersFrom(
       TranslateModule.forRoot({
         loader: provideTranslateHttpLoader({

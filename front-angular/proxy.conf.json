@@ -1,0 +1,7 @@
+{
+  "/api": {
+    "target": "http://localhost:3000", // -> Car l'app react tourne sur le port 3000 (avec le back)
+    "secure": false,
+    "changeOrigin": true
+  }
+}
