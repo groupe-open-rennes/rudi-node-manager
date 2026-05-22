@@ -1,4 +1,5 @@
-<div style="height: 1000px; width: fit-content; margin: auto; margin-top: 150px;">
+<div style="height: 1000px; width: fit-content; margin-top: 150px; display: flex; flex-direction: column; gap: 10px;">
+  Tests :
   <button (click)="openSnackBar()">Afficher snackbar material</button>
   <button (click)="openSnackBarService(
     Level.SUCCESS,
@@ -12,4 +13,10 @@
     Level.INFO,
     'Custom Snackbar b fbezj fje fizeg re dfhbsdvfhue fhsd bkbar b fbezj fje fizeg re dfhbsdvfhukbar b fbezj fje fizeg re dfhbsdvfhuhf sdhfbhsdfsd hf sdhf sdbgfhsd bfhsd'
   )">Custom snackbar info</button>
+  <app-button text="Login" icon="login" variant="primary" size="s"></app-button>
+  <app-button text="Login" icon="login" variant="secondary" size="m"></app-button>
+  <app-button text="Login" icon="login" variant="outline" size="l"></app-button>
+  <app-button icon="login" variant="primary" size="s"></app-button>
+  <app-button icon="login" variant="secondary" size="m"></app-button>
+  <app-button icon="login" variant="outline" size="l"></app-button>
 </div>

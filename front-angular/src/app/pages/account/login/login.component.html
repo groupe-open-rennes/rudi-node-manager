@@ -1,0 +1,43 @@
+<div class="container">
+  <div class="safezone">
+    <div class="card">
+      <div class="head">
+        <h1>Se connecter</h1>
+        <p>
+          Vous n'avez pas encore de compte ?
+          <span>
+            <a [routerLink]="'/register'">S'inscrire</a>
+          </span>
+        </p>
+      </div>
+
+      <form class="form" (ngSubmit)="onSubmit()">
+
+        <div class="inputs">
+          <div class="input">
+            <mat-label>Email</mat-label>
+            <input matInput [(ngModel)]="email" name="email" type="email" placeholder="Votre email" />
+          </div>
+
+          <div class="input">
+            <mat-label>Mot de passe</mat-label>
+            <input matInput [(ngModel)]="password" name="password" type="password" placeholder="Votre mot de passe" />
+          </div>
+        </div>
+
+        @if (errorMessage) {
+        <div class="error">
+          <p>{{ errorMessage }}</p>
+        </div>
+        }
+
+        <div class="actions">
+          <app-button text="Se connecter" icon="login" variant="secondary" type="submit" size="l"></app-button>
+          <app-button text="Mot de passe oublié ?" variant="outline" size="l" route="/forgot-password"></app-button>
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+</div>
