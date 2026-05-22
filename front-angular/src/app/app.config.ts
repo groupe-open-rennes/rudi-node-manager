@@ -1,12 +1,12 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http'
 import { ApplicationConfig, provideZoneChangeDetection, importProvidersFrom } from '@angular/core'
 import { provideRouter } from '@angular/router'
-import { routes } from '@/app/app.routes'
+import { routes } from './app.routes'
 import { provideAnimations } from '@angular/platform-browser/animations'
 
 import { TranslateModule } from '@ngx-translate/core'
 import { provideTranslateHttpLoader, TranslateHttpLoader } from '@ngx-translate/http-loader'
-import { AuthInterceptor } from '@/app/core/auth/auth.interceptor'
+import { AuthInterceptor } from './core/auth/auth.interceptor'
 
 export function HttpLoaderFactory() {
   return new TranslateHttpLoader()

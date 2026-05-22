@@ -1,26 +1,7 @@
 {
-  "/manager/api": {
-    "target": "http://localhost:3032",
+  "/api": {
+    "target": "http://localhost:3000", // -> Car l'app react tourne sur le port 3000 (avec le back)
     "secure": false,
-    "pathRewrite": {
-      "^/manager": ""
-    },
-    "changeOrigin": true
-  },
-  "/storage/api": {
-    "target": "http://localhost:3031",
-    "secure": false,
-    "pathRewrite": {
-      "^/storage": ""
-    },
-    "changeOrigin": true
-  },
-  "/catalog/api": {
-    "target": "http://localhost:3030",
-    "secure": false,
-    "pathRewrite": {
-      "^/catalog": ""
-    },
     "changeOrigin": true
   }
 }

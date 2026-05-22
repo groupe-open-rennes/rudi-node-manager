@@ -1,0 +1,101 @@
+@use "../../../assets/styles/constantes" as *;
+
+.btn {
+  all: unset;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 500;
+  font-family: "Montserrat";
+  transition: all 0.2s ease;
+
+  &:focus-visible {
+    outline: 3px solid $primary-color;
+    outline-offset: 2px;
+  }
+
+  span {
+    white-space: nowrap;
+    font-family: "Montserrat";
+    font-weight: 600;
+  }
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    min-width: 20px;
+    height: 20px;
+    line-height: 20px;
+  }
+}
+
+.btn-primary {
+  background-color: $primary-color;
+  border: 1px solid $primary-color;
+  color: white;
+
+  &:hover {
+    background-color: rgba($primary-color, 0.8);
+    box-shadow: 0px 3px 5px 0px #00000025;
+  }
+}
+
+.btn-secondary {
+  background-color: $secondary-color;
+  border: 1px solid $secondary-color;
+  color: white;
+
+  &:hover {
+    background-color: rgba($secondary-color, 0.8);
+    box-shadow: 0px 3px 5px 0px #00000025;
+  }
+}
+
+.btn-outline {
+  background-color: $background-color;
+  border: 1px solid $border-color;
+  color: $text-dark;
+
+  &:hover {
+    background-color: #00000010;
+  }
+}
+
+.btn-s {
+  gap: 2px;
+  border-radius: 8px;
+}
+
+.btn-m {
+  gap: 6px;
+  border-radius: 11px;
+}
+
+.btn-l {
+  gap: 10px;
+  border-radius: 14px;
+}
+
+.btn-s.btn-text {
+  padding: 4px 6px;
+}
+
+.btn-s.btn-icon {
+  padding: 4px;
+}
+
+.btn-m.btn-text {
+  padding: 8px 12px;
+}
+
+.btn-m.btn-icon {
+  padding: 8px;
+}
+
+.btn-l.btn-text {
+  padding: 12px 16px;
+}
+
+.btn-l.btn-icon {
+  padding: 12px;
+}
