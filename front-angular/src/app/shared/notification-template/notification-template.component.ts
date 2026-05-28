@@ -51,7 +51,11 @@ function eventUrlComparator(e1: Event, e2: Event): boolean {
   standalone: true,
   templateUrl: './notification-template.component.html',
   styleUrls: ['./notification-template.component.scss'],
+<<<<<<<< HEAD:front-angular/src/app/shared/components/notification-template/notification-template.component.ts
   imports: [MatIcon, TranslateModule],
+========
+  imports: [MatIcon],
+>>>>>>>> c56772a (feat(front): RUDI-6482 - UsersTable(search/sort/actions), RGAA, UserHeaderMenu, ChangePassword):front-angular/src/app/shared/notification-template/notification-template.component.ts
 })
 export class NotificationTemplateComponent implements OnInit {
   /**

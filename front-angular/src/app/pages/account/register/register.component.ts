@@ -1,13 +1,15 @@
 import { Component } from '@angular/core'
-import { Router, RouterModule } from '@angular/router'
-import { ButtonComponent } from '../../../components/button/button.component'
+import { RouterModule } from '@angular/router'
+import { ButtonComponent } from '../../../shared/button/button.component'
 import { MatFormFieldModule } from '@angular/material/form-field'
 import { FormsModule } from '@angular/forms'
 import { HttpClient } from '@angular/common/http'
+import { MatIconModule } from '@angular/material/icon'
+import { FormInputComponent } from '../../../shared/form-input/form-input.component'
 
 @Component({
   selector: 'app-register',
-  imports: [RouterModule, ButtonComponent, MatFormFieldModule, FormsModule],
+  imports: [RouterModule, ButtonComponent, MatFormFieldModule, FormsModule, MatIconModule, FormInputComponent],
   templateUrl: './register.component.html',
   styleUrl: '../account.component.scss',
 })
@@ -19,10 +21,7 @@ export class RegisterComponent {
   errorMessage: string = ''
   successMessage: string = ''
 
-  constructor(
-    private http: HttpClient,
-    private router: Router
-  ) {}
+  constructor(private http: HttpClient) {}
 
   onSubmit() {
     this.errorMessage = ''

@@ -1,7 +1,9 @@
 <footer class="app-footer-container">
   <div class="app-footer">
     <div class="logo">
-      <img src="assets/logo.svg" alt="Logo" />
+      <a [routerLink]="'/'">
+        <img src="assets/logo.svg" alt="Logo RUDI" />
+      </a>
       <div>
         <p>{{ 'footer.licence' | translate }}</p>
         <p>{{ 'footer.version' | translate }}</p>
@@ -13,21 +15,6 @@
         <li>
           <a [routerLink]="'/'" routerLinkActive="active" class="footer-item">
             <span>{{ 'footer.links.documentation' | translate }}</span>
-          </a>
-        </li>
-        <li>
-          <a [routerLink]="'/'" routerLinkActive="active" class="footer-item">
-            <span>{{ 'footer.links.cgu' | translate }}</span>
-          </a>
-        </li>
-        <li>
-          <a [routerLink]="'/'" routerLinkActive="active" class="footer-item">
-            <span>{{ 'footer.links.mentions_legales' | translate }}</span>
-          </a>
-        </li>
-        <li>
-          <a [routerLink]="'/'" routerLinkActive="active" class="footer-item">
-            <span>{{ 'footer.links.confidentialite' | translate }}</span>
           </a>
         </li>
       </ul>

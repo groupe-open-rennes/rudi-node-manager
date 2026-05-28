@@ -1,19 +1,21 @@
 import { Component } from '@angular/core'
 import { Router, RouterModule } from '@angular/router'
-import { ButtonComponent } from '../../../components/button/button.component'
+import { ButtonComponent } from '../../../shared/button/button.component'
 import { MatFormFieldModule } from '@angular/material/form-field'
 import { HttpClient } from '@angular/common/http'
 import { AuthService } from '../../../core/auth/auth.service'
 import { FormsModule } from '@angular/forms'
+import { MatIconModule } from '@angular/material/icon'
+import { FormInputComponent } from '../../../shared/form-input/form-input.component'
 
 @Component({
   selector: 'app-login',
-  imports: [RouterModule, ButtonComponent, MatFormFieldModule, FormsModule],
+  imports: [RouterModule, ButtonComponent, MatFormFieldModule, FormsModule, MatIconModule, FormInputComponent],
   templateUrl: './login.component.html',
   styleUrl: '../account.component.scss',
 })
 export class LoginComponent {
-  email: string = ''
+  username: string = ''
   password: string = ''
   errorMessage: string = ''
 
@@ -29,7 +31,7 @@ export class LoginComponent {
       .post(
         '/api/front/login',
         {
-          username: this.email,
+          username: this.username,
           password: this.password,
         },
         { withCredentials: true }

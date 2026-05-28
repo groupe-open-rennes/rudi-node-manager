@@ -5,7 +5,7 @@ import {
   Data,
   Level,
   NotificationTemplateComponent,
-} from '@/app/shared/components/notification-template/notification-template.component'
+} from '../../shared/notification-template/notification-template.component'
 import { Observable, of } from 'rxjs'
 import { switchMap } from 'rxjs/operators'
 
@@ -92,7 +92,7 @@ export class SnackBarService {
     return this.translateService.get(i18nMessageKey).pipe(
       switchMap((translatedMessage) => {
         if (translatedMessage === i18nMessageKey) {
-          return this.translateService.get('common.accessibility.technicalError')
+          return this.translateService.get('error.technicalError')
         } else {
           return of(translatedMessage)
         }
