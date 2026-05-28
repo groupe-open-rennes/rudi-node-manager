@@ -1,7 +1,6 @@
 import { HttpClient } from '@angular/common/http'
 import { Component } from '@angular/core'
-import { AuthService } from '../../../core/auth/auth.service'
-import { NavigationEnd, Router } from '@angular/router'
+import { Router } from '@angular/router'
 import { UserService } from '../../../core/auth/user.service'
 import { Level } from '../../../shared/notification-template/notification-template.component'
 import { FormInputComponent } from '../../../shared/form-input/form-input.component'
@@ -9,10 +8,11 @@ import { ButtonComponent } from '../../../shared/button/button.component'
 import { FormsModule } from '@angular/forms'
 import { SnackBarService } from '../../../core/services/snackbar.service'
 import { MatIconModule } from '@angular/material/icon'
+import { TranslateModule, TranslateService } from '@ngx-translate/core'
 
 @Component({
   selector: 'app-change-password',
-  imports: [FormInputComponent, ButtonComponent, FormsModule, MatIconModule],
+  imports: [FormInputComponent, ButtonComponent, FormsModule, MatIconModule, TranslateModule],
   templateUrl: './change-password.component.html',
   styleUrl: '../account.component.scss',
 })
@@ -26,7 +26,8 @@ export class ChangePasswordComponent {
     private http: HttpClient,
     private user: UserService,
     private router: Router,
-    private readonly snackBarService: SnackBarService
+    private readonly snackBarService: SnackBarService,
+    private translate: TranslateService
   ) {}
 
   snackbar(message: string, level: Level): void {
@@ -37,7 +38,7 @@ export class ChangePasswordComponent {
     this.errorMessage = ''
     const currentUser = this.user.currentUser
     if (!currentUser) {
-      this.errorMessage = 'Utilisateur non chargé'
+      this.errorMessage = this.translate.instant('auth.changePassword.userNotLoaded')
       return
     }
     this.http
@@ -54,7 +55,7 @@ export class ChangePasswordComponent {
       .subscribe({
         next: () => {
           this.router.navigate(['/']).then(() => {
-            this.snackbar('Mot de passe modifié avec succès', Level.SUCCESS)
+            this.snackbar(this.translate.instant('auth.changePassword.success'), Level.SUCCESS)
           })
         },
         error: (err) => {
@@ -64,7 +65,7 @@ export class ChangePasswordComponent {
           } else if (error?.message) {
             this.errorMessage = error.message
           } else {
-            this.errorMessage = 'Erreur lors du changement de mot de passe'
+            this.errorMessage = this.translate.instant('auth.changePassword.error')
           }
         },
       })

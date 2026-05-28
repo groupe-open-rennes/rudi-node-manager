@@ -7,10 +7,19 @@ import { AuthService } from '../../../core/auth/auth.service'
 import { FormsModule } from '@angular/forms'
 import { MatIconModule } from '@angular/material/icon'
 import { FormInputComponent } from '../../../shared/form-input/form-input.component'
+import { TranslateModule, TranslateService } from '@ngx-translate/core'
 
 @Component({
   selector: 'app-login',
-  imports: [RouterModule, ButtonComponent, MatFormFieldModule, FormsModule, MatIconModule, FormInputComponent],
+  imports: [
+    RouterModule,
+    ButtonComponent,
+    MatFormFieldModule,
+    FormsModule,
+    MatIconModule,
+    FormInputComponent,
+    TranslateModule,
+  ],
   templateUrl: './login.component.html',
   styleUrl: '../account.component.scss',
 })
@@ -22,7 +31,8 @@ export class LoginComponent {
   constructor(
     private http: HttpClient,
     private auth: AuthService,
-    private router: Router
+    private router: Router,
+    private translate: TranslateService
   ) {}
 
   onSubmit() {
@@ -48,7 +58,7 @@ export class LoginComponent {
           } else if (error?.message) {
             this.errorMessage = error.message
           } else {
-            this.errorMessage = 'Erreur lors de la connexion'
+            this.errorMessage = this.translate.instant('auth.login.error')
           }
         },
       })

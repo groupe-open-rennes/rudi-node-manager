@@ -1,38 +1,38 @@
 <div class="container">
-  <div class="safezone">
-    <div class="card">
-      <div class="head">
-        <h1>Se connecter</h1>
-        <p>
-          Vous n'avez pas encore de compte ?
-          <span>
-            <a [routerLink]="'/register'">S'inscrire</a>
-          </span>
-        </p>
+  <div class="card">
+    <div class="head">
+      <h1>{{ 'auth.login.title' | translate }}</h1>
+      <p>
+        {{ 'auth.login.noAccount' | translate }}
+        <span>
+          <a [routerLink]="'/register'">{{ 'auth.login.registerLink' | translate }}</a>
+        </span>
+      </p>
+    </div>
+
+    <form class="form" (ngSubmit)="onSubmit()">
+
+      <div class="inputs">
+        <app-form-input [label]="'common.form.name' | translate" name="username" type="text" [(model)]="username"
+          [placeholder]="'common.form.namePlaceholder' | translate" autocomplete="username"></app-form-input>
+        <app-form-input [label]="'common.form.password' | translate" name="password" type="password"
+          [(model)]="password" [placeholder]="'common.form.passwordPlaceholder' | translate"
+          autocomplete="current-password"></app-form-input>
       </div>
 
-      <form class="form" (ngSubmit)="onSubmit()">
+      @if (errorMessage) {
+      <div class="error" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <p>{{ errorMessage }}</p>
+      </div>
+      }
 
-        <div class="inputs">
-          <app-form-input label="Nom" name="username" type="text" [(model)]="username" placeholder="Votre nom"
-            autocomplete="username"></app-form-input>
-          <app-form-input label="Mot de passe" name="password" type="password" [(model)]="password"
-            placeholder="Votre mot de passe" autocomplete="current-password"></app-form-input>
-        </div>
+      <div class="actions">
+        <app-button [text]="'auth.login.submit' | translate" icon="login" variant="secondary" type="submit"
+          size="l"></app-button>
+      </div>
 
-        @if (errorMessage) {
-        <div class="error" role="alert">
-          <mat-icon aria-hidden="true">error_outline</mat-icon>
-          <p>{{ errorMessage }}</p>
-        </div>
-        }
+    </form>
 
-        <div class="actions">
-          <app-button text="Se connecter" icon="login" variant="secondary" type="submit" size="l"></app-button>
-        </div>
-
-      </form>
-
-    </div>
   </div>
 </div>

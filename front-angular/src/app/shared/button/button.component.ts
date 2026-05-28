@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, isDevMode, OnInit, Output } from '@angular/core'
+import { Component, EventEmitter, Input, Output } from '@angular/core'
 import { Router } from '@angular/router'
 import { MatIconModule } from '@angular/material/icon'
 import { NgClass } from '@angular/common'
@@ -10,12 +10,13 @@ import { NgClass } from '@angular/common'
   templateUrl: './button.component.html',
   styleUrl: './button.component.scss',
 })
-export class ButtonComponent implements OnInit {
+export class ButtonComponent {
   constructor(private router: Router) {}
 
   @Input() text?: string
   @Input() icon?: string
   @Input() ariaLabel?: string
+
   @Input() variant: 'primary' | 'secondary' | 'outline' | 'header' | 'danger' = 'primary'
   @Input() type: 'button' | 'submit' = 'button'
   @Input() size: 's' | 'm' | 'l' = 'm'
@@ -23,15 +24,6 @@ export class ButtonComponent implements OnInit {
   @Input() route?: string
 
   @Output() clicked = new EventEmitter<void>()
-
-  ngOnInit(): void {
-    if (isDevMode() && this.icon && !this.text && !this.ariaLabel) {
-      console.error(
-        `[RGAA 11.9] <app-button> avec icon="${this.icon}" n'a ni "text" ni "ariaLabel". ` +
-          `Un bouton icône-seule doit avoir un ariaLabel pour être accessible.`
-      )
-    }
-  }
 
   onClick() {
     if (this.route) {

@@ -9,10 +9,11 @@ import { DialogManageUserComponent } from './dialog-manage-user/dialog-manage-us
 import { User } from '../../../core/auth/user.service'
 import { MatIconModule } from '@angular/material/icon'
 import { FormsModule } from '@angular/forms'
+import { TranslateModule, TranslateService } from '@ngx-translate/core'
 
 @Component({
   selector: 'app-users',
-  imports: [ButtonComponent, MatIconModule, FormsModule],
+  imports: [ButtonComponent, MatIconModule, FormsModule, TranslateModule],
   templateUrl: './users.component.html',
   styleUrl: './users.component.scss',
 })
@@ -26,7 +27,8 @@ export class UsersComponent {
   constructor(
     private http: HttpClient,
     private dialog: MatDialog,
-    private readonly snackBarService: SnackBarService
+    private readonly snackBarService: SnackBarService,
+    private translate: TranslateService
   ) {}
 
   ngOnInit(): void {
@@ -58,7 +60,7 @@ export class UsersComponent {
         },
         error: (err) => {
           this.loading = false
-          this.snackbar('Erreur lors du chargement des users', Level.ERROR)
+          this.snackbar(this.translate.instant('users.feedback.loadError'), Level.ERROR)
           console.error(err)
         },
       })
@@ -99,11 +101,14 @@ export class UsersComponent {
       .subscribe({
         next: () => {
           this.fetchUsers()
-          this.snackbar(`Utilisateur "${user.username}" supprimé.`, Level.SUCCESS)
+          this.snackbar(
+            this.translate.instant('users.feedback.deleteSuccess', { username: user.username }),
+            Level.SUCCESS
+          )
         },
         error: (err) => {
           console.error(err)
-          this.snackbar('Erreur lors de la suppression.', Level.ERROR)
+          this.snackbar(this.translate.instant('users.feedback.deleteError'), Level.ERROR)
         },
       })
   }
@@ -111,10 +116,10 @@ export class UsersComponent {
   openDeleteDialog(user: User) {
     const dialogRef = this.dialog.open(DialogComponent, {
       data: {
-        title: "Supprimer l'utilisateur",
-        message: `Voulez-vous vraiment supprimer l'utilisateur "${user.username}" ?`,
-        confirmText: 'Supprimer',
-        cancelText: 'Annuler',
+        title: this.translate.instant('users.dialog.delete.title'),
+        message: this.translate.instant('users.dialog.delete.message', { username: user.username }),
+        confirmText: this.translate.instant('users.dialog.delete.confirm'),
+        cancelText: this.translate.instant('common.actions.cancel'),
         isDanger: true,
       },
     })
@@ -139,11 +144,14 @@ export class UsersComponent {
       )
       .subscribe({
         next: () => {
-          this.snackbar(`Mot de passe réinitialisé pour "${user.username}".`, Level.SUCCESS)
+          this.snackbar(
+            this.translate.instant('users.feedback.resetSuccess', { username: user.username }),
+            Level.SUCCESS
+          )
         },
         error: (err) => {
           console.error(err)
-          this.snackbar('Erreur lors de la réinitialisation.', Level.ERROR)
+          this.snackbar(this.translate.instant('users.feedback.resetError'), Level.ERROR)
         },
       })
   }
@@ -151,10 +159,10 @@ export class UsersComponent {
   openResetPasswordDialog(user: User) {
     const dialogRef = this.dialog.open(DialogComponent, {
       data: {
-        title: 'Réinitialiser le mot de passe',
-        message: `Voulez-vous vraiment réinitialiser le mot de passe de "${user.username}" ?`,
-        confirmText: 'Réinitialiser',
-        cancelText: 'Annuler',
+        title: this.translate.instant('users.dialog.resetPassword.title'),
+        message: this.translate.instant('users.dialog.resetPassword.message', { username: user.username }),
+        confirmText: this.translate.instant('users.dialog.resetPassword.confirm'),
+        cancelText: this.translate.instant('common.actions.cancel'),
       },
     })
 
