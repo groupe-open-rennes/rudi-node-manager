@@ -7,6 +7,7 @@ import { BreakpointObserverService, MediaSize } from '../../core/services/breakp
 import { Observable } from 'rxjs'
 import { distinctUntilChanged, skip, take } from 'rxjs/operators'
 import { MatIcon } from '@angular/material/icon'
+import { TranslateModule } from '@ngx-translate/core'
 
 export interface Data {
   /** Any translated string or HTML message */
@@ -50,7 +51,7 @@ function eventUrlComparator(e1: Event, e2: Event): boolean {
   standalone: true,
   templateUrl: './notification-template.component.html',
   styleUrls: ['./notification-template.component.scss'],
-  imports: [MatIcon],
+  imports: [MatIcon, TranslateModule],
 })
 export class NotificationTemplateComponent implements OnInit {
   /**

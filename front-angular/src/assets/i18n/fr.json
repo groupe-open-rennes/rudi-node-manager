@@ -1,4 +1,36 @@
 {
+  "common": {
+    "actions": {
+      "cancel": "Annuler",
+      "save": "Enregistrer",
+      "confirm": "Confirmer",
+      "edit": "Modifier",
+      "delete": "Supprimer",
+      "add": "Ajouter",
+      "reset": "Réinitialiser",
+      "close": "Fermer"
+    },
+    "form": {
+      "name": "Nom",
+      "email": "Email",
+      "password": "Mot de passe",
+      "confirmPassword": "Confirmation du mot de passe",
+      "namePlaceholder": "Votre nom",
+      "emailPlaceholder": "Votre email",
+      "passwordPlaceholder": "Votre mot de passe",
+      "confirmPasswordPlaceholder": "Confirmez votre mot de passe"
+    },
+    "accessibility": {
+      "showPassword": "Afficher le mot de passe",
+      "hidePassword": "Masquer le mot de passe",
+      "closeNotification": "Fermer la notification",
+      "skipToContent": "Aller au contenu principal"
+    },
+    "sort": {
+      "ascending": "Tri croissant",
+      "descending": "Tri décroissant"
+    }
+  },
   "header": {
     "menu": {
       "catalogue": "Catalogue",
@@ -19,6 +51,11 @@
           "utilisateurs": "Utilisateurs",
           "rapports": "Rapports portail"
         }
+      },
+      "user": {
+        "menu": "Menu utilisateur",
+        "changePassword": "Mot de passe",
+        "logout": "Se déconnecter"
       }
     }
   },
@@ -27,6 +64,97 @@
     "version": "© Rudi - Version : 3.3.12-SNAPSHOT",
     "links": {
       "documentation": "Documentation"
+    }
+  },
+  "auth": {
+    "login": {
+      "title": "Se connecter",
+      "noAccount": "Vous n'avez pas encore de compte ?",
+      "registerLink": "S'inscrire",
+      "submit": "Se connecter",
+      "error": "Erreur lors de la connexion"
+    },
+    "register": {
+      "title": "S'inscrire",
+      "hasAccount": "Vous avez déjà un compte ?",
+      "loginLink": "Se connecter",
+      "submit": "S'inscrire",
+      "success": "Compte créé. Contactez l'administrateur pour la validation de votre compte",
+      "error": "Erreur lors de la création du compte"
+    },
+    "changePassword": {
+      "title": "Changer de mot de passe",
+      "oldPassword": "Mot de passe actuel",
+      "oldPasswordPlaceholder": "Votre ancien mot de passe",
+      "newPassword": "Nouveau mot de passe",
+      "newPasswordPlaceholder": "Votre nouveau mot de passe",
+      "confirmPasswordPlaceholder": "Confirmez votre nouveau mot de passe",
+      "submit": "Modifier",
+      "userNotLoaded": "Utilisateur non chargé",
+      "success": "Mot de passe modifié avec succès",
+      "error": "Erreur lors du changement de mot de passe"
+    }
+  },
+  "users": {
+    "title": "Liste des utilisateurs",
+    "search": {
+      "label": "Rechercher un utilisateur",
+      "placeholder": "Rechercher un utilisateur"
+    },
+    "add": "Ajouter un utilisateur",
+    "table": {
+      "id": "ID",
+      "name": "Nom",
+      "email": "Email",
+      "roles": "Rôles",
+      "actions": "Actions"
+    },
+    "actions": {
+      "edit": "Modifier {{ username }}",
+      "resetPassword": "Réinitialiser le mot de passe de {{ username }}",
+      "delete": "Supprimer {{ username }}"
+    },
+    "dialog": {
+      "delete": {
+        "title": "Supprimer l'utilisateur",
+        "message": "Voulez-vous vraiment supprimer l'utilisateur \"{{ username }}\" ?",
+        "confirm": "Supprimer"
+      },
+      "resetPassword": {
+        "title": "Réinitialiser le mot de passe",
+        "message": "Voulez-vous vraiment réinitialiser le mot de passe de \"{{ username }}\" ?",
+        "confirm": "Réinitialiser"
+      },
+      "manage": {
+        "titleAdd": "Ajouter un utilisateur",
+        "titleEdit": "Modifier l'utilisateur",
+        "rolesLabel": "Rôles",
+        "rolesPlaceholder": "Sélection des rôles"
+      }
+    },
+    "feedback": {
+      "loadError": "Erreur lors du chargement des utilisateurs",
+      "deleteSuccess": "Utilisateur \"{{ username }}\" supprimé.",
+      "deleteError": "Erreur lors de la suppression.",
+      "resetSuccess": "Mot de passe réinitialisé pour \"{{ username }}\".",
+      "resetError": "Erreur lors de la réinitialisation.",
+      "saveSuccessCreated": "Utilisateur \"{{ username }}\" créé.",
+      "saveSuccessEdited": "Utilisateur \"{{ username }}\" modifié.",
+      "saveError": "Erreur lors de l'opération."
+    },
+    "roles": {
+      "admin": {
+        "name": "Admin",
+        "description": "Administration, création et validation des comptes"
+      },
+      "editeur": {
+        "name": "Editeur",
+        "description": "Édition et suppression des métadonnées"
+      },
+      "lecteur": {
+        "name": "Lecteur",
+        "description": "Lecture seule des métadonnées"
+      }
     }
   }
 }

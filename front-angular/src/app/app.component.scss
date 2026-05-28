@@ -1,5 +1,13 @@
 @use "../assets/styles/constantes.scss" as *;
 
+.container {
+  margin: auto;
+  max-width: $max-width;
+  padding: 30px 10px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
 .skip-link {
   position: absolute;
   top: -40px;
@@ -14,10 +22,4 @@
   &:focus {
     top: 0;
   }
-}
-
-.container {
-  margin: auto;
-  max-width: $max-width;
-  padding: 0px 10px;
 }

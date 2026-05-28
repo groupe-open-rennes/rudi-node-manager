@@ -1,11 +1,12 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core'
 import { ButtonComponent } from '../button/button.component'
 import { FormsModule } from '@angular/forms'
+import { TranslateModule } from '@ngx-translate/core'
 
 @Component({
   selector: 'app-form-input',
   standalone: true,
-  imports: [ButtonComponent, FormsModule],
+  imports: [ButtonComponent, FormsModule, TranslateModule],
   templateUrl: './form-input.component.html',
   styleUrl: './form-input.component.scss',
 })
@@ -18,7 +19,7 @@ export class FormInputComponent {
   @Input() label: string | null = null
   @Input() type: 'text' | 'email' | 'password' = 'text'
   @Input() name!: string
-  @Input() placeholder: string = 'Entrez votre texte'
+  @Input() placeholder?: string
   @Input() autocomplete?: string
   @Input() errorMessage?: string
 
