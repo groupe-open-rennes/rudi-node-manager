@@ -51,13 +51,14 @@
         li {
           .footer-item {
             all: unset;
+            display: inline-flex;
             text-decoration: none;
             color: $secondary-color;
-            font-size: 14px;
+            font-size: 15px;
             padding: 6px 0;
             position: relative;
             transition: all 0.2s ease;
-            font-weight: 500;
+            font-weight: 600;
             cursor: pointer;
             display: flex;
             align-items: center;
@@ -68,6 +69,17 @@
               outline-offset: 2px;
               border-radius: 12px;
               transition: none;
+            }
+
+            mat-icon {
+              font-size: 20px;
+              width: 20px;
+              height: 20px;
+              line-height: 20px;
+            }
+
+            .arrowDropDown {
+              margin-left: -4px;
             }
           }
 

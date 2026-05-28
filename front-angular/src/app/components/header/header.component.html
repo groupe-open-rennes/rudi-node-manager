@@ -57,7 +57,7 @@
         @if (user.currentUser; as currentUser) {
         <li>
           <app-button mat-button [matMenuTriggerFor]="menuUser" icon="person" variant="primary"
-            [ariaLabel]="'Menu utilisateur : ' + currentUser.username" />
+            [ariaLabel]="'header.menu.user.menu' | translate" />
           <mat-menu #menuUser="matMenu">
             <div class="userinfo">
               <span class="title">{{currentUser.username}}</span>
@@ -71,8 +71,10 @@
               </div>
               }
             </div>
-            <app-button icon="edit" text="Mot de passe" variant="header" size="s" route="/change-password" />
-            <app-button icon="person" text="Se déconnecter" variant="header" size="s" (clicked)="logout()" />
+            <app-button icon="edit" [text]="'header.menu.user.changePassword' | translate" variant="header" size="s"
+              route="/change-password" />
+            <app-button icon="person" [text]="'header.menu.user.logout' | translate" variant="header" size="s"
+              (clicked)="logout()" />
           </mat-menu>
         </li>
         }

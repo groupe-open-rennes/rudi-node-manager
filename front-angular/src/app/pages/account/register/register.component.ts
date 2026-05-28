@@ -6,10 +6,19 @@ import { FormsModule } from '@angular/forms'
 import { HttpClient } from '@angular/common/http'
 import { MatIconModule } from '@angular/material/icon'
 import { FormInputComponent } from '../../../shared/form-input/form-input.component'
+import { TranslateModule, TranslateService } from '@ngx-translate/core'
 
 @Component({
   selector: 'app-register',
-  imports: [RouterModule, ButtonComponent, MatFormFieldModule, FormsModule, MatIconModule, FormInputComponent],
+  imports: [
+    RouterModule,
+    ButtonComponent,
+    MatFormFieldModule,
+    FormsModule,
+    MatIconModule,
+    FormInputComponent,
+    TranslateModule,
+  ],
   templateUrl: './register.component.html',
   styleUrl: '../account.component.scss',
 })
@@ -21,7 +30,10 @@ export class RegisterComponent {
   errorMessage: string = ''
   successMessage: string = ''
 
-  constructor(private http: HttpClient) {}
+  constructor(
+    private http: HttpClient,
+    private translate: TranslateService
+  ) {}
 
   onSubmit() {
     this.errorMessage = ''
@@ -36,7 +48,7 @@ export class RegisterComponent {
 
       .subscribe({
         next: () => {
-          this.successMessage = "Compte créé. Contactez l'administrateur pour la validation de votre compte"
+          this.successMessage = this.translate.instant('auth.register.success')
         },
         error: (err) => {
           const error = err?.error
@@ -45,7 +57,7 @@ export class RegisterComponent {
           } else if (error?.message) {
             this.errorMessage = error.message
           } else {
-            this.errorMessage = 'Erreur lors de la création du compte'
+            this.errorMessage = this.translate.instant('auth.register.error')
           }
         },
       })

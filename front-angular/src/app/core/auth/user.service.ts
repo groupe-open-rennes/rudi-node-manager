@@ -6,15 +6,9 @@ import { API_ENDPOINTS } from '@/app/core/constantes/API_ENDPOINTS'
 import { ConnectedUser } from '@/app/core/models/user.type'
 
 export enum Role {
-  ADMIN = 'Admin',
+  ADMIN = 'Admin', // TODO : Je mets aussi SuperAdmin ? Non visible dans /api/secu/roles/ mais /api/secu/roles/SuperAdmin existe (pareil pour Moniteur).
   EDITEUR = 'Editeur',
   LECTEUR = 'Lecteur',
-}
-
-export const RoleDescription: Record<Role, string> = {
-  [Role.ADMIN]: 'Administration, création et validation des comptes',
-  [Role.EDITEUR]: 'Édition et suppression des métadonnées',
-  [Role.LECTEUR]: 'Lecture seule des métadonnées',
 }
 
 export interface User {
