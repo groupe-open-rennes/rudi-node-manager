@@ -1,6 +1,5 @@
 import { NgClass } from '@angular/common'
 import { Component, Inject, OnInit, SecurityContext } from '@angular/core'
-import { MatLabel } from '@angular/material/form-field'
 import { MAT_SNACK_BAR_DATA, MatSnackBarRef } from '@angular/material/snack-bar'
 import { DomSanitizer } from '@angular/platform-browser'
 import { Event, Router } from '@angular/router'
@@ -51,7 +50,7 @@ function eventUrlComparator(e1: Event, e2: Event): boolean {
   standalone: true,
   templateUrl: './notification-template.component.html',
   styleUrls: ['./notification-template.component.scss'],
-  imports: [MatLabel, MatIcon],
+  imports: [MatIcon],
 })
 export class NotificationTemplateComponent implements OnInit {
   /**
@@ -59,6 +58,7 @@ export class NotificationTemplateComponent implements OnInit {
    */
   mediaSize!: MediaSize
   readonly data?: Data
+  readonly Level = Level
 
   constructor(
     @Inject(MAT_SNACK_BAR_DATA) data: string | Data,

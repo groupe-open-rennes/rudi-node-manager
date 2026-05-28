@@ -1,43 +1,87 @@
 <div class="container">
   <div class="safezone">
+    <div class="settings">
+      <div class="searchbar" role="search">
+        <mat-icon aria-hidden="true">search</mat-icon>
+        <label for="searchUser" class="sr-only">Rechercher un utilisateur</label>
+        <input id="searchUser" type="text" placeholder="Rechercher un utilisateur" [(ngModel)]="searchName" />
+      </div>
+      <app-button icon="person_add" text="Ajouter un utilisateur" (clicked)="openAddUserDialog()" />
+    </div>
     <div class="table-container">
-      <table class="user-table">
+      @if (!loading) {
+      <table class="user-table" aria-label="Liste des utilisateurs">
 
         <thead>
           <tr>
+            <th [attr.aria-sort]="sortField === 'id' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'">
+              <button class="sort-btn" (click)="sortUsers('id')">
+                <span>ID</span>
+                @if(sortField === 'id') {
+                <mat-icon aria-hidden="true">{{arrowDirection}}</mat-icon>
+                <span class="sr-only">{{ sortDirection === 'asc' ? 'Tri croissant' : 'Tri décroissant' }}</span>
+                }
+              </button>
+            </th>
+            <th
+              [attr.aria-sort]="sortField === 'username' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'">
+              <button class="sort-btn" (click)="sortUsers('username')">
+                <span>Nom</span>
+                @if(sortField === 'username') {
+                <mat-icon aria-hidden="true">{{arrowDirection}}</mat-icon>
+                <span class="sr-only">{{ sortDirection === 'asc' ? 'Tri croissant' : 'Tri décroissant' }}</span>
+                }
+              </button>
+            </th>
+            <th
+              [attr.aria-sort]="sortField === 'email' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'">
+              <button class="sort-btn" (click)="sortUsers('email')">
+                <span>Email</span>
+                @if(sortField === 'email') {
+                <mat-icon aria-hidden="true">{{arrowDirection}}</mat-icon>
+                <span class="sr-only">{{ sortDirection === 'asc' ? 'Tri croissant' : 'Tri décroissant' }}</span>
+                }
+              </button>
+            </th>
+            <th>Rôles</th>
             <th>Actions</th>
-            <th>ID</th>
-            <th>Nom</th>
-            <th>Email</th>
-            <th>Tag</th>
           </tr>
         </thead>
 
         <tbody>
-          @for (user of users; track user.email) {
+          @for (user of filteredSortedUsers; track user.email) {
           <tr>
-            <td class="actions">
-              <div>
-                <app-button icon="edit" variant="secondary" size="s" />
-                <app-button icon="key" variant="secondary" size="s" />
-                <app-button icon="delete" variant="secondary" size="s" />
-              </div>
-            </td>
             <td>{{ user.id }}</td>
-            <td>{{ user.nom }}</td>
+            <td>{{ user.username }}</td>
             <td>{{ user.email }}</td>
             <td>
-              @if (user.tag) {
-              <span class="tag">
-                {{ user.tag }}
-              </span>
+              @if (user.roles?.length) {
+              <div class="roles">
+                @for (role of user.roles; track role) {
+                <span class="role">
+                  {{ role }}
+                </span>
+                }
+              </div>
               }
+            </td>
+            <td class="actions">
+              <div>
+                <app-button icon="edit" variant="secondary" size="s" [ariaLabel]="'Modifier ' + user.username"
+                  (clicked)="openEditUserDialog(user)" />
+                <app-button icon="key" variant="secondary" size="s"
+                  [ariaLabel]="'Réinitialiser le mot de passe de ' + user.username"
+                  (clicked)="openResetPasswordDialog(user)" />
+                <app-button icon="delete" variant="secondary" size="s" [ariaLabel]="'Supprimer ' + user.username"
+                  (clicked)="openDeleteDialog(user)" />
+              </div>
             </td>
           </tr>
           }
         </tbody>
 
       </table>
+      }
     </div>
   </div>
 </div>
