@@ -14,26 +14,21 @@
       <form class="form" (ngSubmit)="onSubmit()">
 
         <div class="inputs">
-          <div class="input">
-            <mat-label>Email</mat-label>
-            <input matInput [(ngModel)]="email" name="email" type="email" placeholder="Votre email" />
-          </div>
-
-          <div class="input">
-            <mat-label>Mot de passe</mat-label>
-            <input matInput [(ngModel)]="password" name="password" type="password" placeholder="Votre mot de passe" />
-          </div>
+          <app-form-input label="Nom" name="username" type="text" [(model)]="username" placeholder="Votre nom"
+            autocomplete="username"></app-form-input>
+          <app-form-input label="Mot de passe" name="password" type="password" [(model)]="password"
+            placeholder="Votre mot de passe" autocomplete="current-password"></app-form-input>
         </div>
 
         @if (errorMessage) {
-        <div class="error">
+        <div class="error" role="alert">
+          <mat-icon aria-hidden="true">error_outline</mat-icon>
           <p>{{ errorMessage }}</p>
         </div>
         }
 
         <div class="actions">
           <app-button text="Se connecter" icon="login" variant="secondary" type="submit" size="l"></app-button>
-          <app-button text="Mot de passe oublié ?" variant="outline" size="l" route="/forgot-password"></app-button>
         </div>
 
       </form>

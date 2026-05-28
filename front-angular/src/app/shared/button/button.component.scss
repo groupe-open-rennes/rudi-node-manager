@@ -19,14 +19,6 @@
     font-family: "Montserrat";
     font-weight: 600;
   }
-
-  mat-icon {
-    font-size: 20px;
-    width: 20px;
-    min-width: 20px;
-    height: 20px;
-    line-height: 20px;
-  }
 }
 
 .btn-primary {
@@ -61,19 +53,74 @@
   }
 }
 
+.btn-header {
+  color: $secondary-color;
+  width: -webkit-fill-available;
+
+  &:hover {
+    background-color: #00000010;
+  }
+}
+
+.btn-danger {
+  background-color: $error-color;
+  border: 1px solid $error-color;
+  color: white;
+
+  &:hover {
+    box-shadow: 0px 3px 5px 0px #00000025;
+  }
+}
+
 .btn-s {
   gap: 2px;
   border-radius: 8px;
+
+  span {
+    font-size: 14px;
+  }
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    min-width: 18px;
+    height: 18px;
+    line-height: 18px;
+  }
 }
 
 .btn-m {
   gap: 6px;
   border-radius: 11px;
+
+  span {
+    font-size: 16px;
+  }
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    min-width: 20px;
+    height: 20px;
+    line-height: 20px;
+  }
 }
 
 .btn-l {
   gap: 10px;
   border-radius: 14px;
+
+  span {
+    font-size: 18px;
+  }
+
+  mat-icon {
+    font-size: 22px;
+    width: 22px;
+    min-width: 22px;
+    height: 22px;
+    line-height: 22px;
+  }
 }
 
 .btn-s.btn-text {

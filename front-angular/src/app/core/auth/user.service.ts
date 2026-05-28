@@ -3,6 +3,25 @@ import { BehaviorSubject } from 'rxjs'
 import { AuthService } from './auth.service'
 import { HttpClient } from '@angular/common/http'
 
+export enum Role {
+  ADMIN = 'Admin',
+  EDITEUR = 'Editeur',
+  LECTEUR = 'Lecteur',
+}
+
+export const RoleDescription: Record<Role, string> = {
+  [Role.ADMIN]: 'Administration, création et validation des comptes',
+  [Role.EDITEUR]: 'Édition et suppression des métadonnées',
+  [Role.LECTEUR]: 'Lecture seule des métadonnées',
+}
+
+export interface User {
+  id: string
+  username: string
+  email: string
+  roles: Role[] | null
+}
+
 @Injectable({ providedIn: 'root' })
 export class UserService {
   private user$ = new BehaviorSubject<any>(null)
@@ -23,19 +42,7 @@ export class UserService {
     })
   }
 
-  get user() {
-    return this.user$.asObservable()
-  }
-
   get currentUser() {
     return this.user$.value
-  }
-
-  isAdmin(): boolean {
-    return this.currentUser?.roles?.some((role: string) => ['Admin', 'SuperAdmin'].includes(role))
-  }
-
-  isEditor(): boolean {
-    return this.currentUser?.roles?.some((role: string) => ['Admin', 'SuperAdmin', 'Editeur'].includes(role))
   }
 }

@@ -5,7 +5,7 @@ import {
   Data,
   Level,
   NotificationTemplateComponent,
-} from '../../components/notification-template/notification-template.component'
+} from '../../shared/notification-template/notification-template.component'
 import { Observable, of } from 'rxjs'
 import { switchMap } from 'rxjs/operators'
 

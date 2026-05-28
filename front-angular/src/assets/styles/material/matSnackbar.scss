@@ -1,3 +1,5 @@
+@use "../constantes" as *;
+
 .custom-snackbar.mat-mdc-snack-bar-container {
   margin-top: 75px;
 
@@ -17,8 +19,8 @@
 
 .custom-snackbar.snackbar-info {
   .mat-mdc-snackbar-surface {
-    background-color: #2196f3;
-    box-shadow: 0px 3px 20px 5px #2196f380;
+    background-color: $secondary-color;
+    box-shadow: 0px 3px 20px 5px rgba($secondary-color, 0.5);
   }
 }
 
