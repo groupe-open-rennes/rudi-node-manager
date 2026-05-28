@@ -1,0 +1,19 @@
+<div class="input">
+  @if (label) {
+  <label [for]="name">{{ label }}</label>
+  }
+  <div [class]="classContainer">
+    <input [id]="name" [ngModel]="model" (ngModelChange)="onModelChange($event)" [name]="name" [type]="finalType"
+      [placeholder]="placeholder" [attr.autocomplete]="autocomplete"
+      [attr.aria-describedby]="errorMessage ? name + '-error' : null" />
+    @if (type === 'password') {
+    <app-button [icon]="hidePassword ? 'visibility' : 'visibility_off'"
+      [ariaLabel]="hidePassword ? 'Afficher le mot de passe' : 'Masquer le mot de passe'" variant="outline" size="s"
+      (clicked)="hidePassword = !hidePassword">
+    </app-button>
+    }
+  </div>
+  @if (errorMessage) {
+  <span [id]="name + '-error'" class="field-error" role="alert">{{ errorMessage }}</span>
+  }
+</div>

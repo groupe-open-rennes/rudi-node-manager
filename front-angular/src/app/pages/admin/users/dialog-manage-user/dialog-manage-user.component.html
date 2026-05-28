@@ -1,0 +1,29 @@
+<app-dialog [data]="dialogData" [onConfirm]="handleConfirm.bind(this)" [onCancel]="handleCancel.bind(this)">
+  <div class="form">
+    <app-form-input label="Nom" name="username" type="text" [(model)]="username" placeholder="Nom"></app-form-input>
+    <app-form-input label="Email" name="email" type="email" [(model)]="email" placeholder="Email"></app-form-input>
+
+    <div class="input">
+      <mat-label>Rôles</mat-label>
+
+      <mat-form-field>
+        <mat-select [(ngModel)]="roles" multiple placeholder="Selection des rôles">
+
+          <mat-select-trigger>
+            {{ roles.length>0 ? roles.join(', ') : '' }}
+          </mat-select-trigger>
+
+          @for (role of availableRoles; track role) {
+          <mat-option [value]="role">
+            <div class="item">
+              <p class="title">{{ role }}</p>
+              <p class="description">{{ RoleDescription[role] }}</p>
+            </div>
+          </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+  </div>
+</app-dialog>
