@@ -23,10 +23,6 @@
       flex-direction: row !important;
       gap: 5px !important;
       align-items: center !important;
-
-      ::ng-deep button {
-        width: stretch !important;
-      }
     }
   }
 }
