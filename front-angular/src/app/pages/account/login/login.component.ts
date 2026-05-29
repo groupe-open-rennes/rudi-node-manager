@@ -39,7 +39,7 @@ export class LoginComponent {
     this.errorMessage = ''
     this.http
       .post(
-        '/api/front/login',
+        '/manager/api/front/login',
         {
           username: this.username,
           password: this.password,

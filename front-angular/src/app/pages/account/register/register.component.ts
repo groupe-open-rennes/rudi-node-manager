@@ -39,7 +39,7 @@ export class RegisterComponent {
     this.errorMessage = ''
     this.successMessage = ''
     this.http
-      .post('/api/front/register', {
+      .post('/manager/api/front/register', {
         username: this.username,
         email: this.email,
         password: this.password,

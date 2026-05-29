@@ -30,7 +30,7 @@ export class UserService {
   loadUser() {
     if (!this.auth.isLogged()) return
 
-    this.http.get('/api/front/user-info').subscribe({
+    this.http.get('/manager/api/front/user-info').subscribe({
       next: (user) => this.user$.next(user),
       error: () => {
         this.user$.next(null)
