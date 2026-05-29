@@ -2,11 +2,11 @@ import { Component } from '@angular/core'
 import { MatIconModule } from '@angular/material/icon'
 import { MatMenuModule } from '@angular/material/menu'
 import { TranslateModule } from '@ngx-translate/core'
-import { ButtonComponent } from '../../shared/button/button.component'
+import { ButtonComponent } from '@/app/shared/components/button/button.component'
 import { Router, RouterModule } from '@angular/router'
-import { AuthService } from '../../core/auth/auth.service'
+import { AuthService } from '@/app/core/auth/auth.service'
 import { HttpClient } from '@angular/common/http'
-import { UserService } from '../../core/auth/user.service'
+import { UserService } from '@/app/core/auth/user.service'
 
 @Component({
   selector: 'app-header',

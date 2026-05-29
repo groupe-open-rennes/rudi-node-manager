@@ -1,7 +1,7 @@
 import { Component, Inject, Input, Optional } from '@angular/core'
 import { MatButtonModule } from '@angular/material/button'
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog'
-import { ButtonComponent } from '../button/button.component'
+import { ButtonComponent } from '@/app/shared/components/button/button.component'
 
 export interface ConfirmDialogData {
   title: string
