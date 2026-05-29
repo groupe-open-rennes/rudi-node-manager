@@ -1,11 +1,11 @@
 import { Component } from '@angular/core'
 import { RouterModule } from '@angular/router'
-import { ButtonComponent } from '../../../shared/button/button.component'
+import { ButtonComponent } from '@/app/shared/components/button/button.component'
 import { MatFormFieldModule } from '@angular/material/form-field'
 import { FormsModule } from '@angular/forms'
 import { HttpClient } from '@angular/common/http'
 import { MatIconModule } from '@angular/material/icon'
-import { FormInputComponent } from '../../../shared/form-input/form-input.component'
+import { FormInputComponent } from '@/app/shared/components/form-input/form-input.component'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
 
 @Component({
