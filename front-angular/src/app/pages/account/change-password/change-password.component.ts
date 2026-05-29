@@ -43,7 +43,7 @@ export class ChangePasswordComponent {
     }
     this.http
       .put(
-        '/api/front/change-password',
+        '/manager/api/front/change-password',
         {
           username: currentUser.username,
           password: this.oldPassword,

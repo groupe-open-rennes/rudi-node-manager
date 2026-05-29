@@ -28,7 +28,7 @@ export class HeaderComponent {
       this.auth.logout()
       this.router.navigate(['/login'])
     }
-    this.http.get('/api/front/logout', { withCredentials: true }).subscribe({
+    this.http.get('/manager/api/front/logout', { withCredentials: true }).subscribe({
       next: action,
       error: action,
     })
