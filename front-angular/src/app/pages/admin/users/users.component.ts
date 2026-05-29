@@ -50,7 +50,7 @@ export class UsersComponent {
   fetchUsers() {
     this.loading = true
     this.http
-      .get<User[]>('/api/secu/users', {
+      .get<User[]>('/manager/api/secu/users', {
         withCredentials: true,
       })
       .subscribe({
@@ -95,7 +95,7 @@ export class UsersComponent {
   // Delete User
   deleteUser(user: User): void {
     this.http
-      .delete(`/api/secu/users/${user.id}`, {
+      .delete(`/manager/api/secu/users/${user.id}`, {
         withCredentials: true,
       })
       .subscribe({
@@ -135,7 +135,7 @@ export class UsersComponent {
   resetUserPassword(user: User): void {
     this.http
       .put(
-        `/api/secu/users/${user.id}/reset-password`,
+        `/manager/api/secu/users/${user.id}/reset-password`,
         {},
         {
           withCredentials: true,
