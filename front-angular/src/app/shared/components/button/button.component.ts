@@ -20,14 +20,12 @@ export class ButtonComponent {
   @Input() variant: 'primary' | 'secondary' | 'outline' | 'header' | 'danger' = 'primary'
   @Input() type: 'button' | 'submit' = 'button'
   @Input() size: 's' | 'm' | 'l' = 'm'
-  @Input() disabled: boolean = false
 
   @Input() route?: string
 
   @Output() clicked = new EventEmitter<void>()
 
   onClick() {
-    if (this.disabled) return
     if (this.route) {
       this.router.navigate([this.route])
     } else {

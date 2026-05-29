@@ -1,8 +1,0 @@
-<button [attr.type]="type" [ngClass]="classes" (click)="onClick()" [attr.aria-label]="ariaLabel ?? text">
-  @if (icon) {
-  <mat-icon aria-hidden="true">{{ icon }}</mat-icon>
-  }
-  @if (text) {
-  <span>{{ text }}</span>
-  }
-</button>

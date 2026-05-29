@@ -14,7 +14,7 @@
           </a>
         </li>
         <li>
-          <a [routerLink]="'/licences'" routerLinkActive="active" class="header-item">
+          <a [routerLink]="'/'" routerLinkActive="active" class="header-item">
             <mat-icon aria-hidden="true">view_list</mat-icon>
             <span>{{ 'header.menu.licence' | translate }}</span>
           </a>
@@ -33,11 +33,12 @@
           </button>
           <mat-menu #menuGestion="matMenu">
             <app-button [text]=" 'header.menu.gestion.submenu.metadonnees' | translate" variant="header" size="s"
-              route="/metadata" />
+              route="/" />
             <app-button [text]=" 'header.menu.gestion.submenu.producteurs' | translate" variant="header" size="s"
-              route="/producers" />
+              route="/" />
             <app-button [text]=" 'header.menu.gestion.submenu.contacts' | translate" variant="header" size="s"
               route="/" />
+
           </mat-menu>
         </li>
         <li>
@@ -71,7 +72,7 @@
               }
             </div>
             <app-button icon="edit" [text]="'header.menu.user.changePassword' | translate" variant="header" size="s"
-              route="/auth/change-password" />
+              route="/change-password" />
             <app-button icon="person" [text]="'header.menu.user.logout' | translate" variant="header" size="s"
               (clicked)="logout()" />
           </mat-menu>
