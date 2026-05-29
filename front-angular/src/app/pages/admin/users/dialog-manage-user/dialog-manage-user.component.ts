@@ -76,8 +76,8 @@ export class DialogManageUserComponent {
 
     const request =
       this.data.mode === 'edit'
-        ? this.http.put('/api/secu/users', newUser, { withCredentials: true })
-        : this.http.post('/api/secu/users', newUser, { withCredentials: true })
+        ? this.http.put('/manager/api/secu/users', newUser, { withCredentials: true })
+        : this.http.post('/manager/api/secu/users', newUser, { withCredentials: true })
 
     request.subscribe({
       next: () => {
