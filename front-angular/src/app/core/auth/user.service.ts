@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core'
 import { BehaviorSubject } from 'rxjs'
-import { AuthService } from './auth.service'
+import { AuthService } from '@/app/core/auth/auth.service'
 import { HttpClient } from '@angular/common/http'
 
 export enum Role {
