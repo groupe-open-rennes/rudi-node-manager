@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core'
 import { HttpClient } from '@angular/common/http'
 import { Observable } from 'rxjs'
+import { User } from '@/app/core/auth/user.service'
 import { API_ENDPOINTS } from '@/app/core/constantes/API_ENDPOINTS'
-import { User } from '../models/user.type'
 
 @Injectable({ providedIn: 'root' })
 export class UsersService {
