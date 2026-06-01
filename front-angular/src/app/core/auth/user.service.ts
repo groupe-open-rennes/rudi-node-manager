@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core'
 import { BehaviorSubject } from 'rxjs'
 import { AuthService } from '@/app/core/auth/auth.service'
 import { HttpClient } from '@angular/common/http'
+import { API_ENDPOINTS } from '@/app/core/constantes/API_ENDPOINTS'
 
 export enum Role {
   ADMIN = 'Admin', // TODO : Je mets aussi SuperAdmin ? Non visible dans /api/secu/roles/ mais /api/secu/roles/SuperAdmin existe (pareil pour Moniteur).
@@ -30,7 +31,7 @@ export class UserService {
   loadUser() {
     if (!this.auth.isLogged()) return
 
-    this.http.get('/manager/api/front/user-info').subscribe({
+    this.http.get(API_ENDPOINTS.auth.userInfo).subscribe({
       next: (user) => this.user$.next(user),
       error: () => this.user$.next(null),
     })

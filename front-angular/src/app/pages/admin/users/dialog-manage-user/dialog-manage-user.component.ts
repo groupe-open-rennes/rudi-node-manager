@@ -9,9 +9,9 @@ import { MatOptionModule } from '@angular/material/core'
 import { MatSelectModule } from '@angular/material/select'
 import { SnackBarService } from '@/app/core/services/snackbar.service'
 import { Level } from '@/app/shared/components/notification-template/notification-template.component'
-import { HttpClient } from '@angular/common/http'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
 import { LowerCasePipe } from '@angular/common'
+import { UsersService } from '@/app/core/services/users.service'
 
 type Mode = 'add' | 'edit'
 
@@ -42,7 +42,7 @@ export class DialogManageUserComponent {
   constructor(
     private dialogRef: MatDialogRef<DialogManageUserComponent, boolean>,
     @Inject(MAT_DIALOG_DATA) public data: { user?: User; mode: Mode },
-    private http: HttpClient,
+    private usersService: UsersService,
     private readonly snackBarService: SnackBarService,
     private translate: TranslateService
   ) {
@@ -75,9 +75,7 @@ export class DialogManageUserComponent {
     }
 
     const request =
-      this.data.mode === 'edit'
-        ? this.http.put('/manager/api/secu/users', newUser, { withCredentials: true })
-        : this.http.post('/manager/api/secu/users', newUser, { withCredentials: true })
+      this.data.mode === 'edit' ? this.usersService.updateUser(newUser as User) : this.usersService.createUser(newUser)
 
     request.subscribe({
       next: () => {
