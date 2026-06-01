@@ -1,6 +1,5 @@
 import { Component } from '@angular/core'
 import { ButtonComponent } from '@/app/shared/components/button/button.component'
-import { HttpClient } from '@angular/common/http'
 import { DialogComponent } from '@/app/shared/components/dialog/dialog.component'
 import { MatDialog } from '@angular/material/dialog'
 import { SnackBarService } from '@/app/core/services/snackbar.service'
@@ -10,6 +9,7 @@ import { User } from '@/app/core/auth/user.service'
 import { MatIconModule } from '@angular/material/icon'
 import { FormsModule } from '@angular/forms'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
+import { UsersService } from '@/app/core/services/users.service'
 
 @Component({
   selector: 'app-users',
@@ -25,7 +25,7 @@ export class UsersComponent {
   searchName = ''
 
   constructor(
-    private http: HttpClient,
+    private usersService: UsersService,
     private dialog: MatDialog,
     private readonly snackBarService: SnackBarService,
     private translate: TranslateService
@@ -49,21 +49,17 @@ export class UsersComponent {
   // Fetch & Sort Users
   fetchUsers() {
     this.loading = true
-    this.http
-      .get<User[]>('/manager/api/secu/users', {
-        withCredentials: true,
-      })
-      .subscribe({
-        next: (res) => {
-          this.users = res
-          this.loading = false
-        },
-        error: (err) => {
-          this.loading = false
-          this.snackbar(this.translate.instant('users.feedback.loadError'), Level.ERROR)
-          console.error(err)
-        },
-      })
+    this.usersService.getUsers().subscribe({
+      next: (res) => {
+        this.users = res
+        this.loading = false
+      },
+      error: (err) => {
+        this.loading = false
+        this.snackbar(this.translate.instant('users.feedback.loadError'), Level.ERROR)
+        console.error(err)
+      },
+    })
   }
 
   sortUsers(field: 'id' | 'username' | 'email') {
@@ -94,23 +90,19 @@ export class UsersComponent {
 
   // Delete User
   deleteUser(user: User): void {
-    this.http
-      .delete(`/manager/api/secu/users/${user.id}`, {
-        withCredentials: true,
-      })
-      .subscribe({
-        next: () => {
-          this.fetchUsers()
-          this.snackbar(
-            this.translate.instant('users.feedback.deleteSuccess', { username: user.username }),
-            Level.SUCCESS
-          )
-        },
-        error: (err) => {
-          console.error(err)
-          this.snackbar(this.translate.instant('users.feedback.deleteError'), Level.ERROR)
-        },
-      })
+    this.usersService.deleteUser(user.id).subscribe({
+      next: () => {
+        this.fetchUsers()
+        this.snackbar(
+          this.translate.instant('users.feedback.deleteSuccess', { username: user.username }),
+          Level.SUCCESS
+        )
+      },
+      error: (err) => {
+        console.error(err)
+        this.snackbar(this.translate.instant('users.feedback.deleteError'), Level.ERROR)
+      },
+    })
   }
 
   openDeleteDialog(user: User) {
@@ -133,27 +125,15 @@ export class UsersComponent {
 
   // Reset User Password
   resetUserPassword(user: User): void {
-    this.http
-      .put(
-        `/manager/api/secu/users/${user.id}/reset-password`,
-        {},
-        {
-          withCredentials: true,
-          responseType: 'text',
-        }
-      )
-      .subscribe({
-        next: () => {
-          this.snackbar(
-            this.translate.instant('users.feedback.resetSuccess', { username: user.username }),
-            Level.SUCCESS
-          )
-        },
-        error: (err) => {
-          console.error(err)
-          this.snackbar(this.translate.instant('users.feedback.resetError'), Level.ERROR)
-        },
-      })
+    this.usersService.resetPassword(user.id).subscribe({
+      next: () => {
+        this.snackbar(this.translate.instant('users.feedback.resetSuccess', { username: user.username }), Level.SUCCESS)
+      },
+      error: (err) => {
+        console.error(err)
+        this.snackbar(this.translate.instant('users.feedback.resetError'), Level.ERROR)
+      },
+    })
   }
 
   openResetPasswordDialog(user: User) {

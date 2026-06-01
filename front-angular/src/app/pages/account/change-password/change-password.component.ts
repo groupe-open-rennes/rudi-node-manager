@@ -1,4 +1,3 @@
-import { HttpClient } from '@angular/common/http'
 import { Component } from '@angular/core'
 import { Router } from '@angular/router'
 import { UserService } from '@/app/core/auth/user.service'
@@ -9,6 +8,7 @@ import { FormsModule } from '@angular/forms'
 import { SnackBarService } from '@/app/core/services/snackbar.service'
 import { MatIconModule } from '@angular/material/icon'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
+import { AccountService } from '@/app/core/services/account.service'
 
 @Component({
   selector: 'app-change-password',
@@ -23,7 +23,7 @@ export class ChangePasswordComponent {
   errorMessage: string = ''
 
   constructor(
-    private http: HttpClient,
+    private accountService: AccountService,
     private user: UserService,
     private router: Router,
     private readonly snackBarService: SnackBarService,
@@ -41,17 +41,8 @@ export class ChangePasswordComponent {
       this.errorMessage = this.translate.instant('auth.changePassword.userNotLoaded')
       return
     }
-    this.http
-      .put(
-        '/manager/api/front/change-password',
-        {
-          username: currentUser.username,
-          password: this.oldPassword,
-          newPassword: this.newPassword,
-          confirmNewPassword: this.confirmPassword,
-        },
-        { withCredentials: true }
-      )
+    this.accountService
+      .changePassword(currentUser.username, this.oldPassword, this.newPassword, this.confirmPassword)
       .subscribe({
         next: () => {
           this.router.navigate(['/']).then(() => {
