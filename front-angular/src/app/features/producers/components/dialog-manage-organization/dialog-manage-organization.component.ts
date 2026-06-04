@@ -1,9 +1,9 @@
-import { Component, Inject, inject, OnInit } from '@angular/core'
+import { Component, Inject } from '@angular/core'
 import { ConfirmDialogData, DialogComponent } from '@/app/shared/components/dialog/dialog.component'
 import { FormInputComponent } from '@/app/shared/components/form/input/input.component'
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog'
 import { Organization } from '@/app/core/models/organization.type'
-import { OrganizationsStore } from '@/app/core/stores/organizations.store'
+import { OrganizationsService } from '@/app/core/services/organizations.service'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
 import { SnackBarService } from '@/app/core/services/snackbar.service'
 import { Level } from '@/app/shared/components/notification-template/notification-template.component'
@@ -13,22 +13,14 @@ import { v4 as uuidv4 } from 'uuid'
 
 type Mode = 'add' | 'edit'
 
-export interface ManageOrganizationDialogData {
-  organization?: Organization
-  mode: Mode
-}
-
 @Component({
   selector: 'app-dialog-manage-organization',
   standalone: true,
   imports: [DialogComponent, FormInputComponent, TranslateModule, TextareaComponent, FormsModule],
-  providers: [OrganizationsStore],
   templateUrl: './dialog-manage-organization.component.html',
   styleUrl: './dialog-manage-organization.component.scss',
 })
-export class DialogManageOrganizationComponent implements OnInit {
-  protected readonly store = inject(OrganizationsStore)
-
+export class DialogManageOrganizationComponent {
   organization_id: string = ''
   organization_name: string = ''
   organization_caption: string = ''
@@ -43,10 +35,11 @@ export class DialogManageOrganizationComponent implements OnInit {
   }
 
   constructor(
-    private readonly dialogRef: MatDialogRef<DialogManageOrganizationComponent, boolean>,
-    @Inject(MAT_DIALOG_DATA) public data: ManageOrganizationDialogData,
+    private dialogRef: MatDialogRef<DialogManageOrganizationComponent, boolean>,
+    @Inject(MAT_DIALOG_DATA) public data: { organization?: Organization; mode: Mode },
+    private organizationsService: OrganizationsService,
     private readonly snackBarService: SnackBarService,
-    private readonly translate: TranslateService
+    private translate: TranslateService
   ) {
     if (this.data.mode === 'edit' && this.data.organization) {
       this.organization_id = this.data.organization.organization_id
@@ -81,8 +74,8 @@ export class DialogManageOrganizationComponent implements OnInit {
 
     const request =
       this.data.mode === 'edit'
-        ? this.store.updateOrganization(newOrganization)
-        : this.store.createOrganization(newOrganization)
+        ? this.organizationsService.updateOrganization(newOrganization)
+        : this.organizationsService.createOrganization(newOrganization)
 
     request.subscribe({
       next: () => {

@@ -4,19 +4,6 @@ import { AuthService } from '@/app/core/auth/auth.service'
 import { HttpClient } from '@angular/common/http'
 import { API_ENDPOINTS } from '@/app/core/constantes/API_ENDPOINTS'
 
-export enum Role {
-  ADMIN = 'Admin', // TODO : Je mets aussi SuperAdmin ? Non visible dans /api/secu/roles/ mais /api/secu/roles/SuperAdmin existe (pareil pour Moniteur).
-  EDITEUR = 'Editeur',
-  LECTEUR = 'Lecteur',
-}
-
-export interface User {
-  id: string
-  username: string
-  email: string
-  roles: Role[] | null
-}
-
 @Injectable({ providedIn: 'root' })
 export class UserService {
   private user$ = new BehaviorSubject<any>(null)

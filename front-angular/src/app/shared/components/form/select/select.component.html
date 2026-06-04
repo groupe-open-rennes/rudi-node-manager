@@ -3,8 +3,8 @@
   <label>{{ label }} @if (required) {<span class="required-marker" aria-hidden="true">*</span>}</label>
   }
   <mat-form-field>
-    <mat-select [ngModel]="selectModel" (ngModelChange)="onModelChange($event)" [multiple]="multiple"
-      [placeholder]="placeholder" [required]="required">
+    <mat-select [ngModel]="model" (ngModelChange)="onModelChange($event)" multiple [placeholder]="placeholder"
+      [required]="required">
 
       <mat-select-trigger>
         {{ triggerText }}

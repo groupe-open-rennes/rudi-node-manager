@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core'
+import { Component } from '@angular/core'
 import { ButtonComponent } from '@/app/shared/components/button/button.component'
 import { DialogComponent } from '@/app/shared/components/dialog/dialog.component'
 import { MatDialog } from '@angular/material/dialog'
@@ -9,30 +9,30 @@ import { User } from '@/app/core/models/user.type'
 import { MatIconModule } from '@angular/material/icon'
 import { FormsModule } from '@angular/forms'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
-import { UsersStore } from '@/app/core/stores/users.store'
+import { UsersService } from '@/app/core/services/users.service'
 
 @Component({
   selector: 'app-users',
   imports: [ButtonComponent, MatIconModule, FormsModule, TranslateModule],
   templateUrl: './users.component.html',
   styleUrl: './users.component.scss',
-  providers: [UsersStore],
 })
 export class UsersComponent {
-  protected readonly store = inject(UsersStore)
-
+  users: User[] = []
+  loading: boolean = false
   sortField: 'id' | 'username' | 'email' = 'id'
   sortDirection: 'asc' | 'desc' = 'asc'
   search = ''
 
   constructor(
+    private usersService: UsersService,
     private dialog: MatDialog,
     private readonly snackBarService: SnackBarService,
     private translate: TranslateService
   ) {}
 
   ngOnInit(): void {
-    this.store.fetchUsers()
+    this.fetchUsers()
   }
 
   snackbar(message: string, level: Level): void {
@@ -40,7 +40,26 @@ export class UsersComponent {
   }
 
   get arrowDirection(): string {
-    return this.sortDirection === 'asc' ? 'north' : 'south'
+    if (this.sortDirection === 'asc') {
+      return 'north'
+    }
+    return 'south'
+  }
+
+  // Fetch & Sort Users
+  fetchUsers() {
+    this.loading = true
+    this.usersService.getUsers().subscribe({
+      next: (res) => {
+        this.users = res
+        this.loading = false
+      },
+      error: (err) => {
+        this.loading = false
+        this.snackbar(this.translate.instant('users.feedback.loadError'), Level.ERROR)
+        console.error(err)
+      },
+    })
   }
 
   sortUsers(field: 'id' | 'username' | 'email') {
@@ -53,7 +72,7 @@ export class UsersComponent {
   }
 
   get filteredSortedUsers(): User[] {
-    let result = this.store.users()
+    let result = this.users
     if (this.search != '') {
       const search = this.search.toLowerCase()
       result = result.filter(
@@ -76,9 +95,9 @@ export class UsersComponent {
 
   // Delete User
   deleteUser(user: User): void {
-    this.store.deleteUser(user).subscribe({
+    this.usersService.deleteUser(user.id).subscribe({
       next: () => {
-        this.store.fetchUsers()
+        this.fetchUsers()
         this.snackbar(
           this.translate.instant('users.feedback.deleteSuccess', { username: user.username }),
           Level.SUCCESS
@@ -111,7 +130,7 @@ export class UsersComponent {
 
   // Reset User Password
   resetUserPassword(user: User): void {
-    this.store.resetPassword(user).subscribe({
+    this.usersService.resetPassword(user.id).subscribe({
       next: () => {
         this.snackbar(this.translate.instant('users.feedback.resetSuccess', { username: user.username }), Level.SUCCESS)
       },
@@ -147,7 +166,7 @@ export class UsersComponent {
 
     dialogRef.afterClosed().subscribe((runAction: boolean) => {
       if (runAction) {
-        this.store.fetchUsers()
+        this.fetchUsers()
       }
     })
   }
@@ -160,7 +179,7 @@ export class UsersComponent {
 
     dialogRef.afterClosed().subscribe((runAction: boolean) => {
       if (runAction) {
-        this.store.fetchUsers()
+        this.fetchUsers()
       }
     })
   }

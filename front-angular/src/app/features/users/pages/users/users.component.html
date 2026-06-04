@@ -1,19 +1,16 @@
 <div class="container">
   <div class="settings">
-    <div class="settings-top">
-      <div class="searchbar" role="search">
-        <mat-icon aria-hidden="true">search</mat-icon>
-        <label for="searchUser" class="sr-only">{{ 'users.search.label' | translate }}</label>
-        <input id="searchUser" type="text" [placeholder]="'users.search.placeholder' | translate"
-          [(ngModel)]="search" />
-      </div>
-      <app-button icon="person_add" [text]="'users.add' | translate" (clicked)="openAddUserDialog()" />
+    <div class="searchbar" role="search">
+      <mat-icon aria-hidden="true">search</mat-icon>
+      <label for="searchUser" class="sr-only">{{ 'users.search.label' | translate }}</label>
+      <input id="searchUser" type="text" [placeholder]="'users.search.placeholder' | translate" [(ngModel)]="search" />
     </div>
+    <app-button icon="person_add" [text]="'users.add' | translate" (clicked)="openAddUserDialog()" />
   </div>
-
-  @if (!store.loading()) {
   <div class="table-container">
+    @if (!loading) {
     <table class="user-table" [attr.aria-label]="'users.title' | translate">
+
       <thead>
         <tr>
           <th [attr.aria-sort]="sortField === 'id' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'">
@@ -91,6 +88,6 @@
       </tbody>
 
     </table>
+    }
   </div>
-  }
 </div>

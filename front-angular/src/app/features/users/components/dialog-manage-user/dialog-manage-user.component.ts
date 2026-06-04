@@ -1,13 +1,13 @@
-import { Component, Inject, inject } from '@angular/core'
+import { Component, Inject } from '@angular/core'
 import { ConfirmDialogData, DialogComponent } from '@/app/shared/components/dialog/dialog.component'
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog'
 import { FormsModule } from '@angular/forms'
 import { FormInputComponent } from '@/app/shared/components/form/input/input.component'
-import { ASSIGNABLE_ROLES, Role, User } from '@/app/core/models/user.type'
+import { Role, User } from '@/app/core/models/user.type'
 import { SnackBarService } from '@/app/core/services/snackbar.service'
 import { Level } from '@/app/shared/components/notification-template/notification-template.component'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
-import { UsersStore } from '@/app/core/stores/users.store'
+import { UsersService } from '@/app/core/services/users.service'
 import { SelectComponent, SelectOption } from '@/app/shared/components/form/select/select.component'
 
 type Mode = 'add' | 'edit'
@@ -15,24 +15,23 @@ type Mode = 'add' | 'edit'
 @Component({
   selector: 'app-dialog-manage-user',
   imports: [DialogComponent, FormsModule, FormInputComponent, TranslateModule, SelectComponent],
-  providers: [UsersStore],
   templateUrl: './dialog-manage-user.component.html',
   styleUrl: './dialog-manage-user.component.scss',
 })
 export class DialogManageUserComponent {
-  protected readonly store = inject(UsersStore)
-  readonly availableRoles: Role[] = ASSIGNABLE_ROLES
-
   username: string = ''
   email: string = ''
   roles: Role[] = []
   dialogData!: ConfirmDialogData
 
+  readonly availableRoles: Role[] = Object.values(Role) as Role[]
+
   constructor(
-    private readonly dialogRef: MatDialogRef<DialogManageUserComponent, boolean>,
+    private dialogRef: MatDialogRef<DialogManageUserComponent, boolean>,
     @Inject(MAT_DIALOG_DATA) public data: { user?: User; mode: Mode },
+    private usersService: UsersService,
     private readonly snackBarService: SnackBarService,
-    private readonly translate: TranslateService
+    private translate: TranslateService
   ) {
     if (this.data.mode === 'edit' && this.data.user) {
       this.username = this.data.user.username
@@ -62,7 +61,8 @@ export class DialogManageUserComponent {
       roles: this.roles,
     }
 
-    const request = this.data.mode === 'edit' ? this.store.updateUser(newUser as User) : this.store.createUser(newUser)
+    const request =
+      this.data.mode === 'edit' ? this.usersService.updateUser(newUser as User) : this.usersService.createUser(newUser)
 
     request.subscribe({
       next: () => {
