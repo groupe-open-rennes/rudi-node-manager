@@ -1,0 +1,63 @@
+<app-dialog [data]="dialogData" [onCancel]="handleCancel.bind(this)">
+  <div class="container">
+    <div class="title">
+      <p>{{data.organization.organization_name}}</p>
+      <div class="actions">
+        @if(data.organization.linked_producer_status === LinkedProducerStatus.VALIDATED) {
+        <app-button icon="local_offer" text="Détacher" variant="secondary" (clicked)="handleDetach()" />
+        } @else if (data.organization.linked_producer_status === LinkedProducerStatus.CANCELLED ||
+        data.organization.linked_producer_status === LinkedProducerStatus.DRAFT ||
+        data.organization.linked_producer_status === LinkedProducerStatus.NULL ||
+        !data.organization.linked_producer_status) {
+        <app-button icon="local_offer" text="Attacher" variant="secondary" (clicked)="handleAttach()" />
+        }
+        <app-button icon="edit" variant="secondary"
+          [ariaLabel]="'organizations.actions.edit' | translate: { organizationName: data.organization.organization_name }"
+          (clicked)="handleEdit()" />
+        <app-button icon="delete" variant="secondary"
+          [ariaLabel]="'organizations.actions.delete' | translate: { organizationName: data.organization.organization_name }"
+          (clicked)="handleDelete()" />
+      </div>
+    </div>
+    <div class="item">
+      <p class="label">{{ 'organizations.table.id' | translate }}</p>
+      <p class="content">{{ data.organization.organization_id }}</p>
+    </div>
+    @if (data.organization.organization_caption) {
+    <div class="item">
+      <p class="label">{{ 'organizations.table.caption' | translate }}</p>
+      <p class="content">{{ data.organization.organization_caption }}</p>
+    </div>
+    }
+    @if (data.organization.organization_summary) {
+    <div class="item">
+      <p class="label">{{ 'organizations.table.summary' | translate }}</p>
+      <p class="content">{{ data.organization.organization_summary }}</p>
+    </div>
+    }
+    @if (data.organization.organization_address) {
+    <div class="item">
+      <p class="label">{{ 'organizations.table.address' | translate }}</p>
+      <p class="content">{{ data.organization.organization_address }}</p>
+    </div>
+    }
+    <div class="item">
+      <p class="label">{{ 'organizations.table.status' | translate }}</p>
+      <p class="content">
+        <span class="badge">
+          {{ 'organizations.statusOrganization.' + (data.organization.organization_status ??
+          OrganizationStatus.NULL).toLowerCase() | translate }}
+        </span>
+      </p>
+    </div>
+    <div class="item">
+      <p class="label">{{ 'organizations.table.producerStatus' | translate }}</p>
+      <p class="content">
+        <span class="badge">
+          {{ 'organizations.statusProducer.' + (data.organization.linked_producer_status ??
+          LinkedProducerStatus.NULL).toLowerCase() | translate }}
+        </span>
+      </p>
+    </div>
+  </div>
+</app-dialog>

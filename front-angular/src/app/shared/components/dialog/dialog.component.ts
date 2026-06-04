@@ -4,9 +4,9 @@ import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/materia
 import { ButtonComponent } from '@/app/shared/components/button/button.component'
 
 export interface ConfirmDialogData {
-  title: string
+  title?: string
   message?: string
-  confirmText: string
+  confirmText?: string
   cancelText: string
   isDanger: boolean
 }

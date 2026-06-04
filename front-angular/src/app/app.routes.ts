@@ -1,37 +1,21 @@
 import { Routes } from '@angular/router'
-import { AuthGuard, NoAuthGuard } from '@/app/core/auth/auth.guard'
 
 export const routes: Routes = [
   {
-    path: 'login',
-    title: 'Connexion',
-    canActivate: [NoAuthGuard],
-    loadComponent: () => import('@/app/pages/account/login/login.component').then((m) => m.LoginComponent),
-  },
-  {
-    path: 'register',
-    title: 'Inscription',
-    canActivate: [NoAuthGuard],
-    loadComponent: () => import('@/app/pages/account/register/register.component').then((m) => m.RegisterComponent),
-  },
-  {
-    path: 'change-password',
-    title: 'Changer de mot de passe',
-    canActivate: [AuthGuard],
-    loadComponent: () =>
-      import('@/app/pages/account/change-password/change-password.component').then((m) => m.ChangePasswordComponent),
-  },
-  {
     path: '',
-    title: 'Catalogue',
-    canActivate: [AuthGuard],
-    loadComponent: () => import('@/app/pages/catalogue/catalogue.component').then((m) => m.CatalogueComponent),
+    loadChildren: () => import('./features/catalogue/catalogue.routes').then((m) => m.catalogueRoutes),
+  },
+  {
+    path: 'auth',
+    loadChildren: () => import('./features/auth/auth.routes').then((m) => m.authRoutes),
   },
   {
     path: 'users',
-    title: 'Gestion des utilisateurs',
-    canActivate: [AuthGuard],
-    loadComponent: () => import('@/app/pages/admin/users/users.component').then((m) => m.UsersComponent),
+    loadChildren: () => import('./features/users/users.routes').then((m) => m.usersRoutes),
+  },
+  {
+    path: 'producers',
+    loadChildren: () => import('./features/producers/producers.routes').then((m) => m.producersRoutes),
   },
   {
     path: '**',

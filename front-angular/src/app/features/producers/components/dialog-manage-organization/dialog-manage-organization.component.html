@@ -1,0 +1,19 @@
+<app-dialog [data]="dialogData" [onConfirm]="handleConfirm.bind(this)" [onCancel]="handleCancel.bind(this)">
+  <div class="form">
+    <app-form-input [label]="'organizations.table.id' | translate" name="organization_id" type="text"
+      [(model)]="organization_id" [placeholder]="'organizations.table.id' | translate"
+      [required]="true"></app-form-input>
+    <app-form-input [label]="'organizations.table.name' | translate" name="organization_name" type="text"
+      [(model)]="organization_name" [placeholder]="'organizations.table.name' | translate"
+      [required]="true"></app-form-input>
+    <app-form-input [label]="'organizations.table.caption' | translate" name="organization_caption" type="text"
+      [(model)]="organization_caption" [placeholder]="'organizations.table.caption' | translate"
+      [required]="false"></app-form-input>
+    <app-form-input [label]="'organizations.table.address' | translate" name="organization_address" type="text"
+      [(model)]="organization_address" [placeholder]="'organizations.table.address' | translate"
+      [required]="false"></app-form-input>
+    <app-textarea [label]="'organizations.table.description' | translate" name="organization_summary"
+      [(model)]="organization_summary" [placeholder]="'organizations.table.description' | translate"
+      [required]="false"></app-textarea>
+  </div>
+</app-dialog>

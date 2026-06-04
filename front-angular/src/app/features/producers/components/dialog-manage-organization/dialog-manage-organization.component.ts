@@ -1,0 +1,102 @@
+import { Component, Inject } from '@angular/core'
+import { ConfirmDialogData, DialogComponent } from '@/app/shared/components/dialog/dialog.component'
+import { FormInputComponent } from '@/app/shared/components/form/input/input.component'
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog'
+import { Organization } from '@/app/core/models/organization.type'
+import { OrganizationsService } from '@/app/core/services/organizations.service'
+import { TranslateModule, TranslateService } from '@ngx-translate/core'
+import { SnackBarService } from '@/app/core/services/snackbar.service'
+import { Level } from '@/app/shared/components/notification-template/notification-template.component'
+import { TextareaComponent } from '@/app/shared/components/form/textarea/textarea.component'
+import { FormsModule } from '@angular/forms'
+import { v4 as uuidv4 } from 'uuid'
+
+type Mode = 'add' | 'edit'
+
+@Component({
+  selector: 'app-dialog-manage-organization',
+  standalone: true,
+  imports: [DialogComponent, FormInputComponent, TranslateModule, TextareaComponent, FormsModule],
+  templateUrl: './dialog-manage-organization.component.html',
+  styleUrl: './dialog-manage-organization.component.scss',
+})
+export class DialogManageOrganizationComponent {
+  organization_id: string = ''
+  organization_name: string = ''
+  organization_caption: string = ''
+  organization_summary: string = ''
+  organization_address: string = ''
+  dialogData!: ConfirmDialogData
+
+  ngOnInit() {
+    if (this.data.mode === 'add' && !this.organization_id) {
+      this.organization_id = uuidv4()
+    }
+  }
+
+  constructor(
+    private dialogRef: MatDialogRef<DialogManageOrganizationComponent, boolean>,
+    @Inject(MAT_DIALOG_DATA) public data: { organization?: Organization; mode: Mode },
+    private organizationsService: OrganizationsService,
+    private readonly snackBarService: SnackBarService,
+    private translate: TranslateService
+  ) {
+    if (this.data.mode === 'edit' && this.data.organization) {
+      this.organization_id = this.data.organization.organization_id
+      this.organization_name = this.data.organization.organization_name
+      this.organization_caption = this.data.organization.organization_caption ?? ''
+      this.organization_summary = this.data.organization.organization_summary ?? ''
+      this.organization_address = this.data.organization.organization_address ?? ''
+    }
+
+    this.dialogData = {
+      title: this.translate.instant(
+        this.data.mode === 'edit' ? 'organizations.dialog.manage.titleEdit' : 'organizations.dialog.manage.titleAdd'
+      ),
+      confirmText: this.translate.instant('common.actions.save'),
+      cancelText: this.translate.instant('common.actions.cancel'),
+      isDanger: false,
+    }
+  }
+
+  snackbar(message: string, level: Level): void {
+    this.snackBarService.openSnackBar({ message, level }, 3000)
+  }
+
+  handleConfirm() {
+    const newOrganization = {
+      organization_id: this.organization_id,
+      organization_name: this.organization_name,
+      organization_caption: this.organization_caption,
+      organization_summary: this.organization_summary,
+      organization_address: this.organization_address,
+    }
+
+    const request =
+      this.data.mode === 'edit'
+        ? this.organizationsService.updateOrganization(newOrganization)
+        : this.organizationsService.createOrganization(newOrganization)
+
+    request.subscribe({
+      next: () => {
+        const key =
+          this.data.mode === 'edit'
+            ? 'organizations.feedback.saveSuccessEdited'
+            : 'organizations.feedback.saveSuccessCreated'
+        this.snackbar(
+          this.translate.instant(key, { organizationName: newOrganization.organization_name }),
+          Level.SUCCESS
+        )
+        this.dialogRef.close(true)
+      },
+      error: (err) => {
+        console.error(err)
+        this.snackbar(this.translate.instant('organizations.feedback.saveError'), Level.ERROR)
+      },
+    })
+  }
+
+  handleCancel() {
+    this.dialogRef.close(false)
+  }
+}

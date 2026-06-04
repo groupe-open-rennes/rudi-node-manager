@@ -13,4 +13,10 @@ export const API_ENDPOINTS = {
     userById: (id: string) => `${BASE}/secu/users/${id}`,
     resetPassword: (id: string) => `${BASE}/secu/users/${id}/reset-password`,
   },
+  catalog: {
+    organizations: `${BASE}/catalog/organizations`,
+    organizationById: (id: string) => `${BASE}/catalog/organizations/${id}`,
+    attachOrganization: (id: string) => `${BASE}/catalog/portal/attach/organizations/${id}`,
+    detachOrganization: (id: string) => `${BASE}/catalog/portal/detach/organizations/${id}`,
+  },
 }
