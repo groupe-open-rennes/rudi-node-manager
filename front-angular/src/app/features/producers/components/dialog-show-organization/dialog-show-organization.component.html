@@ -3,6 +3,7 @@
     <div class="title">
       <p>{{data.organization.organization_name}}</p>
       <div class="actions">
+        @if(confService.isPortalConnected()) {
         @if(data.organization.linked_producer_status === LinkedProducerStatus.VALIDATED) {
         <app-button icon="local_offer" text="Détacher" variant="secondary" (clicked)="handleDetach()" />
         } @else if (data.organization.linked_producer_status === LinkedProducerStatus.CANCELLED ||
@@ -11,12 +12,14 @@
         !data.organization.linked_producer_status) {
         <app-button icon="local_offer" text="Attacher" variant="secondary" (clicked)="handleAttach()" />
         }
+        } @else {
         <app-button icon="edit" variant="secondary"
           [ariaLabel]="'organizations.actions.edit' | translate: { organizationName: data.organization.organization_name }"
           (clicked)="handleEdit()" />
         <app-button icon="delete" variant="secondary"
           [ariaLabel]="'organizations.actions.delete' | translate: { organizationName: data.organization.organization_name }"
           (clicked)="handleDelete()" />
+        }
       </div>
     </div>
     <div class="item">

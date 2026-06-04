@@ -31,11 +31,7 @@ export class ConfService {
     return this.conf$.value?.portalConnected ?? false
   }
 
-  getAppTag(): string | null {
-    return this.conf$.value?.appTag || null
-  }
-
   getGitHash(): string | null {
-    return this.conf$.value?.gitHash || null
+    return this.conf$.value?.gitHash ?? null
   }
 }

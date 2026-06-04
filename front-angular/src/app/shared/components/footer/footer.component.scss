@@ -31,11 +31,47 @@
       div {
         display: flex;
         flex-direction: column;
+        gap: 5px;
 
         p {
           margin: 0;
           font-size: 11px;
           color: #000000a0;
+        }
+
+        .tags {
+          display: flex;
+          flex-direction: row;
+          gap: 5px;
+          align-items: center;
+
+          .tag {
+            background-color: $deepground-color;
+            border: 1px solid $border-color;
+            border-radius: 999px;
+            width: fit-content;
+            display: flex;
+            flex-direction: row;
+            gap: 6px;
+            padding: 2px 8px 2px 6px;
+            align-items: center;
+
+            .light {
+              width: 8px;
+              min-width: 8px;
+              height: 8px;
+              min-height: 8px;
+              border-radius: 999px;
+            }
+
+            .light-on {
+              background: $success-color;
+            }
+
+            .light-off {
+              background: $error-color;
+            }
+          }
         }
       }
     }

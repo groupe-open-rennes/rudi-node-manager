@@ -5,8 +5,21 @@
         <img src="assets/logo.svg" alt="Logo RUDI" />
       </a>
       <div>
-        <p>{{ 'footer.licence' | translate }}</p>
-        <p>{{ 'footer.version' | translate }}</p>
+        <div class="tags">
+          <div class="tag">
+            <div [class]="'light' + (confService.getGitHash() ? ' light-on' : ' light-off')"></div>
+            <p>{{ 'footer.portal' | translate }}</p>
+          </div>
+          @if (confService.getGitHash()) {
+          <div class="tag">
+            <div class="light light-on"></div>
+            <p>{{ confService.getGitHash() }}</p>
+          </div>
+          }
+        </div>
+        <p>
+          {{ 'footer.version' | translate }} • {{ 'footer.licence' | translate }}
+        </p>
       </div>
     </div>
 

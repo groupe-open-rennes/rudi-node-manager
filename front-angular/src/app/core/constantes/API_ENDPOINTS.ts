@@ -1,6 +1,7 @@
 const BASE = '/manager/api'
 
 export const API_ENDPOINTS = {
+  conf: `${BASE}/conf`,
   auth: {
     login: `${BASE}/front/login`,
     logout: `${BASE}/front/logout`,
