@@ -69,6 +69,11 @@
 
           <td class="actions">
             <div>
+              @if(confService.isPortalConnected()) {
+              <app-button icon="visibility" [text]="'common.actions.display' | translate" variant="secondary" size="s"
+                [ariaLabel]="'organizations.actions.view' | translate: { organizationName: organization.organization_name }"
+                (clicked)="openOrganizationDialog(organization)" />
+              } @else {
               <app-button icon="visibility" variant="secondary" size="s"
                 [ariaLabel]="'organizations.actions.view' | translate: { organizationName: organization.organization_name }"
                 (clicked)="openOrganizationDialog(organization)" />
@@ -78,6 +83,7 @@
               <app-button icon="delete" variant="secondary" size="s"
                 [ariaLabel]="'organizations.actions.delete' | translate: { organizationName: organization.organization_name }"
                 (clicked)="openDeleteDialog(organization)" />
+              }
             </div>
           </td>
         </tr>

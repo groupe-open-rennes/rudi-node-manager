@@ -4,6 +4,7 @@ import { LinkedProducerStatus, Organization, OrganizationStatus } from '@/app/co
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
 import { ButtonComponent } from '@/app/shared/components/button/button.component'
+import { ConfService } from '@/app/core/services/conf.service'
 
 @Component({
   selector: 'app-dialog-show-organization',
@@ -17,7 +18,7 @@ export class DialogShowOrganizationComponent {
   dialogData: ConfirmDialogData
 
   constructor(
-    private dialogRef: MatDialogRef<DialogShowOrganizationComponent, boolean>,
+    private readonly dialogRef: MatDialogRef<DialogShowOrganizationComponent, boolean>,
     @Inject(MAT_DIALOG_DATA)
     public data: {
       organization: Organization
@@ -26,7 +27,8 @@ export class DialogShowOrganizationComponent {
       attach: (organization: Organization) => void
       detach: (organization: Organization) => void
     },
-    private translate: TranslateService
+    private readonly translate: TranslateService,
+    protected readonly confService: ConfService
   ) {
     this.dialogData = {
       cancelText: this.translate.instant('common.actions.close'),

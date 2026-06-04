@@ -11,6 +11,7 @@ import { DialogComponent } from '@/app/shared/components/dialog/dialog.component
 import { FormsModule } from '@angular/forms'
 import { DialogManageOrganizationComponent } from '../../components/dialog-manage-organization/dialog-manage-organization.component'
 import { DialogShowOrganizationComponent } from '../../components/dialog-show-organization/dialog-show-organization.component'
+import { ConfService } from '@/app/core/services/conf.service'
 
 @Component({
   selector: 'app-producers',
@@ -31,7 +32,8 @@ export class ProducersComponent {
     private organizationsService: OrganizationsService,
     private dialog: MatDialog,
     private readonly snackBarService: SnackBarService,
-    private translate: TranslateService
+    private translate: TranslateService,
+    protected readonly confService: ConfService
   ) {}
 
   ngOnInit(): void {
