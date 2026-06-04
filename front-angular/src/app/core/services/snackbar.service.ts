@@ -91,7 +91,7 @@ export class SnackBarService {
     return this.translateService.get(i18nMessageKey).pipe(
       switchMap((translatedMessage) => {
         if (translatedMessage === i18nMessageKey) {
-          return this.translateService.get('error.technicalError')
+          return this.translateService.get('common.accessibility.technicalError')
         } else {
           return of(translatedMessage)
         }

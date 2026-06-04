@@ -1,21 +1,27 @@
 @use "../constantes" as *;
 
-.mat-mdc-dialog-surface {
+.mat-mdc-dialog-container {
   border-radius: 16px !important;
-  background-color: $background-color;
+  overflow: hidden !important;
 
-  .mat-dialog-title,
-  .mat-mdc-dialog-title {
-    font-family: "Montserrat" !important;
-    letter-spacing: 0.1px !important;
-    font-weight: 600px !important;
-  }
+  .mat-mdc-dialog-surface {
+    background-color: $background-color !important;
+    max-height: 90vh !important;
+    overflow-y: auto !important;
 
-  .mat-mdc-dialog-actions {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: end !important;
-    gap: 7px !important;
+    .mat-dialog-title,
+    .mat-mdc-dialog-title {
+      font-family: "Montserrat" !important;
+      letter-spacing: 0.1px !important;
+      font-weight: 600px !important;
+    }
+
+    .mat-mdc-dialog-actions {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: end !important;
+      gap: 7px !important;
+    }
   }
 }
