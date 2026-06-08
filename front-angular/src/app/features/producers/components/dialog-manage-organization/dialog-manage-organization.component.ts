@@ -13,6 +13,11 @@ import { v4 as uuidv4 } from 'uuid'
 
 type Mode = 'add' | 'edit'
 
+export interface ManageOrganizationDialogData {
+  organization?: Organization
+  mode: Mode
+}
+
 @Component({
   selector: 'app-dialog-manage-organization',
   standalone: true,
@@ -36,7 +41,7 @@ export class DialogManageOrganizationComponent {
 
   constructor(
     private dialogRef: MatDialogRef<DialogManageOrganizationComponent, boolean>,
-    @Inject(MAT_DIALOG_DATA) public data: { organization?: Organization; mode: Mode },
+    @Inject(MAT_DIALOG_DATA) public data: ManageOrganizationDialogData,
     private organizationsService: OrganizationsService,
     private readonly snackBarService: SnackBarService,
     private translate: TranslateService

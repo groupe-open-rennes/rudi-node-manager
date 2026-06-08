@@ -9,7 +9,10 @@ import { MatIconModule } from '@angular/material/icon'
 import { ButtonComponent } from '@/app/shared/components/button/button.component'
 import { DialogComponent } from '@/app/shared/components/dialog/dialog.component'
 import { FormsModule } from '@angular/forms'
-import { DialogManageOrganizationComponent } from '../../components/dialog-manage-organization/dialog-manage-organization.component'
+import {
+  DialogManageOrganizationComponent,
+  ManageOrganizationDialogData,
+} from '../../components/dialog-manage-organization/dialog-manage-organization.component'
 import { DialogShowOrganizationComponent } from '../../components/dialog-show-organization/dialog-show-organization.component'
 import { ConfService } from '@/app/core/services/conf.service'
 
@@ -152,7 +155,7 @@ export class ProducersComponent {
   // Edit Organization
   openEditOrganizationDialog(organization: Organization) {
     const dialogRef = this.dialog.open(DialogManageOrganizationComponent, {
-      data: { organization, mode: 'edit' },
+      data: { organization, mode: 'edit' } as ManageOrganizationDialogData,
     })
 
     dialogRef.afterClosed().subscribe((runAction: boolean) => {
@@ -165,7 +168,7 @@ export class ProducersComponent {
   // Add Organization
   openAddOrganizationDialog() {
     const dialogRef = this.dialog.open(DialogManageOrganizationComponent, {
-      data: { mode: 'add' },
+      data: { mode: 'add' } as ManageOrganizationDialogData,
     })
 
     dialogRef.afterClosed().subscribe((runAction: boolean) => {
