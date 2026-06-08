@@ -3,7 +3,7 @@ import { ConfirmDialogData, DialogComponent } from '@/app/shared/components/dial
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog'
 import { FormsModule } from '@angular/forms'
 import { FormInputComponent } from '@/app/shared/components/form/input/input.component'
-import { Role, User } from '@/app/core/models/user.type'
+import { ASSIGNABLE_ROLES, Role, User } from '@/app/core/models/user.type'
 import { SnackBarService } from '@/app/core/services/snackbar.service'
 import { Level } from '@/app/shared/components/notification-template/notification-template.component'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
@@ -24,7 +24,7 @@ export class DialogManageUserComponent {
   roles: Role[] = []
   dialogData!: ConfirmDialogData
 
-  readonly availableRoles: Role[] = Object.values(Role) as Role[]
+  readonly availableRoles: Role[] = ASSIGNABLE_ROLES
 
   constructor(
     private dialogRef: MatDialogRef<DialogManageUserComponent, boolean>,

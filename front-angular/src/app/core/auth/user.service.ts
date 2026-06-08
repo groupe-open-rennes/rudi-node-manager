@@ -3,10 +3,11 @@ import { BehaviorSubject } from 'rxjs'
 import { AuthService } from '@/app/core/auth/auth.service'
 import { HttpClient } from '@angular/common/http'
 import { API_ENDPOINTS } from '@/app/core/constantes/API_ENDPOINTS'
+import { ConnectedUser } from '@/app/core/models/user.type'
 
 @Injectable({ providedIn: 'root' })
 export class UserService {
-  private user$ = new BehaviorSubject<any>(null)
+  private user$ = new BehaviorSubject<ConnectedUser | null>(null)
 
   constructor(
     private http: HttpClient,
@@ -18,7 +19,7 @@ export class UserService {
   loadUser() {
     if (!this.auth.isLogged()) return
 
-    this.http.get(API_ENDPOINTS.auth.userInfo).subscribe({
+    this.http.get<ConnectedUser>(API_ENDPOINTS.auth.userInfo).subscribe({
       next: (user) => this.user$.next(user),
       error: () => this.user$.next(null),
     })
