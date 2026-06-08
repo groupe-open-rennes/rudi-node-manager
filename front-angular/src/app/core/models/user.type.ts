@@ -1,3 +1,12 @@
+export enum Role {
+  SUPERADMIN = 'SuperAdmin',
+  ADMIN = 'Admin',
+  EDITEUR = 'Editeur',
+  LECTEUR = 'Lecteur',
+}
+
+export const ASSIGNABLE_ROLES: Role[] = [Role.ADMIN, Role.EDITEUR, Role.LECTEUR]
+
 export interface User {
   id: string
   username: string
@@ -5,8 +14,4 @@ export interface User {
   roles: Role[] | null
 }
 
-export enum Role {
-  ADMIN = 'Admin',
-  EDITEUR = 'Editeur',
-  LECTEUR = 'Lecteur',
-}
+export type ConnectedUser = Pick<User, 'username' | 'roles'>
