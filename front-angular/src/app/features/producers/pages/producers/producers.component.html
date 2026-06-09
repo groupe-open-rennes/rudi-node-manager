@@ -9,7 +9,7 @@
     <app-button icon="person_add" [text]="'organizations.add' | translate" (clicked)="openAddOrganizationDialog()" />
   </div>
   <div class="table-container">
-    @if (!loading) {
+    @if (!store.loading()) {
     <table class="user-table" [attr.aria-label]="'organizations.title' | translate">
 
       <thead>
