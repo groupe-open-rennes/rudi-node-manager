@@ -1,8 +1,8 @@
 import { LinkedProducerStatus, OrganizationStatus, Organization } from '@/app/core/models/organization.type'
-import { OrganizationsService } from '@/app/core/services/organizations.service'
+import { OrganizationsStore } from '@/app/core/stores/organizations.store'
 import { SnackBarService } from '@/app/core/services/snackbar.service'
 import { Level } from '@/app/shared/components/notification-template/notification-template.component'
-import { Component } from '@angular/core'
+import { Component, inject } from '@angular/core'
 import { MatDialog } from '@angular/material/dialog'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
 import { MatIconModule } from '@angular/material/icon'
@@ -19,20 +19,20 @@ import { ConfService } from '@/app/core/services/conf.service'
 @Component({
   selector: 'app-producers',
   imports: [MatIconModule, ButtonComponent, TranslateModule, FormsModule],
+  providers: [OrganizationsStore],
   templateUrl: './producers.component.html',
   styleUrl: './producers.component.scss',
 })
 export class ProducersComponent {
   readonly OrganizationStatus = OrganizationStatus
   readonly LinkedProducerStatus = LinkedProducerStatus
-  organization: Organization[] = []
-  loading: boolean = false
+  protected readonly store = inject(OrganizationsStore)
+
   sortField: 'organization_id' | 'organization_name' = 'organization_id'
   sortDirection: 'asc' | 'desc' = 'asc'
   search = ''
 
   constructor(
-    private organizationsService: OrganizationsService,
     private dialog: MatDialog,
     private readonly snackBarService: SnackBarService,
     private translate: TranslateService,
@@ -40,7 +40,7 @@ export class ProducersComponent {
   ) {}
 
   ngOnInit(): void {
-    this.fetchOrganization()
+    this.store.fetchOrganizations()
   }
 
   snackbar(message: string, level: Level): void {
@@ -48,26 +48,7 @@ export class ProducersComponent {
   }
 
   get arrowDirection(): string {
-    if (this.sortDirection === 'asc') {
-      return 'north'
-    }
-    return 'south'
-  }
-
-  // Fetch & Sort Organization
-  fetchOrganization() {
-    this.loading = true
-    this.organizationsService.getOrganizations().subscribe({
-      next: (res) => {
-        this.organization = res
-        this.loading = false
-      },
-      error: (err) => {
-        this.loading = false
-        this.snackbar(this.translate.instant('organizations.feedback.loadError'), Level.ERROR)
-        console.error(err)
-      },
-    })
+    return this.sortDirection === 'asc' ? 'north' : 'south'
   }
 
   sortOrganizations(field: 'organization_id' | 'organization_name') {
@@ -80,7 +61,7 @@ export class ProducersComponent {
   }
 
   get filteredSortedOrganizations(): Organization[] {
-    let result = this.organization
+    let result = this.store.organizations()
     if (this.search != '') {
       const search = this.search.toLowerCase()
       result = result.filter(
@@ -101,9 +82,9 @@ export class ProducersComponent {
 
   // Delete Organization
   deleteOrganization(organization: Organization): void {
-    this.organizationsService.deleteOrganization(organization.organization_id).subscribe({
+    this.store.deleteOrganization(organization).subscribe({
       next: () => {
-        this.fetchOrganization()
+        this.store.fetchOrganizations()
         this.snackbar(
           this.translate.instant('organizations.feedback.deleteSuccess', {
             organizationName: organization.organization_name,
@@ -160,7 +141,7 @@ export class ProducersComponent {
 
     dialogRef.afterClosed().subscribe((runAction: boolean) => {
       if (runAction) {
-        this.fetchOrganization()
+        this.store.fetchOrganizations()
       }
     })
   }
@@ -173,16 +154,16 @@ export class ProducersComponent {
 
     dialogRef.afterClosed().subscribe((runAction: boolean) => {
       if (runAction) {
-        this.fetchOrganization()
+        this.store.fetchOrganizations()
       }
     })
   }
 
   // Attach Organization
   attachOrganization(organization: Organization): void {
-    this.organizationsService.attachOrganization(organization.organization_id).subscribe({
+    this.store.attachOrganization(organization).subscribe({
       next: () => {
-        this.fetchOrganization()
+        this.store.fetchOrganizations()
         this.snackbar(
           this.translate.instant('organizations.feedback.attachSuccess', {
             organizationName: organization.organization_name,
@@ -224,9 +205,9 @@ export class ProducersComponent {
 
   // Detach Organization
   detachOrganization(organization: Organization): void {
-    this.organizationsService.detachOrganization(organization.organization_id).subscribe({
+    this.store.detachOrganization(organization).subscribe({
       next: () => {
-        this.fetchOrganization()
+        this.store.fetchOrganizations()
         this.snackbar(
           this.translate.instant('organizations.feedback.detachSuccess', {
             organizationName: organization.organization_name,

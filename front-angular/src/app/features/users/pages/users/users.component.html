@@ -8,7 +8,7 @@
     <app-button icon="person_add" [text]="'users.add' | translate" (clicked)="openAddUserDialog()" />
   </div>
   <div class="table-container">
-    @if (!loading) {
+    @if (!store.loading()) {
     <table class="user-table" [attr.aria-label]="'users.title' | translate">
 
       <thead>
