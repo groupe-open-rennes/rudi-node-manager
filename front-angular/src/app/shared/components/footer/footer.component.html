@@ -10,6 +10,12 @@
             <div [class]="'light' + (confService.getGitHash() ? ' light-on' : ' light-off')"></div>
             <p>{{ 'footer.portal' | translate }}</p>
           </div>
+          @if (confService.getAppTag()) {
+          <div class="tag">
+            <div class="light light-on"></div>
+            <p>{{ confService.getAppTag() }}</p>
+          </div>
+          }
           @if (confService.getGitHash()) {
           <div class="tag">
             <div class="light light-on"></div>
