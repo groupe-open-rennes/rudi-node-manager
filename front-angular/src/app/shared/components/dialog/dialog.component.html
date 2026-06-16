@@ -4,7 +4,11 @@
 
 @if (data.message) {
 <mat-dialog-content>
+  @if (data.isJson) {
+  <pre>{{ data.message }}</pre>
+  } @else {
   <p>{{ data.message }}</p>
+  }
 </mat-dialog-content>
 }
 

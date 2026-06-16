@@ -1,0 +1,12 @@
+<div class="container">
+  @if (!loading) {
+  @if (form) {
+  <app-dynamic-form [form]="form" [loading]="loading" [onSubmit]="onSubmit" [(formValues)]="formValues"
+    [displayTransform]="buildMetadata" />
+  } @else {
+  <div class="refresh">
+    <app-button icon="refresh" text="Recharger le formulaire" (clicked)="fetchForm()" />
+  </div>
+  }
+  }
+</div>

@@ -1,0 +1,62 @@
+<div class="container">
+  <div class="settings">
+    <div class="searchbar" role="search">
+      <mat-icon aria-hidden="true">search</mat-icon>
+      <label for="searchUser" class="sr-only">{{ 'organizations.search.label' | translate }}</label>
+      <input id="searchUser" type="text" [placeholder]="'organizations.search.placeholder' | translate"
+        [(ngModel)]="search" />
+    </div>
+    Page In Progress
+  </div>
+  <div class="table-container">
+    @if (!loading) {
+    <table class="user-table" [attr.aria-label]="'organizations.title' | translate">
+
+      <thead>
+        <tr>
+          <th
+            [attr.aria-sort]="sortField === 'concept_id' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'">
+            <button class="sort-btn" (click)="sortLicences('concept_id')">
+              <span>{{ 'licences.table.id' | translate }}</span>
+              @if(sortField === 'concept_id') {
+              <mat-icon aria-hidden="true">{{arrowDirection}}</mat-icon>
+              <span class="sr-only">{{ (sortDirection === 'asc' ? 'common.sort.ascending' : 'common.sort.descending')
+                | translate }}</span>
+              }
+            </button>
+          </th>
+          <th
+            [attr.aria-sort]="sortField === 'concept_code' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'">
+            <button class="sort-btn" (click)="sortLicences('concept_code')">
+              <span>{{ 'licences.table.code' | translate }}</span>
+              @if(sortField === 'concept_code') {
+              <mat-icon aria-hidden="true">{{arrowDirection}}</mat-icon>
+              <span class="sr-only">{{ (sortDirection === 'asc' ? 'common.sort.ascending' : 'common.sort.descending')
+                | translate }}</span>
+              }
+            </button>
+          </th>
+          <th>{{ 'licences.table.role' | translate }}</th>
+          <th>{{ 'licences.table.link' | translate }}</th>
+
+        </tr>
+      </thead>
+      <tbody>
+        @for (licence of filteredSortedLicences; track licence.concept_id) {
+        <tr>
+          <td>{{ licence.concept_id }}</td>
+          <td>{{ licence.concept_code }}</td>
+          <td>{{ licence.concept_role }}</td>
+          <td>
+            <a [href]="licence.concept_uri" target="_blank" rel="noopener noreferrer">
+              Link
+            </a>
+          </td>
+        </tr>
+        }
+      </tbody>
+
+    </table>
+    }
+  </div>
+</div>
