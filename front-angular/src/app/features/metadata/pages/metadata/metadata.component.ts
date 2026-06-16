@@ -1,339 +1,106 @@
-import { Component, computed, effect, inject, signal, Signal } from '@angular/core'
-import { toSignal } from '@angular/core/rxjs-interop'
-import { FormsModule } from '@angular/forms'
+import { DynamicFormDesc } from '@/app/core/models/dynamicForm.model'
+import { HttpClient } from '@angular/common/http'
+import { Component, OnInit } from '@angular/core'
 import { MatIconModule } from '@angular/material/icon'
-import { MatDialog } from '@angular/material/dialog'
-import { Router } from '@angular/router'
-import { TranslateModule, TranslateService } from '@ngx-translate/core'
-import { catchError, map, of } from 'rxjs'
-import {
-  DynamicFormService,
-  CatalogQueryParams,
-  METADATA_PAGE_SIZE,
-  MetadataSortField,
-  SortDirection,
-} from '@/app/core/services/dynamic-form.service'
-import { DynamicFormStore } from '@/app/core/stores/dynamic-form.store'
-import { SnackBarService } from '@/app/core/services/snackbar.service'
-import { Level } from '@/app/shared/components/notification-template/notification-template.component'
-import { DialogComponent } from '@/app/shared/components/dialog/dialog.component'
+import { DynamicFormComponent } from '@/app/shared/components/dynamic/dynamic-form/dynamic-form.component'
 import { ButtonComponent } from '@/app/shared/components/button/button.component'
-import { SelectComponent, SelectOption } from '@/app/shared/components/form/select/select.component'
 
 @Component({
   selector: 'app-metadata',
-  imports: [MatIconModule, FormsModule, TranslateModule, ButtonComponent, SelectComponent],
-  providers: [DynamicFormStore],
+  imports: [MatIconModule, DynamicFormComponent, ButtonComponent],
   templateUrl: './metadata.component.html',
   styleUrl: './metadata.component.scss',
 })
-export class MetadataComponent {
-  readonly dynamicFormStore = inject(DynamicFormStore)
-  private readonly dynamicFormService = inject(DynamicFormService)
-  private readonly translateService = inject(TranslateService)
-  private readonly snackBarService = inject(SnackBarService)
-  private readonly dialog = inject(MatDialog)
-  private readonly router = inject(Router)
+export class MetadataComponent implements OnInit {
+  form: DynamicFormDesc | null = null
+  formValues: Record<string, unknown> = {}
+  loading = false
 
-  readonly sortField = signal<MetadataSortField>('dataset_dates.updated')
-  readonly sortDirection = signal<SortDirection>('desc')
-  readonly limit = signal(METADATA_PAGE_SIZE)
-  readonly offset = signal(0)
-  readonly searchText = signal('')
-  readonly committedSearchText = signal('')
+  constructor(private readonly http: HttpClient) {}
 
-  readonly selectedThemes = signal<string[]>([])
-  readonly selectedKeywords = signal<string[]>([])
-  readonly selectedStatuses = signal<string[]>([])
-  readonly selectedProducers = signal<string[]>([])
+  ngOnInit(): void {
+    this.fetchForm()
+  }
 
-  readonly availableThemes: Signal<SelectOption[]> = toSignal(
-    this.dynamicFormService.getCountBy('theme').pipe(
-      map((items) =>
-        items
-          .filter((i) => typeof i['theme'] === 'string' && Boolean(i['theme']))
-          .map((i) => {
-            const v = i['theme'] as string
-            const count = typeof i['count'] === 'number' ? i['count'] : undefined
-            const base = v.charAt(0).toUpperCase() + v.slice(1)
-            return { value: v, label: count === undefined ? base : `${base} (${count})` }
-          })
-      ),
-      catchError(() => of([] as SelectOption[]))
-    ),
-    { initialValue: [] as SelectOption[] }
-  )
-
-  readonly availableKeywords: Signal<SelectOption[]> = toSignal(
-    this.dynamicFormService.getCountBy('keywords').pipe(
-      map((items) =>
-        items
-          .filter((i) => typeof i['keywords'] === 'string' && Boolean(i['keywords']))
-          .map((i) => {
-            const v = i['keywords'] as string
-            const count = typeof i['count'] === 'number' ? i['count'] : undefined
-            return { value: v, label: count === undefined ? v : `${v} (${count})` }
-          })
-      ),
-      catchError(() => of([] as SelectOption[]))
-    ),
-    { initialValue: [] as SelectOption[] }
-  )
-
-  readonly availableStatuses: Signal<SelectOption[]> = toSignal(
-    this.dynamicFormService.getCountBy('metadata_status').pipe(
-      map((items) =>
-        items
-          .filter((i) => typeof i['metadata_status'] === 'string' && Boolean(i['metadata_status']))
-          .map((i) => {
-            const v = i['metadata_status'] as string
-            const raw = this.translateService.instant(`metadata.status.${v}`)
-            const count = typeof i['count'] === 'number' ? i['count'] : undefined
-            const base = typeof raw === 'string' ? raw : v
-            return { value: v, label: count === undefined ? base : `${base} (${count})` }
-          })
-      ),
-      catchError(() => of([] as SelectOption[]))
-    ),
-    { initialValue: [] as SelectOption[] }
-  )
-
-  readonly availableProducers: Signal<SelectOption[]> = toSignal(
-    this.dynamicFormService.getCountBy('producer').pipe(
-      map((items) =>
-        items
-          .filter((i) => i['producer'] !== null && typeof i['producer'] === 'object')
-          .map((i) => {
-            const p = i['producer'] as Record<string, unknown>
-            const name = typeof p['organization_name'] === 'string' ? p['organization_name'] : ''
-            const count = typeof i['count'] === 'number' ? i['count'] : undefined
-            return { value: name, label: count === undefined ? name : `${name} (${count})` }
-          })
-          .filter((o) => Boolean(o.value))
-      ),
-      catchError(() => of([] as SelectOption[]))
-    ),
-    { initialValue: [] as SelectOption[] }
-  )
-
-  readonly baseParams = computed<CatalogQueryParams>(() => {
-    const search = this.committedSearchText()
-    const params: CatalogQueryParams = {
-      sort_by: this.sortField(),
-      sort_dir: this.sortDirection(),
-      limit: this.limit(),
-    }
-    if (search) params.searchTerms = search
-    const theme = this.selectedThemes()[0]
-    if (theme) params.filter_theme = theme
-    const status = this.selectedStatuses()[0]
-    if (status) params.filter_metadata = status
-    const keywords = this.selectedKeywords()
-    if (keywords.length) params.filter_keywords = keywords
-    const producer = this.selectedProducers()[0]
-    if (producer) params.filter_producer = producer
-    return params
-  })
-
-  constructor() {
-    effect(
-      () => {
-        const params = this.baseParams()
-        this.offset.set(0)
-        this.dynamicFormStore.fetchRecords({ params: { ...params, offset: 0 }, append: false })
+  fetchForm(): void {
+    this.loading = true
+    this.http.get<DynamicFormDesc>('/manager/api/open/test-metadata').subscribe({
+      next: (res) => {
+        const sections = res?.sections
+        this.form = sections?.length ? res : null
+        this.formValues = {}
+        if (this.form) {
+          for (const section of this.form.sections) {
+            for (const field of section.fields) {
+              this.formValues[field.name] = null
+            }
+          }
+        }
+        this.loading = false
       },
-      { allowSignalWrites: true }
-    )
-  }
-
-  readonly arrowDirection = computed(() => (this.sortDirection() === 'asc' ? 'north' : 'south'))
-
-  readonly hasActiveFilters = computed(
-    () =>
-      this.selectedThemes().length > 0 ||
-      this.selectedKeywords().length > 0 ||
-      this.selectedStatuses().length > 0 ||
-      this.selectedProducers().length > 0
-  )
-
-  clearFilters(): void {
-    this.selectedThemes.set([])
-    this.selectedKeywords.set([])
-    this.selectedStatuses.set([])
-    this.selectedProducers.set([])
-  }
-
-  search(): void {
-    this.committedSearchText.set(this.searchText())
-  }
-
-  toggleSort(field: MetadataSortField): void {
-    if (this.sortField() === field) {
-      this.sortDirection.update((d) => (d === 'asc' ? 'desc' : 'asc'))
-    } else {
-      this.sortField.set(field)
-      this.sortDirection.set('asc')
-    }
-  }
-
-  loadMore(): void {
-    const newOffset = this.offset() + this.limit()
-    this.offset.set(newOffset)
-    this.dynamicFormStore.fetchRecords({
-      params: { ...this.baseParams(), offset: newOffset },
-      append: true,
-    })
-  }
-
-  getTitle(meta: Record<string, unknown>): string {
-    const title = meta['resource_title']
-    if (Array.isArray(title)) {
-      const entry = (title as { lang: string; text: string }[]).find((t) => t.lang === 'fr') ?? title[0]
-      return typeof entry === 'object' && entry !== null ? String((entry as { text: unknown }).text) : ''
-    }
-    return typeof title === 'string' ? title : ''
-  }
-
-  getProducerName(meta: Record<string, unknown>): string {
-    const producer = meta['producer']
-    if (typeof producer === 'object' && producer !== null && 'organization_name' in producer) {
-      return String((producer as Record<string, unknown>)['organization_name'])
-    }
-    return ''
-  }
-
-  getUpdatedAt(meta: Record<string, unknown>): string {
-    const dates = meta['dataset_dates'] as Record<string, unknown> | undefined
-    const raw = dates?.['updated'] ?? dates?.['created']
-    return typeof raw === 'string'
-      ? new Date(raw).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })
-      : ''
-  }
-
-  readonly expandedIds = signal(new Set<string>())
-
-  readonly allExpanded = computed(() => {
-    const records = this.dynamicFormStore.records()
-    return records.length > 0 && records.every((m) => this.expandedIds().has(String(m['global_id'])))
-  })
-
-  toggleAll(): void {
-    if (this.expandedIds().size === 0) {
-      this.expandedIds.set(new Set(this.dynamicFormStore.records().map((m) => String(m['global_id']))))
-    } else {
-      this.expandedIds.set(new Set())
-    }
-  }
-
-  toggleExpand(id: string): void {
-    this.expandedIds.update((ids) => {
-      const next = new Set(ids)
-      if (next.has(id)) next.delete(id)
-      else next.add(id)
-      return next
-    })
-  }
-
-  isExpanded(id: string): boolean {
-    return this.expandedIds().has(id)
-  }
-
-  getSynopsis(meta: Record<string, unknown>): string {
-    const synopsis = meta['synopsis']
-    if (!Array.isArray(synopsis)) return ''
-    const entry = (synopsis as { lang: string; text: string }[]).find((t) => t.lang === 'fr') ?? synopsis[0]
-    return typeof entry === 'object' && entry !== null ? String((entry as { text: unknown }).text) : ''
-  }
-
-  getKeywords(meta: Record<string, unknown>): string[] {
-    const kw = meta['keywords']
-    return Array.isArray(kw) ? ((kw as unknown[]).filter((k) => typeof k === 'string') as string[]) : []
-  }
-
-  getContacts(meta: Record<string, unknown>): { id: string; name: string }[] {
-    const contacts = meta['contacts']
-    if (!Array.isArray(contacts)) return []
-    return (contacts as Record<string, unknown>[]).map((c) => ({
-      id: typeof c['contact_id'] === 'string' ? c['contact_id'] : '',
-      name: typeof c['contact_name'] === 'string' ? c['contact_name'] : '',
-    }))
-  }
-
-  getLicence(meta: Record<string, unknown>): string {
-    const access = meta['access_condition'] as Record<string, unknown> | undefined
-    const licence = access?.['licence'] as Record<string, unknown> | undefined
-    const label = licence?.['licence_label']
-    if (typeof label === 'string') return label
-    const type = licence?.['licence_type']
-    return typeof type === 'string' ? type : ''
-  }
-
-  getMediaFormats(meta: Record<string, unknown>): { name: string; type: string; url?: string }[] {
-    const formats = meta['available_formats']
-    if (!Array.isArray(formats)) return []
-    return (formats as Record<string, unknown>[]).map((f) => {
-      const connector = f['connector'] as Record<string, unknown> | undefined
-      return {
-        name: typeof f['media_name'] === 'string' ? f['media_name'] : '',
-        type: typeof f['media_type'] === 'string' ? f['media_type'] : '',
-        url: typeof connector?.['url'] === 'string' ? connector['url'] : undefined,
-      }
-    })
-  }
-
-  downloadMedia(media: { name: string; type: string; url?: string }): void {
-    if (!media.url) return
-    const a = document.createElement('a')
-    a.href = media.url
-    if (media.type === 'FILE') a.download = media.name
-    a.target = '_blank'
-    a.rel = 'noopener noreferrer'
-    a.click()
-  }
-
-  editMetadata(meta: Record<string, unknown>): void {
-    this.router.navigate(['/metadata/form', meta['global_id']])
-  }
-
-  openDeleteDialog(meta: Record<string, unknown>): void {
-    const title = this.getTitle(meta)
-    const dialogRef = this.dialog.open(DialogComponent, {
-      data: {
-        title: this.translateService.instant('metadata.dialog.delete.title'),
-        message: this.translateService.instant('metadata.dialog.delete.message', { title }),
-        confirmText: this.translateService.instant('common.actions.delete'),
-        cancelText: this.translateService.instant('common.actions.cancel'),
-        isDanger: true,
+      error: () => {
+        this.form = null
+        this.loading = false
       },
     })
-    dialogRef.afterClosed().subscribe((confirmed: boolean) => {
-      if (confirmed) this.deleteMetadata(meta)
-    })
   }
 
-  private deleteMetadata(meta: Record<string, unknown>): void {
-    this.dynamicFormStore.deleteRecord(meta).subscribe({
-      next: () => {
-        this.snackBarService.openSnackBar(
-          {
-            message: this.translateService.instant('metadata.feedback.deleteSuccess', { title: this.getTitle(meta) }),
-            level: Level.SUCCESS,
-          },
-          3000
-        )
-        this.dynamicFormStore.fetchRecords({
-          params: { ...this.baseParams(), offset: 0 },
-          append: false,
-        })
-        this.offset.set(0)
+  onSubmit = (values: Record<string, unknown>): void => {
+    const metadata = this.buildMetadata(values)
+    console.log('Données à envoyer au catalogue :', JSON.stringify(metadata, null, 2))
+    // TODO: l'url : manager/api/catalog/resources
+  }
+
+  readonly buildMetadata = (v: Record<string, unknown>): Record<string, unknown> => {
+    return {
+      global_id: v['global_id'] as string,
+      local_id: v['local_id'] as string | undefined,
+      doi: v['doi'] as string | undefined,
+      resource_title: v['resource_title'] as string,
+      collection_tag: v['collection_tag'] as string | undefined,
+      synopsis: (v['synopsis'] as { lang: string; text: string }[]) ?? [],
+      summary: (v['summary'] as { lang: string; text: string; html: string }[]) ?? [],
+      theme: v['theme'] as string,
+      keywords:
+        typeof v['keywords'] === 'string'
+          ? v['keywords']
+              .split(/[,;]+/)
+              .map((k: string) => k.trim())
+              .filter(Boolean)
+          : ((v['keywords'] as string[]) ?? []),
+      dataset_update_frequency: v['dataset_update_frequency'] as string | undefined,
+      producer: v['producer'] as { organization_id: string; organization_name: string },
+      contacts: (v['contacts'] as { contact_id: string; contact_name: string; email: string }[]) ?? [],
+      available_formats: v['available_formats'],
+      resource_languages: (v['resource_languages'] as string[]) ?? ['fr'],
+      dataset_dates: {
+        created: v['created'] as string,
+        updated: v['updated'] as string,
+        validated: v['validated'] as string | undefined,
+        published: v['published'] as string | undefined,
+        deleted: v['deleted'] as string | undefined,
       },
-      error: (err) => {
-        console.error(err)
-        this.snackBarService.openSnackBar(
-          { message: this.translateService.instant('metadata.feedback.deleteError'), level: Level.ERROR },
-          3000
-        )
+      storage_status: (v['storage_status'] as string) ?? 'pending',
+      access_condition: {
+        licence: {
+          licence_type: v['licence_type'] as string,
+          licence_label: v['licence_label'] as string | undefined,
+          custom_licence_label: v['custom_licence_label'] as { lang: string; text: string }[] | undefined,
+          custom_licence_uri: v['custom_licence_uri'] as string | undefined,
+        },
+        usage_constraint: v['usage_constraint'] as { lang: string; text: string }[] | undefined,
+        bibliographical_reference: v['bibliographical_reference'] as { lang: string; text: string }[] | undefined,
+        confidentiality: {
+          restricted_access: Boolean(v['restricted_access']),
+        },
       },
-    })
+      metadata_info: {
+        api_version: (v['metadata_api_version'] as string) ?? '',
+        metadata_dates: {
+          created: v['metadata_created'] as string,
+          updated: v['updated'] as string,
+        },
+      },
+    }
   }
 }
