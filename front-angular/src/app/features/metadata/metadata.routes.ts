@@ -8,18 +8,4 @@ export const metadataRoutes: Routes = [
     canActivate: [AuthGuard],
     loadComponent: () => import('./pages/metadata/metadata.component').then((m) => m.MetadataComponent),
   },
-  {
-    path: 'form',
-    title: 'Créer une métadonnée',
-    canActivate: [AuthGuard],
-    loadComponent: () =>
-      import('./components/metadata-form/metadata-form.component').then((m) => m.MetadataFormComponent),
-  },
-  {
-    path: 'form/:id',
-    title: 'Modifier une métadonnée',
-    canActivate: [AuthGuard],
-    loadComponent: () =>
-      import('./components/metadata-form/metadata-form.component').then((m) => m.MetadataFormComponent),
-  },
 ]

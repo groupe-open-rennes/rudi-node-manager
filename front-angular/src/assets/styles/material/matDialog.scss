@@ -3,6 +3,7 @@
 .mat-mdc-dialog-container {
   border-radius: 16px !important;
   overflow: hidden !important;
+  min-width: 700px !important;
 
   .mat-mdc-dialog-surface {
     background-color: $background-color !important;

@@ -18,6 +18,14 @@ export const routes: Routes = [
     loadChildren: () => import('./features/producers/producers.routes').then((m) => m.producersRoutes),
   },
   {
+    path: 'licences',
+    loadChildren: () => import('./features/licences/licences.routes').then((m) => m.licencesRoutes),
+  },
+  {
+    path: 'metadata',
+    loadChildren: () => import('./features/metadata/metadata.routes').then((m) => m.metadataRoutes),
+  },
+  {
     path: '**',
     redirectTo: '',
   },

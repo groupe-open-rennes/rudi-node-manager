@@ -1,129 +1,14 @@
 @use "@/assets/styles/constantes.scss" as *;
-@use "@/assets/styles/table.scss" as *;
 
 .container {
   min-height: calc(100vh - $header-height - $footer-height - 62px);
 
-  .settings-bottom {
-    app-select ::ng-deep .item {
-      margin: 0;
-    }
-
-    app-select ::ng-deep mat-form-field {
-      width: 180px;
-    }
-  }
-
-  .chevron-col {
-    width: 40px;
-    padding: 0 !important;
-    text-align: center;
-
-    &:hover {
-      background-color: #00000010;
-    }
-
-    .chevron-btn {
-      all: unset;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 40px;
-      height: 100%;
-      min-height: 40px;
-      cursor: pointer;
-      color: rgba($text-dark, 0.5);
-      transition: color 0.15s ease;
-
-      mat-icon {
-        transition: transform 0.2s ease;
-      }
-
-      &.expanded mat-icon {
-        transform: rotate(90deg);
-      }
-
-      &:focus-visible {
-        outline: 2px solid $primary-color;
-        border-radius: 4px;
-      }
-    }
-  }
-
-  .row-expanded td {
-    border-bottom: none;
-  }
-
-  .expanded-row td {
-    background: $background-color;
-    padding: 0 !important;
-
-    .expanded-content {
-      display: flex;
-      flex-direction: row;
-      flex-wrap: wrap;
-      gap: 20px;
-      padding: 12px 24px;
-
-      .expanded-section {
-        display: flex;
-        flex-direction: column;
-        gap: 5px;
-        width: fit-content;
-        max-width: 320px;
-
-        .expanded-label {
-          font-size: 11px;
-          font-weight: 700;
-          color: rgba($text-dark, 0.5);
-          text-transform: uppercase;
-          letter-spacing: 0.6px;
-        }
-
-        .tags .tag {
-          color: white;
-        }
-
-        span,
-        .contact-list {
-          font-size: 13px;
-          color: rgba($text-dark, 0.8);
-        }
-
-        .contact-list {
-          display: flex;
-          flex-direction: column;
-          gap: 2px;
-        }
-
-        .media-list {
-          display: flex;
-          flex-direction: column;
-          gap: 4px;
-        }
-      }
-    }
-  }
-
-  .load-more {
+  .refresh {
+    margin: auto;
     display: flex;
-    align-items: center;
+    box-sizing: border-box;
     justify-content: center;
-    margin: 16px 0;
-
-    .spinner {
-      display: inline-flex;
-      animation: spin 1s linear infinite;
-      color: rgba($text-dark, 0.6);
-    }
-  }
-}
-
-@keyframes spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
+    width: 100%;
+    padding-top: 30px;
   }
 }

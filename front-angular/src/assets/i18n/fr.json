@@ -234,5 +234,28 @@
       "disengaged": "Détaché",
       "detach_in_progress": "Détachement en attente de validation"
     }
+  },
+  "dynamicForm": {
+    "settings": {
+      "all": "Tous les champs",
+      "editable": "Champs éditables",
+      "required": "Champs obligatoires"
+    },
+    "field": {
+      "placeholder": "Remplir le champ",
+      "placeholderFile": "Uploader un fichier",
+      "required": "Ce champ est obligatoire",
+      "readonly": "Ce champ est en lecture seule"
+    },
+    "validator": {
+      "minLength": "Longueur minimale",
+      "maxLength": "Longueur maximale",
+      "min": "Valeur minimale",
+      "max": "Valeur maximale",
+      "multi": "Valeurs multiples",
+      "single": "Valeur unique",
+      "maxFileSize": "Taille de fichier maximale",
+      "extensions": "Extensions de fichier autorisées"
+    }
   }
 }

@@ -9,6 +9,7 @@ export interface ConfirmDialogData {
   confirmText?: string
   cancelText: string
   isDanger: boolean
+  isJson?: boolean
 }
 
 @Component({

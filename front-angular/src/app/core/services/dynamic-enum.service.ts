@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core'
 import { HttpClient } from '@angular/common/http'
 import { catchError, forkJoin, map, Observable, of, tap } from 'rxjs'
-import { DynamicEndpointValue, DynamicFormDesc, DynamicValidatorDesc } from '../models/dynamicForm.type'
+import { DynamicEndpointValue, DynamicFormDesc, DynamicValidatorDesc } from '../models/dynamicForm.model'
 
 export interface EnumOption {
   value: string
@@ -77,14 +77,6 @@ export class DynamicEnumService {
       }
     }
     return result
-  }
-
-  getRawItems(endpoint: string): Record<string, unknown>[] {
-    const data = this.cache.get(endpoint)
-    if (!data) return []
-    return Array.isArray(data)
-      ? (data as Record<string, unknown>[])
-      : ((data['items'] as Record<string, unknown>[]) ?? [])
   }
 
   private toOptions(raw: unknown): EnumOption[] {

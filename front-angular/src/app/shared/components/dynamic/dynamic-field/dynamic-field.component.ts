@@ -3,9 +3,8 @@ import {
   DynamicMediaValue,
   DynamicValidatorDesc,
   DynamicValidatorType,
-  MapValue,
   MediaValue,
-} from '@/app/core/models/dynamicForm.type'
+} from '@/app/core/models/dynamicForm.model'
 import { Component, EventEmitter, Input, Output } from '@angular/core'
 import { FieldBaseDirective } from './field-base.directive'
 import { MatIcon } from '@angular/material/icon'
@@ -14,11 +13,8 @@ import { MatSelectModule } from '@angular/material/select'
 import { MatTooltipModule } from '@angular/material/tooltip'
 import { TranslateModule } from '@ngx-translate/core'
 import { ButtonComponent } from '../../button/button.component'
-import { DictionaryComponent } from './dictionary/dictionary.component'
-import { MapComponent } from './map/map.component'
-import { MediaComponent } from './media/media.component'
-import { FileComponent } from './file/file.component'
-import { FileSizePipe } from '@/app/shared/pipes/file-size.pipe'
+import { CKEditorModule } from '@ckeditor/ckeditor5-angular'
+import { CKEditor, ckEditorConfig } from '@/app/core/constantes/CKEDITOR'
 
 @Component({
   selector: 'app-dynamic-field',
@@ -31,11 +27,7 @@ import { FileSizePipe } from '@/app/shared/pipes/file-size.pipe'
     TranslateModule,
     ButtonComponent,
     MatTooltipModule,
-    DictionaryComponent,
-    MapComponent,
-    MediaComponent,
-    FileComponent,
-    FileSizePipe,
+    CKEditorModule,
   ],
   templateUrl: './dynamic-field.component.html',
   styleUrl: './dynamic-field.component.scss',
@@ -44,18 +36,19 @@ export class DynamicFieldComponent {
   @Input({ required: true }) field!: DynamicFieldDesc
   @Input() value: unknown = ''
 
+  readonly Editor = CKEditor
+  readonly editorConfig = ckEditorConfig
   @Input() options: { value: string; label: string }[] = []
   @Input() visible: boolean = true
-  @Input() error?: string
   @Output() valueChange = new EventEmitter<unknown>()
 
   isFullWidth(): boolean {
     return (
+      this.field.type === 'TEXTAREA' ||
       this.field.type === 'DICTIONARY_TEXTAREA' ||
       this.field.type === 'DICTIONARY_TEXTAREA_RICH' ||
       this.field.type === 'FILE' ||
-      this.field.type === 'MEDIA' ||
-      this.field.type === 'MAP'
+      this.field.type === 'MEDIA'
     )
   }
 
@@ -96,6 +89,11 @@ export class DynamicFieldComponent {
     return this.getValidator('MULTI') !== null
   }
 
+  getEndpoint(): string | null {
+    const v = this.getValidator('ENDPOINT')
+    return v ? String(v.value) : null
+  }
+
   getMaxFileSize(): number | null {
     const v = this.getValidator('MAX_FILE_SIZE')
     return v ? Number(v.value) : null
@@ -115,8 +113,13 @@ export class DynamicFieldComponent {
   }
 
   onEnumChange(selected: string[] | string): void {
-    this.value = selected
-    this.valueChange.emit(selected)
+    if (this.isMulti()) {
+      this.value = selected as string[]
+      this.valueChange.emit(selected)
+    } else {
+      this.value = selected as string
+      this.valueChange.emit(selected)
+    }
   }
 
   onBooleanChange(event: Event): void {
@@ -126,51 +129,174 @@ export class DynamicFieldComponent {
   }
 
   // Dictionary
-  get dictEntries(): { lang: string; text: string; html?: string }[] {
-    return Array.isArray(this.value) ? (this.value as { lang: string; text: string; html?: string }[]) : []
+  activeDictLang: string | null = null
+
+  get dictValue(): { lang: string; text: string }[] {
+    return Array.isArray(this.value) ? (this.value as { lang: string; text: string }[]) : []
   }
 
-  onDictChange(entries: { lang: string; text: string; html?: string }[]): void {
-    this.value = entries
-    this.valueChange.emit(entries)
+  get dictLangs(): string[] {
+    return this.dictValue.map((e) => e.lang)
+  }
+
+  isDictLangSelected(lang: string): boolean {
+    return this.dictValue.some((e) => e.lang === lang)
+  }
+
+  toggleDictLang(lang: string, selected: boolean): void {
+    let updated: { lang: string; text: string }[]
+    if (selected) {
+      updated = [...this.dictValue, { lang, text: '' }]
+      if (!this.activeDictLang) this.activeDictLang = lang
+    } else {
+      updated = this.dictValue.filter((e) => e.lang !== lang)
+      if (this.activeDictLang === lang) this.activeDictLang = updated[0]?.lang ?? null
+    }
+    this.value = updated
+    this.valueChange.emit(updated)
+  }
+
+  onDictLangsChange(selected: string[]): void {
+    const current = this.dictValue
+    const updated = selected.map((lang) => current.find((e) => e.lang === lang) ?? { lang, text: '' })
+    if (this.activeDictLang && !selected.includes(this.activeDictLang)) {
+      this.activeDictLang = updated[0]?.lang ?? null
+    }
+    if (!this.activeDictLang && updated.length) this.activeDictLang = updated[0].lang
+    this.value = updated
+    this.valueChange.emit(updated)
+  }
+
+  getDictText(lang: string | null): string {
+    if (!lang) return ''
+    return this.dictValue.find((e) => e.lang === lang)?.text ?? ''
+  }
+
+  onCkReady(editor: { setData: (data: string) => void }, initialText: string): void {
+    editor.setData(initialText)
+  }
+
+  setDictText(lang: string | null, text: string): void {
+    if (!lang) return
+    const updated = this.dictValue.map((e) => (e.lang === lang ? { ...e, text } : e))
+    this.value = updated
+    this.valueChange.emit(updated)
   }
 
   // File
   get acceptedExtensions(): string {
-    return this.options.map((o) => o.label).join('\n')
+    return this.options.map((o) => o.label).join(', ')
   }
 
-  get fileValues(): unknown[] {
-    return Array.isArray(this.value) ? (this.value as unknown[]) : []
+  formatFileSize(bytes: number): string {
+    if (bytes < 1024) return `${bytes} o`
+    if (bytes < 1024 * 1024) return `${parseFloat((bytes / 1024).toFixed(1))} Ko`
+    if (bytes < 1024 * 1024 * 1024) return `${parseFloat((bytes / (1024 * 1024)).toFixed(1))} Mo`
+    return `${parseFloat((bytes / (1024 * 1024 * 1024)).toFixed(1))} Go`
   }
 
-  onFileChange(files: unknown[]): void {
-    this.value = files
-    this.valueChange.emit(files)
+  asFileArray(value: unknown): File[] {
+    return Array.isArray(value) ? (value as File[]) : []
+  }
+
+  onFileChange(event: Event): void {
+    const input = event.target as HTMLInputElement
+    const newFiles = Array.from(input.files ?? [])
+    input.value = ''
+    const maxSize = this.getMaxFileSize()
+    const valid = maxSize !== null ? newFiles.filter((f) => f.size <= maxSize) : newFiles
+    const updated = [...this.asFileArray(this.value), ...valid]
+    this.value = updated
+    this.valueChange.emit(updated)
+  }
+
+  removeFile(file: File): void {
+    const updated = this.asFileArray(this.value).filter((f) => f !== file)
+    this.value = updated
+    this.valueChange.emit(updated)
   }
 
   // Media
+  private readonly expandedMediaIds = new Set<string>()
+
   get mediaValues(): MediaValue[] {
     return Array.isArray(this.value) ? (this.value as MediaValue[]) : []
   }
 
-  get mediaType(): string {
+  isMediaExpanded(i: number): boolean {
+    return this.expandedMediaIds.has(this.mediaValues[i]?.media_id)
+  }
+
+  toggleMedia(i: number, open: boolean): void {
+    const id = this.mediaValues[i]?.media_id
+    if (id) open ? this.expandedMediaIds.add(id) : this.expandedMediaIds.delete(id)
+  }
+
+  mediaSubField(label: string, placeholder?: string): DynamicFieldDesc {
+    return {
+      type: 'STRING',
+      name: 'label',
+      label,
+      placeholder,
+      readOnly: this.field.readOnly,
+      validators: [{ type: 'REQUIRED' }],
+    }
+  }
+
+  isMediaValid(i: number): boolean {
+    const entry = this.mediaValues[i]
+    if (!entry?.media_name?.trim() || !entry?.connector?.url?.trim()) return false
+    return this.getMediaItemsAt(i).every((item) => item.key.trim() && item.value.trim())
+  }
+
+  private emitMedia(list: MediaValue[]): void {
+    this.value = list
+    this.valueChange.emit(list)
+  }
+
+  addMedia(): void {
     const conf = this.getValidator('MEDIA_CONFIG')?.value as DynamicMediaValue | undefined
-    return conf?.media_type ?? ''
+    const entry: MediaValue = {
+      media_type: conf?.media_type ?? '',
+      media_id: crypto.randomUUID(),
+      media_name: '',
+      connector: { url: '', interface_contract: conf?.interface_contract ?? '', items: [] },
+    }
+    this.expandedMediaIds.add(entry.media_id)
+    this.emitMedia([...this.mediaValues, entry])
   }
 
-  onMediaChange(values: MediaValue[]): void {
-    this.value = values
-    this.valueChange.emit(values)
+  removeMedia(i: number): void {
+    this.expandedMediaIds.delete(this.mediaValues[i]?.media_id)
+    this.emitMedia(this.mediaValues.filter((_, idx) => idx !== i))
   }
 
-  // Map
-  get mapValue(): MapValue | undefined {
-    return this.value ? (this.value as MapValue) : undefined
+  updateMedia(i: number, newVal: Partial<MediaValue>): void {
+    this.emitMedia(this.mediaValues.map((m, idx) => (idx === i ? { ...m, ...newVal } : m)))
   }
 
-  onMapChange(value: MapValue | undefined): void {
-    this.value = value
-    this.valueChange.emit(value)
+  updateMediaConnector(i: number, newVal: Partial<MediaValue['connector']>): void {
+    const m = this.mediaValues[i]
+    this.updateMedia(i, { connector: { ...m.connector, ...newVal } })
+  }
+
+  getMediaItemsAt(i: number): { key: string; value: string }[] {
+    return (this.mediaValues[i]?.connector.items ?? []).map((r) => {
+      const k = Object.keys(r)[0] ?? ''
+      return { key: k, value: r[k] ?? '' }
+    })
+  }
+
+  addMediaItem(i: number): void {
+    this.updateMediaConnector(i, { items: [...this.mediaValues[i].connector.items, { '': '' }] })
+  }
+
+  removeMediaItem(i: number, j: number): void {
+    this.updateMediaConnector(i, { items: this.mediaValues[i].connector.items.filter((_, k) => k !== j) })
+  }
+
+  updateMediaItem(i: number, j: number, key: string, value: string): void {
+    const items = this.mediaValues[i].connector.items.map((r, k) => (k === j ? { [key]: value } : r))
+    this.updateMediaConnector(i, { items })
   }
 }
