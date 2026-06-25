@@ -8,8 +8,8 @@ import express from 'express'
 // -------------------------------------------------------------------------------------------------
 import { getAppTag, getHash, getTags } from '../config/backOptions.js'
 import { hashCredentials } from '../controllers/authControllerPassport.js'
+import { getDynamicForm } from '../controllers/dynamicFormController.js'
 import { expressErrorHandler } from '../controllers/errorHandler.js'
-import { getTestMetadata } from '../controllers/testController.js'
 
 // -------------------------------------------------------------------------------------------------
 // Routing
@@ -22,7 +22,7 @@ openApi.post('/hash-credentials', (req, reply) => {
 })
 
 openApi.get('/test', (req, reply) => reply.status(200).send('test'))
-openApi.get('/test-metadata', getTestMetadata)
+openApi.get('/dynamic-metadata', getDynamicForm)
 openApi.get('/hash', (req, reply) => reply.status(200).send(getHash()))
 openApi.get('/tag', (req, reply) => reply.status(200).send(getAppTag()))
 openApi.get('/tags', (req, reply) => reply.status(200).send(getTags()))

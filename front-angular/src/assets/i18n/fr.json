@@ -9,7 +9,9 @@
       "add": "Ajouter",
       "reset": "Réinitialiser",
       "display": "Afficher",
-      "close": "Fermer"
+      "close": "Fermer",
+      "download": "Télécharger",
+      "loadMore": "Charger plus"
     },
     "form": {
       "name": "Nom",
@@ -236,17 +238,6 @@
     }
   },
   "dynamicForm": {
-    "settings": {
-      "all": "Tous les champs",
-      "editable": "Champs éditables",
-      "required": "Champs obligatoires"
-    },
-    "field": {
-      "placeholder": "Remplir le champ",
-      "placeholderFile": "Uploader un fichier",
-      "required": "Ce champ est obligatoire",
-      "readonly": "Ce champ est en lecture seule"
-    },
     "validator": {
       "minLength": "Longueur minimale",
       "maxLength": "Longueur maximale",
@@ -255,7 +246,112 @@
       "multi": "Valeurs multiples",
       "single": "Valeur unique",
       "maxFileSize": "Taille de fichier maximale",
-      "extensions": "Extensions de fichier autorisées"
+      "extensions": "Extensions de fichier autorisées",
+      "emptyLang": "Toutes les langues doivent avoir un texte",
+      "incompleteMedia": "Chaque média doit être complet",
+      "required": "Ce champ est obligatoire",
+      "readonly": "Ce champ est en lecture seule",
+      "error": "Certains champs ne sont pas valides"
+    },
+    "display": {
+      "fieldCount": "Champs",
+      "title": "Données du formulaire",
+      "reload": "Recharger le formulaire",
+      "all": "Tous les champs",
+      "editable": "Champs éditables",
+      "requiredFilter": "Champs obligatoires",
+      "noFields": "Aucun champ affichable dans cette section",
+      "placeholder": "Remplir le champ",
+      "placeholderFile": "Uploader un fichier"
+    },
+    "media": {
+      "typeLabel": "Type",
+      "idLabel": "ID",
+      "parameters": "Paramètres",
+      "addParameter": "Ajouter un paramètre",
+      "addMedia": "Ajouter un média",
+      "nameLabel": "Nom",
+      "urlLabel": "URL",
+      "urlPlaceholder": "https://",
+      "contractLabel": "Interface Contract",
+      "keyLabel": "Clé",
+      "keyHelp": "Nom du paramètre",
+      "valueLabel": "Valeur",
+      "valueHelp": "Valeur du paramètre",
+      "separatedByCommas": "(séparés par des virgules)"
+    }
+  },
+  "metadata": {
+    "title": "Liste des métadonnées",
+    "add": "Ajouter une métadonnée",
+    "expand": "Développer / Réduire",
+    "expandAll": "Développer / Réduire tout",
+    "filter": {
+      "search": "Rechercher une métadonnée",
+      "theme": "Thème",
+      "keywords": "Mots-clés",
+      "status": "Statut",
+      "producer": "Producteur",
+      "clear": "Effacer les filtres"
+    },
+    "table": {
+      "title": "Titre",
+      "producer": "Producteur",
+      "status": "Statut",
+      "updatedAt": "Mise à jour",
+      "theme": "Thème",
+      "actions": "Actions"
+    },
+    "actions": {
+      "edit": "Modifier {{ title }}",
+      "delete": "Supprimer {{ title }}"
+    },
+    "dialog": {
+      "delete": {
+        "title": "Supprimer la métadonnée",
+        "message": "Êtes-vous sûr de vouloir supprimer la métadonnée\"{{ title }}\" ?"
+      }
+    },
+    "feedback": {
+      "deleteSuccess": "La métadonnée \"{{ title }}\" a été supprimée",
+      "deleteError": "Erreur lors de la suppression",
+      "atLeastOneMedia": "Au moins 1 média est requis",
+      "saveSuccessCreated": "Métadonnée créée",
+      "saveSuccessEdited": "Métadonnée mise à jour",
+      "saveErrorCreated": "Erreur lors de la création",
+      "saveErrorEdited": "Erreur lors de la mise à jour"
+    },
+    "detail": {
+      "id": "Global ID",
+      "synopsis": "Synopsis",
+      "keywords": "Mots-clés",
+      "contacts": "Contacts",
+      "licence": "Licence"
+    },
+    "status": {
+      "local": "Local",
+      "refused": "Refusé",
+      "published": "Publié",
+      "undefined": "Indéfini"
+    }
+  },
+  "licences": {
+    "title": "Liste des licences",
+    "search": {
+      "label": "Rechercher une licence",
+      "placeholder": "Rechercher une licence"
+    },
+    "table": {
+      "id": "Identifiant",
+      "code": "Code",
+      "role": "Rôle",
+      "link": "Lien"
+    },
+    "status": {
+      "inProgress": "Page en construction"
+    },
+    "feedback": {
+      "loadError": "Erreur lors du chargement des licences"
     }
   }
 }

@@ -1,17 +1,19 @@
 <div class="container">
   <div class="settings">
-    <div class="searchbar" role="search">
-      <mat-icon aria-hidden="true">search</mat-icon>
-      <label for="searchUser" class="sr-only">{{ 'organizations.search.label' | translate }}</label>
-      <input id="searchUser" type="text" [placeholder]="'organizations.search.placeholder' | translate"
-        [(ngModel)]="search" />
+    <div class="settings-top">
+      <div class="searchbar" role="search">
+        <mat-icon aria-hidden="true">search</mat-icon>
+        <label for="searchUser" class="sr-only">{{ 'organizations.search.label' | translate }}</label>
+        <input id="searchUser" type="text" [placeholder]="'organizations.search.placeholder' | translate"
+          [(ngModel)]="search" />
+      </div>
+      <app-button icon="person_add" [text]="'organizations.add' | translate" (clicked)="openAddOrganizationDialog()" />
     </div>
-    <app-button icon="person_add" [text]="'organizations.add' | translate" (clicked)="openAddOrganizationDialog()" />
   </div>
-  <div class="table-container">
-    @if (!store.loading()) {
-    <table class="user-table" [attr.aria-label]="'organizations.title' | translate">
 
+  @if (!store.loading()) {
+  <div class="table-container">
+    <table class="user-table" [attr.aria-label]="'organizations.title' | translate">
       <thead>
         <tr>
           <th
@@ -91,6 +93,6 @@
       </tbody>
 
     </table>
-    }
   </div>
+  }
 </div>

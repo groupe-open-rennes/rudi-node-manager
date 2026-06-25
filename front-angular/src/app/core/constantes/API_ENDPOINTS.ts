@@ -20,5 +20,11 @@ export const API_ENDPOINTS = {
     organizationById: (id: string) => `${BASE}/catalog/organizations/${id}`,
     attachOrganization: (id: string) => `${BASE}/catalog/portal/attach/organizations/${id}`,
     detachOrganization: (id: string) => `${BASE}/catalog/portal/detach/organizations/${id}`,
+    objectList: (objectType: string) => `${BASE}/catalog/${objectType}`,
+    objectSearch: (objectType: string) => `${BASE}/catalog/${objectType}/search`,
+    objectById: (objectType: string, id: string) => `${BASE}/catalog/${objectType}/${id}`,
+  },
+  open: {
+    dynamicMetadata: `${BASE}/open/dynamic-metadata`,
   },
 }
