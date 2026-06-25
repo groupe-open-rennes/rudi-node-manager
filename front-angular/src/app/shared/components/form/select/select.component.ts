@@ -25,10 +25,18 @@ export class SelectComponent {
   @Input() placeholder: string = ''
   @Input() options: SelectOption[] = []
   @Input() required: boolean = false
+  @Input() multiple: boolean = true
 
-  onModelChange(value: string[]) {
-    this.model = value
-    this.modelChange.emit(value)
+  get selectModel(): string | string[] {
+    return this.multiple ? this.model : (this.model[0] ?? null)
+  }
+
+  onModelChange(value: string | string[]) {
+    let next: string[]
+    if (Array.isArray(value)) next = value
+    else next = value ? [value] : []
+    this.model = next
+    this.modelChange.emit(next)
   }
 
   get triggerText(): string {
