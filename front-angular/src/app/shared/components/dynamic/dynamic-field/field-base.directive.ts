@@ -1,4 +1,4 @@
-import { DynamicFieldDesc } from '@/app/core/models/dynamicForm.model'
+import { DynamicFieldDesc } from '@/app/core/models/dynamicForm.type'
 import { Directive, EventEmitter, HostBinding, HostListener, Input, Output, inject } from '@angular/core'
 import { TranslateService } from '@ngx-translate/core'
 
@@ -20,7 +20,7 @@ export class FieldBaseDirective {
     return this.field.name
   }
   @HostBinding('attr.placeholder') get placeholder() {
-    return this.field.placeholder ?? this.translate.instant('dynamicForm.field.placeholder')
+    return this.field.placeholder ?? this.translate.instant('dynamicForm.display.placeholder')
   }
   @HostBinding('required') get req() {
     return this.field.validators.some((v) => v.type === 'REQUIRED')

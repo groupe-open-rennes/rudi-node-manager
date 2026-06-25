@@ -22,6 +22,7 @@ export type DynamicFieldType =
   | 'DICTIONARY_TEXTAREA_RICH'
   | 'FILE'
   | 'MEDIA'
+  | 'MAP'
 
 export type DynamicValidatorType =
   | 'REQUIRED'
@@ -33,6 +34,12 @@ export type DynamicValidatorType =
   | 'ENDPOINT'
   | 'MAX_FILE_SIZE'
   | 'MEDIA_CONFIG'
+  | 'CONDITION'
+
+export interface DynamicConditionValue {
+  field: string
+  equals: unknown
+}
 
 export interface DynamicEndpointValue {
   endpoint: string
@@ -43,12 +50,11 @@ export interface DynamicEndpointValue {
 
 export interface DynamicMediaValue {
   media_type: string
-  interface_contract: string
 }
 
 export interface DynamicValidatorDesc {
   type: DynamicValidatorType
-  value?: string | number | boolean | DynamicEndpointValue | DynamicMediaValue
+  value?: string | number | boolean | DynamicEndpointValue | DynamicMediaValue | DynamicConditionValue
 }
 
 export interface DynamicFieldDesc {
@@ -65,9 +71,33 @@ export interface MediaValue {
   media_type: string
   media_id: string
   media_name: string
+  media_dates?: { created: string; updated: string }
   connector: {
     url: string
     interface_contract: string
-    items: Record<string, string>[]
   }
+  connector_parameters?: { key: string; value: string }[]
+  file_type?: string
+  file_size?: number
+}
+
+export interface GeoJsonFeature {
+  type: 'Feature'
+  geometry: {
+    type: string
+    coordinates: unknown
+  }
+}
+
+export interface MapBoundingBox {
+  west_longitude: number
+  east_longitude: number
+  north_latitude: number
+  south_latitude: number
+}
+
+export interface MapValue {
+  bounding_box?: MapBoundingBox
+  geographic_distribution: GeoJsonFeature
+  projection: string
 }

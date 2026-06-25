@@ -1,17 +1,19 @@
 <div class="container">
   <div class="settings">
-    <div class="searchbar" role="search">
-      <mat-icon aria-hidden="true">search</mat-icon>
-      <label for="searchUser" class="sr-only">{{ 'organizations.search.label' | translate }}</label>
-      <input id="searchUser" type="text" [placeholder]="'organizations.search.placeholder' | translate"
-        [(ngModel)]="search" />
+    <div class="settings-top">
+      <div class="searchbar" role="search">
+        <mat-icon aria-hidden="true">search</mat-icon>
+        <label for="searchLicence" class="sr-only">{{ 'licences.search.label' | translate }}</label>
+        <input id="searchLicence" type="text" [placeholder]="'licences.search.placeholder' | translate"
+          [(ngModel)]="search" />
+      </div>
+      {{ 'licences.status.inProgress' | translate }}
     </div>
-    Page In Progress
   </div>
-  <div class="table-container">
-    @if (!loading) {
-    <table class="user-table" [attr.aria-label]="'organizations.title' | translate">
 
+  @if (!loading) {
+  <div class="table-container">
+    <table class="user-table" [attr.aria-label]="'licences.title' | translate">
       <thead>
         <tr>
           <th
@@ -49,14 +51,13 @@
           <td>{{ licence.concept_role }}</td>
           <td>
             <a [href]="licence.concept_uri" target="_blank" rel="noopener noreferrer">
-              Link
+              {{ 'licences.table.link' | translate }}
             </a>
           </td>
         </tr>
         }
       </tbody>
-
     </table>
-    }
   </div>
+  }
 </div>
