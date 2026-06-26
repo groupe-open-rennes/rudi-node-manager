@@ -16,6 +16,7 @@ export const API_ENDPOINTS = {
   },
   catalog: {
     licences: `${BASE}/catalog/licences`,
+    reports: `${BASE}/catalog/reports`,
     organizations: `${BASE}/catalog/organizations`,
     organizationById: (id: string) => `${BASE}/catalog/organizations/${id}`,
     attachOrganization: (id: string) => `${BASE}/catalog/portal/attach/organizations/${id}`,

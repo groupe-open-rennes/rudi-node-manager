@@ -22,13 +22,13 @@
         <li>
           <a [routerLink]="'/producers'" routerLinkActive="active" class="header-item">
             <mat-icon aria-hidden="true">folder</mat-icon>
-            <span>{{ 'header.menu.gestion.submenu.producteurs' | translate }}</span>
+            <span>{{ 'header.menu.producteurs' | translate }}</span>
           </a>
         </li>
         <li>
           <a [routerLink]="'/contacts'" routerLinkActive="active" class="header-item">
             <mat-icon aria-hidden="true">person</mat-icon>
-            <span>{{ 'header.menu.gestion.submenu.contacts' | translate }}</span>
+            <span>{{ 'header.menu.contacts' | translate }}</span>
           </a>
         </li>
         <li>
@@ -41,7 +41,8 @@
             <app-button [text]=" 'header.menu.admin.submenu.cles' | translate" variant="header" size="s" route="/" />
             <app-button [text]="'header.menu.admin.submenu.utilisateurs' | translate " variant="header" size="s"
               route="/users" />
-            <app-button [text]="'header.menu.admin.submenu.rapports' | translate" variant="header" size="s" route="/" />
+            <app-button [text]="'header.menu.admin.submenu.rapports' | translate" variant="header" size="s"
+              route="/reports" />
           </mat-menu>
         </li>
         @if (user.currentUser; as currentUser) {

@@ -39,16 +39,9 @@
   "header": {
     "menu": {
       "catalogue": "Catalogue",
-      "licence": "Licence",
-      "visualisation": "Visualisation",
-      "gestion": {
-        "title": "Gestion",
-        "submenu": {
-          "metadonnees": "Métadonnées",
-          "producteurs": "Producteurs",
-          "contacts": "Contacts"
-        }
-      },
+      "licence": "Licences",
+      "producteurs": "Producteurs",
+      "contacts": "Contacts",
       "admin": {
         "title": "Admin",
         "submenu": {
@@ -338,21 +331,36 @@
   },
   "licences": {
     "title": "Liste des licences",
-    "search": {
-      "label": "Rechercher une licence",
-      "placeholder": "Rechercher une licence"
-    },
+    "search": "Rechercher une licence",
     "table": {
       "id": "Identifiant",
       "code": "Code",
+      "name": "Nom",
       "role": "Rôle",
       "link": "Lien"
     },
-    "status": {
-      "inProgress": "Page en construction"
-    },
     "feedback": {
       "loadError": "Erreur lors du chargement des licences"
+    }
+  },
+  "reports": {
+    "title": "Liste des rapports",
+    "table": {
+      "id": "Identifiant",
+      "resource_id": "Identifiant ressource",
+      "title": "Titre",
+      "submissionDate": "Date de soumission",
+      "status": "Statut",
+      "version": "Version",
+      "actions": "Actions"
+    },
+    "detail": {
+      "comment": "Commentaire",
+      "errors": "Erreurs d'intégration",
+      "noErrors": "Aucune erreur"
+    },
+    "feedback": {
+      "loadError": "Erreur lors du chargement des rapports"
     }
   }
 }

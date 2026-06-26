@@ -148,6 +148,30 @@
             text-transform: capitalize;
           }
         }
+
+        .link {
+          display: flex;
+          flex-direction: row;
+          align-items: center;
+          gap: 2px;
+          color: $secondary-color;
+          text-decoration: none;
+
+          span {
+            font-weight: 600;
+          }
+
+          mat-icon {
+            font-size: 16px;
+            width: 16px;
+            height: 16px;
+            line-height: 16px;
+          }
+
+          &:hover {
+            color: $primary-color;
+          }
+        }
       }
 
       .actions {
