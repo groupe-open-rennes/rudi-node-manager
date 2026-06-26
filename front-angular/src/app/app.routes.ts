@@ -3,7 +3,7 @@ import { Routes } from '@angular/router'
 export const routes: Routes = [
   {
     path: '',
-    loadChildren: () => import('./features/catalogue/catalogue.routes').then((m) => m.catalogueRoutes),
+    loadChildren: () => import('./features/metadata/metadata.routes').then((m) => m.metadataRoutes),
   },
   {
     path: 'auth',
@@ -20,10 +20,6 @@ export const routes: Routes = [
   {
     path: 'licences',
     loadChildren: () => import('./features/licences/licences.routes').then((m) => m.licencesRoutes),
-  },
-  {
-    path: 'metadata',
-    loadChildren: () => import('./features/metadata/metadata.routes').then((m) => m.metadataRoutes),
   },
   {
     path: '**',

@@ -20,25 +20,16 @@
           </a>
         </li>
         <li>
-          <a [routerLink]="'/'" routerLinkActive="active" class="header-item">
-            <mat-icon aria-hidden="true">remove_red_eye</mat-icon>
-            <span>{{ 'header.menu.visualisation' | translate }}</span>
+          <a [routerLink]="'/producers'" routerLinkActive="active" class="header-item">
+            <mat-icon aria-hidden="true">folder</mat-icon>
+            <span>{{ 'header.menu.gestion.submenu.producteurs' | translate }}</span>
           </a>
         </li>
         <li>
-          <button mat-button [matMenuTriggerFor]="menuGestion" class="header-item">
-            <mat-icon aria-hidden="true">settings</mat-icon>
-            <span>{{ 'header.menu.gestion.title' | translate }}</span>
-            <mat-icon aria-hidden="true" class="arrowDropDown">arrow_drop_down</mat-icon>
-          </button>
-          <mat-menu #menuGestion="matMenu">
-            <app-button [text]=" 'header.menu.gestion.submenu.metadonnees' | translate" variant="header" size="s"
-              route="/metadata" />
-            <app-button [text]=" 'header.menu.gestion.submenu.producteurs' | translate" variant="header" size="s"
-              route="/producers" />
-            <app-button [text]=" 'header.menu.gestion.submenu.contacts' | translate" variant="header" size="s"
-              route="/" />
-          </mat-menu>
+          <a [routerLink]="'/contacts'" routerLinkActive="active" class="header-item">
+            <mat-icon aria-hidden="true">person</mat-icon>
+            <span>{{ 'header.menu.gestion.submenu.contacts' | translate }}</span>
+          </a>
         </li>
         <li>
           <button mat-button [matMenuTriggerFor]="menuAdmin" class="header-item">

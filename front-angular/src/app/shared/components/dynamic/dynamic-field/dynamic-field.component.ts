@@ -13,7 +13,6 @@ import { MatFormFieldModule } from '@angular/material/form-field'
 import { MatSelectModule } from '@angular/material/select'
 import { MatTooltipModule } from '@angular/material/tooltip'
 import { TranslateModule } from '@ngx-translate/core'
-import { ButtonComponent } from '../../button/button.component'
 import { DictionaryComponent } from './dictionary/dictionary.component'
 import { MapComponent } from './map/map.component'
 import { MediaComponent } from './media/media.component'
@@ -23,13 +22,11 @@ import { FileSizePipe } from '@/app/shared/pipes/file-size.pipe'
 @Component({
   selector: 'app-dynamic-field',
   imports: [
-    DynamicFieldComponent,
     FieldBaseDirective,
     MatIcon,
     MatFormFieldModule,
     MatSelectModule,
     TranslateModule,
-    ButtonComponent,
     MatTooltipModule,
     DictionaryComponent,
     MapComponent,

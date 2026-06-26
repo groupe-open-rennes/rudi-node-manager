@@ -38,7 +38,7 @@ export class DynamicFormComponent implements OnInit {
   @Output() formValuesChange = new EventEmitter<Record<string, unknown>>()
   @Input() displayTransform?: (values: Record<string, unknown>) => unknown
   collapsedSections = new Set<string>()
-  fieldOptions: Record<string, { value: string; label: string }[]> = {}
+  fieldOptions: Partial<Record<string, { value: string; label: string }[]>> = {}
   fieldErrors: Record<string, string> = {}
   fieldFilter: 'all' | 'editable' | 'required' = 'editable'
 

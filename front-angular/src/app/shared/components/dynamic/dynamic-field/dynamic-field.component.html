@@ -89,7 +89,7 @@
     @else if (field.type === 'ENUM') {
     <mat-form-field [class.field-item-disabled]="field.readOnly">
       <mat-select [id]="field.name" [placeholder]="field.placeholder ?? ('dynamicForm.display.placeholder' | translate)"
-        [disabled]="field.readOnly" [value]="isMulti() ? enumValue : (enumValue[0] ?? null)"
+        [disabled]="field.readOnly" [value]="isMulti() ? enumValue : (enumValue.length ? enumValue[0] : null)"
         (selectionChange)="onEnumChange($event.value)" [multiple]="isMulti()">
         <mat-select-trigger>{{ enumTriggerText }}</mat-select-trigger>
         @if (!isMulti()) {

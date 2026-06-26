@@ -332,7 +332,8 @@
       "local": "Local",
       "refused": "Refusé",
       "published": "Publié",
-      "undefined": "Indéfini"
+      "undefined": "Indéfini",
+      "sent": "Envoyé"
     }
   },
   "licences": {

@@ -31,7 +31,8 @@ export class FileComponent {
     const input = event.target as HTMLInputElement
     const newFiles = Array.from(input.files ?? [])
     input.value = ''
-    const valid = this.maxFileSize === null ? newFiles : newFiles.filter((f) => f.size <= (this.maxFileSize as number))
+    const max = this.maxFileSize
+    const valid = max === null ? newFiles : newFiles.filter((f) => f.size <= max)
     this.valueChange.emit([...this.files, ...valid])
   }
 
