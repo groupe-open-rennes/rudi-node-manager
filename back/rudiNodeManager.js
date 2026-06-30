@@ -4,7 +4,7 @@ const mod = 'manager.app'
 // -------------------------------------------------------------------------------------------------
 // External dependencies
 // -------------------------------------------------------------------------------------------------
-import { readFileSync } from 'fs'
+import { existsSync } from 'fs'
 
 import cookieParser from 'cookie-parser'
 import express from 'express'
@@ -18,13 +18,8 @@ import {
   getBackendListeningPort,
   getConf,
   getDirectBack,
-  getDirectConsole,
-  getDirectFront,
-  getPublicFront,
   getPublicManager,
   getRouterBack,
-  getRouterConsole,
-  getRouterFront,
   getRouterPath,
 } from './config/config.js'
 
@@ -41,7 +36,6 @@ import { storageApi } from './routes/routesMedia.js'
 import { openApi } from './routes/routesOpen.js'
 import { secuApi } from './routes/routesSecu.js'
 
-import { consoleRouter } from '../console/consoleRouter.js'
 import { getCatalogPublicUrl, getInitData } from './controllers/dataController.js'
 import { getStoragePublicUrl } from './controllers/mediaController.js'
 
@@ -54,13 +48,10 @@ import { passportAuthenticate, passportInitialize } from './utils/passportSetup.
 import { checkRolePerm } from './utils/roleCheck.js'
 import {
   backoffDelay,
-  getAllFiles,
   getDomain,
-  getFileExtension,
   getHost,
   getRootDir,
   pathJoin,
-  removeTrailingSlash,
   sleep,
 } from './utils/utils.js'
 
@@ -186,37 +177,6 @@ function getHelmetDirectives({ catalogUrl, storageUrl }) {
 // -------------------------------------------------------------------------------------------------
 // Launching express app
 // -------------------------------------------------------------------------------------------------
-
-// This is the dummy PUBLIC_URL the front has been built with
-const STATIC_FRONT_BUILD_URL = 'http://68064ef1-1e5c-4384-8c50-626f52b78c5c'
-
-// MIME types from the files to be modified
-const MIME_TYPES = { js: 'application/javascript', css: 'text/css', html: 'text/html', json: 'application/json' }
-
-const modifystaticFiles = (frontDir) => {
-  const here = 'modifystaticFiles'
-
-  // Special treatment: some frontend static files are be parsed (because they cannot be dynamically updated)
-  // The above STATIC_FRONT_BUILD_URL will be replaced with the right URL
-  const filesToParse = getAllFiles(frontDir, { extensionFilter: ['json', 'html', 'css', 'js'] })
-
-  const modifiedStaticFiles = {}
-  logD(mod, 'serve', `replacing in files ${STATIC_FRONT_BUILD_URL} -> ${getPublicFront()}`)
-  filesToParse.forEach((filePath) => {
-    const fileContent = readFileSync(filePath, 'utf-8')
-    const content = fileContent.replaceAll(STATIC_FRONT_BUILD_URL, removeTrailingSlash(getPublicFront()))
-    const fileExtension = getFileExtension(filePath)
-    const mime = MIME_TYPES[fileExtension]
-    const fileCall = filePath.split('front/build')[1]
-    modifiedStaticFiles[fileCall] = { content, mime }
-    logD(mod, here, 'modifed file:', fileCall)
-  })
-
-  return modifiedStaticFiles
-}
-// -------------------------------------------------------------------------------------------------
-// Launching express app
-// -------------------------------------------------------------------------------------------------
 const managerApp = express()
 
 const launchManagerRouter = async ({ catalogUrl, storageUrl }) => {
@@ -317,63 +277,26 @@ const launchManagerRouter = async ({ catalogUrl, storageUrl }) => {
   managerApp.use(getDirectBack('secu'), authenticate, checkRolePerm([ROLE_ADMIN]), secuApi)
 
   // -----------------------------------------------------------------------------------------------
-  // Serving the console frontend                                                                 !!
+  // Serving the Angular frontend                                                                 !!
   // -----------------------------------------------------------------------------------------------
-  managerApp.use(getRouterConsole(), authenticate, consoleRouter)
-  managerApp.use(getDirectConsole(), authenticate, consoleRouter)
-
-  // -----------------------------------------------------------------------------------------------
-  // Serving the React frontend                                                                   !!
-  // -----------------------------------------------------------------------------------------------
-  // This middleware informs the express application to serve our compiled React files
-
+  // This middleware informs the express application to serve the compiled Angular app
   if (!isDevEnv()) {
     const trace = 'route front'
-    logI(mod, 'serve', `Serving the built static page on ${getPublicFront()}`)
-    const __dirname = getRootDir()
-    const frontDir = pathJoin(__dirname, 'front/build')
-    // Access the favicon
-    managerApp.use(/.*favicon.ico/, express.static(pathJoin(frontDir, 'favicon.ico')))
+    const rootDir = getRootDir()
+    let frontDir = pathJoin(rootDir, 'front-angular/dist/front-angular')
+    const browserDir = pathJoin(frontDir, 'browser')
+    if (existsSync(pathJoin(browserDir, 'index.html'))) frontDir = browserDir
 
-    const modifiedStaticFiles = modifystaticFiles(frontDir)
-
-    // Serving modified static files
-    for (const file in modifiedStaticFiles) {
-      managerApp.get(getRouterFront(file), (req, reply) => {
-        const fileInfo = modifiedStaticFiles[file]
-        reply.contentType(fileInfo.mime).send(String(fileInfo.content))
-      })
-      managerApp.get(getDirectFront(file), (req, reply) => {
-        const fileInfo = modifiedStaticFiles[file]
-        // logD(mod, trace, `Accessing modified static file '${file}' (${fileInfo.mime})`)
-        // reply.header('Content-Type', `${fileInfo.mime}`).send(String(fileInfo.content))
-        reply.contentType(fileInfo.mime).send(String(fileInfo.content))
-      })
-    }
-
-    // Additionaly serving index.html for "/" and ""
-    logD(mod, trace, `front path: ${getRouterFront('/')}`)
-    const homePageContent = modifiedStaticFiles['/index.html']?.content
-    const homePageMime = modifiedStaticFiles['/index.html']?.mime
-    const rootPaths = [
-      getRouterFront('/'),
-      getDirectFront('/'),
-      removeTrailingSlash(getRouterFront()),
-      removeTrailingSlash(getDirectFront()),
-    ]
-    for (const path of rootPaths)
-      managerApp.get(path, (req, reply) => {
-        logW(mod, trace, `Manager Front accessed from ${path} (original URL: ${req.url})`)
-        reply.contentType(homePageMime).send(homePageContent)
-      })
+    const indexHtml = pathJoin(frontDir, 'index.html')
+    logI(mod, 'serve', `Serving the built Angular app from ${frontDir}`)
 
     // Serving the static ressources
-    for (const path of rootPaths) managerApp.use(path, (req, res, next) => express.static(frontDir)(req, res, next))
+    managerApp.use(express.static(frontDir))
 
-    // Redirecting everything else to the React front
+    // Redirecting everything else to the Angular front
     managerApp.get(/.*/, (req, reply) => {
-      logW(mod, trace, `Redirecting the following URL to the UI: ${req.url} -> ${getRouterFront('/')}`)
-      reply.redirect(308, getRouterFront('/'))
+      logD(mod, trace, `Serving Angular index.html for ${req.url}`)
+      reply.sendFile(indexHtml)
     })
   }
 

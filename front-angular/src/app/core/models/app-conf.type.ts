@@ -3,7 +3,6 @@ export interface AppConf {
   gitHash: string
   catalogPubUrl: string
   storagePubUrl: string
-  consolePath: string
   frontPath: string
   backPath: string
   managerPath: string

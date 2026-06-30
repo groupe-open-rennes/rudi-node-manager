@@ -8,8 +8,7 @@ export default [
   {
     ignores: [
       '**/node_modules/',
-      'front/**',
-      'console/**',
+      'front-angular/**',
       '**/.ssh/',
       '**/.env/',
       '**/tests/',
