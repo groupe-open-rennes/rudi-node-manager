@@ -1,5 +1,5 @@
 <app-dialog [data]="dialogData" [onConfirm]="handleConfirm.bind(this)" [onCancel]="handleCancel.bind(this)">
-  <div class="form">
+  <form #organizationForm="ngForm" class="form">
     <app-form-input [label]="'organizations.table.id' | translate" name="organization_id" type="text"
       [(model)]="organization_id" [placeholder]="'organizations.table.id' | translate"
       [required]="true"></app-form-input>
@@ -15,5 +15,5 @@
     <app-textarea [label]="'organizations.table.description' | translate" name="organization_summary"
       [(model)]="organization_summary" [placeholder]="'organizations.table.description' | translate"
       [required]="false"></app-textarea>
-  </div>
+  </form>
 </app-dialog>

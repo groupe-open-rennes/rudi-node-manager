@@ -21,7 +21,8 @@
       "namePlaceholder": "Votre nom",
       "emailPlaceholder": "Votre email",
       "passwordPlaceholder": "Votre mot de passe",
-      "confirmPasswordPlaceholder": "Confirmez votre mot de passe"
+      "confirmPasswordPlaceholder": "Confirmez votre mot de passe",
+      "required": "{{label}} est requis"
     },
     "accessibility": {
       "showPassword": "Afficher le mot de passe",
@@ -105,7 +106,8 @@
       "name": "Nom",
       "email": "Email",
       "roles": "Rôles",
-      "actions": "Actions"
+      "actions": "Actions",
+      "empty": "Aucun utilisateur trouvé."
     },
     "actions": {
       "edit": "Modifier {{ username }}",
@@ -174,7 +176,8 @@
       "address": "Adresse",
       "status": "Statut organisation",
       "producerStatus": "Statut producteur",
-      "actions": "Actions"
+      "actions": "Actions",
+      "empty": "Aucun producteur trouvé."
     },
     "actions": {
       "view": "Voir {{ organizationName }}",
@@ -293,7 +296,8 @@
       "status": "Statut",
       "updatedAt": "Mise à jour",
       "theme": "Thème",
-      "actions": "Actions"
+      "actions": "Actions",
+      "empty": "Aucune métadonnée trouvée."
     },
     "actions": {
       "edit": "Modifier {{ title }}",
@@ -337,7 +341,8 @@
       "code": "Code",
       "name": "Nom",
       "role": "Rôle",
-      "link": "Lien"
+      "link": "Lien",
+      "empty": "Aucune licence trouvée."
     },
     "feedback": {
       "loadError": "Erreur lors du chargement des licences"
@@ -352,7 +357,8 @@
       "submissionDate": "Date de soumission",
       "status": "Statut",
       "version": "Version",
-      "actions": "Actions"
+      "actions": "Actions",
+      "empty": "Aucun rapport trouvé."
     },
     "detail": {
       "comment": "Commentaire",
@@ -370,7 +376,8 @@
       "id": "Identifiant",
       "name": "Nom",
       "email": "Email",
-      "actions": "Actions"
+      "actions": "Actions",
+      "empty": "Aucun contact trouvé."
     },
     "actions": {
       "edit": "Modifier {{ contactName }}",

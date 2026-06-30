@@ -1,7 +1,7 @@
-import { Component, Inject, inject } from '@angular/core'
+import { Component, Inject, inject, ViewChild } from '@angular/core'
 import { ConfirmDialogData, DialogComponent } from '@/app/shared/components/dialog/dialog.component'
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog'
-import { FormsModule } from '@angular/forms'
+import { FormsModule, NgForm } from '@angular/forms'
 import { FormInputComponent } from '@/app/shared/components/form/input/input.component'
 import { ASSIGNABLE_ROLES, Role, User } from '@/app/core/models/user.type'
 import { SnackBarService } from '@/app/core/services/snackbar.service'
@@ -22,6 +22,8 @@ type Mode = 'add' | 'edit'
 export class DialogManageUserComponent {
   protected readonly store = inject(UsersStore)
   readonly availableRoles: Role[] = ASSIGNABLE_ROLES
+
+  @ViewChild('userForm') userForm!: NgForm
 
   username: string = ''
   email: string = ''
@@ -55,6 +57,11 @@ export class DialogManageUserComponent {
   }
 
   handleConfirm() {
+    if (this.userForm.invalid) {
+      this.userForm.form.markAllAsTouched()
+      return
+    }
+
     const newUser = {
       id: this.data.user?.id,
       username: this.username,

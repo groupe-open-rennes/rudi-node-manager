@@ -31,3 +31,9 @@ textarea {
     border-color: $secondary-color;
   }
 }
+
+.error-message {
+  color: $error-color;
+  font-size: 12px;
+  margin-top: 4px;
+}

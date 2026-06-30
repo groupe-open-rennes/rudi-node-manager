@@ -1,12 +1,12 @@
 import { Contact } from '@/app/core/models/contact.type'
+import { ContactsService } from '@/app/core/services/contacts.service'
 import { SnackBarService } from '@/app/core/services/snackbar.service'
-import { ContactsStore } from '@/app/core/stores/contacts.store'
 import { ConfirmDialogData, DialogComponent } from '@/app/shared/components/dialog/dialog.component'
 import { FormInputComponent } from '@/app/shared/components/form/input/input.component'
 import { SelectComponent } from '@/app/shared/components/form/select/select.component'
 import { Level } from '@/app/shared/components/notification-template/notification-template.component'
-import { Component, Inject, inject } from '@angular/core'
-import { FormsModule } from '@angular/forms'
+import { Component, Inject, inject, ViewChild } from '@angular/core'
+import { FormsModule, NgForm } from '@angular/forms'
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
 
@@ -15,12 +15,13 @@ type Mode = 'add' | 'edit'
 @Component({
   selector: 'app-dialog-manage-contact',
   imports: [DialogComponent, FormsModule, FormInputComponent, TranslateModule, SelectComponent],
-  providers: [ContactsStore],
   templateUrl: './dialog-manage-contact.component.html',
   styleUrl: './dialog-manage-contact.component.scss',
 })
 export class DialogManageContactComponent {
-  protected readonly store = inject(ContactsStore)
+  private readonly contactsService = inject(ContactsService)
+
+  @ViewChild('contactForm') contactForm!: NgForm
 
   name: string = ''
   email: string = ''
@@ -52,6 +53,11 @@ export class DialogManageContactComponent {
   }
 
   handleConfirm() {
+    if (this.contactForm.invalid) {
+      this.contactForm.form.markAllAsTouched()
+      return
+    }
+
     const newContact = {
       contact_id: this.data.contact?.contact_id ?? crypto.randomUUID(),
       contact_name: this.name,
@@ -59,7 +65,9 @@ export class DialogManageContactComponent {
     }
 
     const request =
-      this.data.mode === 'edit' ? this.store.updateContact(newContact as Contact) : this.store.createContact(newContact)
+      this.data.mode === 'edit'
+        ? this.contactsService.updateContact(newContact as Contact)
+        : this.contactsService.createContact(newContact as Contact)
 
     request.subscribe({
       next: () => {

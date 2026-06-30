@@ -3,7 +3,7 @@
   <label>{{ label }} @if (required) {<span class="required-marker" aria-hidden="true">*</span>}</label>
   }
   <mat-form-field>
-    <mat-select [ngModel]="selectModel" (ngModelChange)="onModelChange($event)" [multiple]="multiple"
+    <mat-select #select="ngModel" [ngModel]="selectModel" (ngModelChange)="onModelChange($event)" [multiple]="multiple"
       [placeholder]="placeholder" [required]="required">
 
       <mat-select-trigger>
@@ -24,4 +24,7 @@
       }
     </mat-select>
   </mat-form-field>
+  @if (select.invalid && select.touched) {
+  <span class="error-message">{{ 'common.form.required' | translate: { label: label } }}</span>
+  }
 </div>

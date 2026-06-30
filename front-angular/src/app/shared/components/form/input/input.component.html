@@ -3,8 +3,11 @@
   <label [for]="name">{{ label }} @if (required) {<span class="required-marker" aria-hidden="true">*</span>}</label>
   }
   <div [class]="classContainer">
-    <input [id]="name" [ngModel]="model" (ngModelChange)="onModelChange($event)" [name]="name" [type]="finalType"
-      [placeholder]="placeholder??''" [attr.autocomplete]="autocomplete" [required]="required" />
+    <input #input="ngModel" [id]="name" [ngModel]="model" (ngModelChange)="onModelChange($event)" [name]="name"
+      [type]="finalType" [placeholder]="placeholder??''" [attr.autocomplete]="autocomplete" [required]="required" />
+    @if (input.invalid && input.touched) {
+    <span class="error-message">{{ 'common.form.required' | translate: { label: label } }}</span>
+    }
     @if (type === 'password') {
     <app-button [icon]="hidePassword ? 'visibility' : 'visibility_off'"
       [ariaLabel]="(hidePassword ? 'common.accessibility.showPassword' : 'common.accessibility.hidePassword') | translate"

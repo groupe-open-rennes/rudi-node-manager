@@ -1,4 +1,4 @@
-import { Component, Inject, inject, OnInit } from '@angular/core'
+import { Component, Inject, inject, OnInit, ViewChild } from '@angular/core'
 import { ConfirmDialogData, DialogComponent } from '@/app/shared/components/dialog/dialog.component'
 import { FormInputComponent } from '@/app/shared/components/form/input/input.component'
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog'
@@ -8,7 +8,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core'
 import { SnackBarService } from '@/app/core/services/snackbar.service'
 import { Level } from '@/app/shared/components/notification-template/notification-template.component'
 import { TextareaComponent } from '@/app/shared/components/form/textarea/textarea.component'
-import { FormsModule } from '@angular/forms'
+import { FormsModule, NgForm } from '@angular/forms'
 import { v4 as uuidv4 } from 'uuid'
 
 type Mode = 'add' | 'edit'
@@ -28,6 +28,8 @@ export interface ManageOrganizationDialogData {
 })
 export class DialogManageOrganizationComponent implements OnInit {
   protected readonly store = inject(OrganizationsStore)
+
+  @ViewChild('organizationForm') organizationForm!: NgForm
 
   organization_id: string = ''
   organization_name: string = ''
@@ -71,6 +73,11 @@ export class DialogManageOrganizationComponent implements OnInit {
   }
 
   handleConfirm() {
+    if (this.organizationForm.invalid) {
+      this.organizationForm.form.markAllAsTouched()
+      return
+    }
+
     const newOrganization = {
       organization_id: this.organization_id,
       organization_name: this.organization_name,

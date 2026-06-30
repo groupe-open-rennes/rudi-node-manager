@@ -70,14 +70,18 @@ export class ContactsComponent {
     })
   }
 
+  private refreshContacts(): void {
+    this.store.fetchContacts({
+      params: { sort_by: this.sortField(), sort_dir: this.sortDirection(), limit: this.limit(), offset: 0 },
+      append: false,
+    })
+  }
+
   // Delete Contact
-  deleteUser(contact: Contact): void {
+  deleteContact(contact: Contact): void {
     this.store.deleteContact(contact.contact_id).subscribe({
       next: () => {
-        this.store.fetchContacts({
-          params: { sort_by: this.sortField(), sort_dir: this.sortDirection(), limit: this.limit(), offset: 0 },
-          append: false,
-        })
+        this.refreshContacts()
         this.snackbar(
           this.translate.instant('contacts.feedback.deleteSuccess', { contactName: contact.contact_name }),
           Level.SUCCESS
@@ -103,7 +107,7 @@ export class ContactsComponent {
 
     dialogRef.afterClosed().subscribe((runAction: boolean) => {
       if (runAction) {
-        this.deleteUser(contact)
+        this.deleteContact(contact)
       }
     })
   }
@@ -116,10 +120,7 @@ export class ContactsComponent {
 
     dialogRef.afterClosed().subscribe((runAction: boolean) => {
       if (runAction) {
-        this.store.fetchContacts({
-          params: { sort_by: this.sortField(), sort_dir: this.sortDirection(), limit: this.limit(), offset: 0 },
-          append: false,
-        })
+        this.refreshContacts()
       }
     })
   }
@@ -132,10 +133,7 @@ export class ContactsComponent {
 
     dialogRef.afterClosed().subscribe((runAction: boolean) => {
       if (runAction) {
-        this.store.fetchContacts({
-          params: { sort_by: this.sortField(), sort_dir: this.sortDirection(), limit: this.limit(), offset: 0 },
-          append: false,
-        })
+        this.refreshContacts()
       }
     })
   }

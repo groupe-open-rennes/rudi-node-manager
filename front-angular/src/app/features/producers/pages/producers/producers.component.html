@@ -90,6 +90,11 @@
           </td>
         </tr>
         }
+        @empty {
+        <tr>
+          <td colspan="100%" class="empty-state">{{ 'organizations.table.empty' | translate }}</td>
+        </tr>
+        }
       </tbody>
 
     </table>
