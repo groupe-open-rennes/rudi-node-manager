@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core'
+import { Component, computed, inject, OnInit, signal } from '@angular/core'
 import { Licence } from '@/app/core/models/licence.type'
 import { TranslateModule } from '@ngx-translate/core'
 import { LicencesStore } from '@/app/core/stores/licences.store'
@@ -15,24 +15,22 @@ import { FormsModule } from '@angular/forms'
 export class LicencesComponent implements OnInit {
   protected readonly store = inject(LicencesStore)
 
-  sortField: 'concept_id' | 'concept_code' | 'name' = 'concept_id'
-  sortDirection: 'asc' | 'desc' = 'asc'
-  search = ''
+  readonly sortField = signal<'concept_id' | 'concept_code' | 'name'>('concept_id')
+  readonly sortDirection = signal<'asc' | 'desc'>('asc')
+  readonly search = signal('')
 
   ngOnInit(): void {
     this.store.fetchLicences()
   }
 
-  get arrowDirection(): string {
-    return this.sortDirection === 'asc' ? 'north' : 'south'
-  }
+  readonly arrowDirection = computed(() => (this.sortDirection() === 'asc' ? 'north' : 'south'))
 
   sortLicences(field: 'concept_id' | 'concept_code' | 'name') {
-    if (this.sortField === field) {
-      this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc'
+    if (this.sortField() === field) {
+      this.sortDirection.update((d) => (d === 'asc' ? 'desc' : 'asc'))
     } else {
-      this.sortField = field
-      this.sortDirection = 'asc'
+      this.sortField.set(field)
+      this.sortDirection.set('asc')
     }
   }
 
@@ -41,10 +39,12 @@ export class LicencesComponent implements OnInit {
     return (licence.pref_label.find((l) => l.lang === 'fr') ?? licence.pref_label[0]).text
   }
 
-  get filteredSortedLicences(): Licence[] {
+  readonly filteredSortedLicences = computed(() => {
+    const sortField = this.sortField()
+    const sortDirection = this.sortDirection()
     let result = this.store.licences()
-    if (this.search != '') {
-      const search = this.search.toLowerCase()
+    if (this.search() !== '') {
+      const search = this.search().toLowerCase()
       result = result.filter(
         (licence) =>
           licence.concept_code?.toLowerCase().includes(search) ||
@@ -53,11 +53,11 @@ export class LicencesComponent implements OnInit {
       )
     }
     return [...result].sort((a, b) => {
-      const valueA = (this.sortField === 'name' ? this.getPrefLabel(a) : (a[this.sortField] ?? '')).toLowerCase()
-      const valueB = (this.sortField === 'name' ? this.getPrefLabel(b) : (b[this.sortField] ?? '')).toLowerCase()
-      if (valueA < valueB) return this.sortDirection === 'asc' ? -1 : 1
-      if (valueA > valueB) return this.sortDirection === 'asc' ? 1 : -1
+      const valueA = (sortField === 'name' ? this.getPrefLabel(a) : (a[sortField] ?? '')).toLowerCase()
+      const valueB = (sortField === 'name' ? this.getPrefLabel(b) : (b[sortField] ?? '')).toLowerCase()
+      if (valueA < valueB) return sortDirection === 'asc' ? -1 : 1
+      if (valueA > valueB) return sortDirection === 'asc' ? 1 : -1
       return 0
     })
-  }
+  })
 }

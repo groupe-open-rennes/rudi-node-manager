@@ -33,7 +33,8 @@ export class DynamicFormComponent implements OnInit {
 
   @Input({ required: true }) form!: DynamicFormDesc
   @Input() loading: boolean = false
-  @Input({ required: true }) onSubmit!: (values: Record<string, unknown>) => void
+  @Output() formSubmit = new EventEmitter<Record<string, unknown>>()
+  @Output() formReset = new EventEmitter<void>()
   @Input() formValues: Record<string, unknown> = {}
   @Output() formValuesChange = new EventEmitter<Record<string, unknown>>()
   @Input() displayTransform?: (values: Record<string, unknown>) => unknown
@@ -72,7 +73,7 @@ export class DynamicFormComponent implements OnInit {
       )
       return
     }
-    this.onSubmit(this.buildSubmitValues())
+    this.formSubmit.emit(this.buildSubmitValues())
   }
 
   private buildSubmitValues(): Record<string, unknown> {
@@ -195,7 +196,7 @@ export class DynamicFormComponent implements OnInit {
   }
 
   reloadPage(): void {
-    globalThis.location.reload()
+    this.formReset.emit()
   }
 
   displayFormData(): void {

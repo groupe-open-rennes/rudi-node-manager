@@ -187,8 +187,17 @@ export class MediaComponent implements OnChanges {
     const defaults = INTERFACE_CONTRACT[code]?.parameterDefaults ?? []
     if (defaults.length === 0) return m
     const existing = m.connector_parameters ?? []
-    const merged = defaults.map((p) => ({ key: p.key, value: existing.find((e) => e.key === p.key)?.value ?? '' }))
-    const custom = existing.filter((e) => !defaults.some((d) => d.key === e.key))
+    const defaultKeys = new Set(defaults.map((p) => p.key))
+    const merged: { key: string; value: string }[] = []
+    for (const p of defaults) {
+      const matches = existing.filter((e) => e.key === p.key)
+      if (matches.length > 0) {
+        merged.push(...matches)
+      } else {
+        merged.push({ key: p.key, value: '' })
+      }
+    }
+    const custom = existing.filter((e) => !defaultKeys.has(e.key))
     const all = [...merged, ...custom]
     if (JSON.stringify(all) === JSON.stringify(existing)) return m
     return { ...m, connector_parameters: all }
@@ -201,28 +210,7 @@ export class MediaComponent implements OnChanges {
   private currentMediaParams(i: number): { key: string; value: string }[] {
     const code = this.values[i]?.connector.interface_contract as interface_contract_code
     const defaults = INTERFACE_CONTRACT[code]?.parameterDefaults ?? []
-    const raw = this.values[i]?.connector_parameters ?? defaults.map((p) => ({ key: p.key, value: '' }))
-    const multipleKeys = new Set(defaults.filter((d) => d.isMultiple).map((d) => d.key))
-    if (!multipleKeys.size) return raw
-    const result: { key: string; value: string }[] = []
-    const seen = new Map<string, number>()
-    for (const param of raw) {
-      if (multipleKeys.has(param.key)) {
-        const idx = seen.get(param.key)
-        if (idx !== undefined) {
-          result[idx] = {
-            ...result[idx],
-            value: result[idx].value ? `${result[idx].value}, ${param.value}` : param.value,
-          }
-        } else {
-          seen.set(param.key, result.length)
-          result.push({ ...param })
-        }
-      } else {
-        result.push(param)
-      }
-    }
-    return result
+    return this.values[i]?.connector_parameters ?? defaults.map((p) => ({ key: p.key, value: '' }))
   }
 
   private contractTypeToFieldType(type?: interface_contract_type): DynamicFieldType {

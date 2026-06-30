@@ -36,8 +36,8 @@
     }
     @if (field.type === 'FILE' && getValidator('MAX_FILE_SIZE')) {
     <mat-icon class="max-file-size"
-      [matTooltip]="('dynamicForm.validator.maxFileSize' | translate) + ' : ' + (getMaxFileSize() ?? 0 | fileSize)"
-      [attr.aria-label]="('dynamicForm.validator.maxFileSize' | translate) + ' : ' + (getMaxFileSize() ?? 0 | fileSize)"
+      [matTooltip]="('dynamicForm.validator.maxFileSize' | translate) + ' : ' + ((getMaxFileSize() ?? 0) | fileSize)"
+      [attr.aria-label]="('dynamicForm.validator.maxFileSize' | translate) + ' : ' + ((getMaxFileSize() ?? 0) | fileSize)"
       role="img" tabindex="0">description</mat-icon>
     }
     @if (field.type === 'FILE' && options.length) {

@@ -1,8 +1,9 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core'
+import { Component, EventEmitter, inject, Input, Output } from '@angular/core'
 import { MatIcon } from '@angular/material/icon'
-import { TranslateModule } from '@ngx-translate/core'
+import { TranslateModule, TranslateService } from '@ngx-translate/core'
 import { ButtonComponent } from '@/app/shared/components/button/button.component'
 import { FileSizePipe } from '@/app/shared/pipes/file-size.pipe'
+import { SnackBarService } from '@/app/core/services/snackbar.service'
 
 @Component({
   selector: 'app-file',
@@ -11,6 +12,8 @@ import { FileSizePipe } from '@/app/shared/pipes/file-size.pipe'
   styleUrl: './file.component.scss',
 })
 export class FileComponent {
+  private readonly snackBarService = inject(SnackBarService)
+  private readonly translateService = inject(TranslateService)
   @Input() files: unknown[] = []
   @Input() readOnly = false
   @Input() multi = false
@@ -32,6 +35,15 @@ export class FileComponent {
     const newFiles = Array.from(input.files ?? [])
     input.value = ''
     const max = this.maxFileSize
+    if (max !== null) {
+      const tooLarge = newFiles.filter((f) => f.size > max)
+      if (tooLarge.length > 0) {
+        const message = this.translateService.instant('dynamicForm.validator.fileTooLarge', {
+          max: new FileSizePipe().transform(max),
+        })
+        this.snackBarService.add(message)
+      }
+    }
     const valid = max === null ? newFiles : newFiles.filter((f) => f.size <= max)
     this.valueChange.emit([...this.files, ...valid])
   }

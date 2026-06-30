@@ -4,7 +4,8 @@
       <div class="searchbar" role="search">
         <mat-icon aria-hidden="true">search</mat-icon>
         <label for="searchLicence" class="sr-only">{{ 'licences.search' | translate }}</label>
-        <input id="searchLicence" type="text" [placeholder]="'licences.search' | translate" [(ngModel)]="search" />
+        <input id="searchLicence" type="text" [placeholder]="'licences.search' | translate" [ngModel]="search()"
+          (ngModelChange)="search.set($event)" />
       </div>
     </div>
   </div>
@@ -15,33 +16,34 @@
       <thead>
         <tr>
           <th
-            [attr.aria-sort]="sortField === 'concept_id' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'">
+            [attr.aria-sort]="sortField() === 'concept_id' ? (sortDirection() === 'asc' ? 'ascending' : 'descending') : 'none'">
             <button class="sort-btn" (click)="sortLicences('concept_id')">
               <span>{{ 'licences.table.id' | translate }}</span>
-              @if(sortField === 'concept_id') {
-              <mat-icon aria-hidden="true">{{arrowDirection}}</mat-icon>
-              <span class="sr-only">{{ (sortDirection === 'asc' ? 'common.sort.ascending' : 'common.sort.descending')
-                | translate }}</span>
-              }
-            </button>
-          </th>
-          <th [attr.aria-sort]="sortField === 'name' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'">
-            <button class="sort-btn" (click)="sortLicences('name')">
-              <span>{{ 'licences.table.name' | translate }}</span>
-              @if(sortField === 'name') {
-              <mat-icon aria-hidden="true">{{arrowDirection}}</mat-icon>
-              <span class="sr-only">{{ (sortDirection === 'asc' ? 'common.sort.ascending' : 'common.sort.descending')
+              @if(sortField() === 'concept_id') {
+              <mat-icon aria-hidden="true">{{arrowDirection()}}</mat-icon>
+              <span class="sr-only">{{ (sortDirection() === 'asc' ? 'common.sort.ascending' : 'common.sort.descending')
                 | translate }}</span>
               }
             </button>
           </th>
           <th
-            [attr.aria-sort]="sortField === 'concept_code' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'">
+            [attr.aria-sort]="sortField() === 'name' ? (sortDirection() === 'asc' ? 'ascending' : 'descending') : 'none'">
+            <button class="sort-btn" (click)="sortLicences('name')">
+              <span>{{ 'licences.table.name' | translate }}</span>
+              @if(sortField() === 'name') {
+              <mat-icon aria-hidden="true">{{arrowDirection()}}</mat-icon>
+              <span class="sr-only">{{ (sortDirection() === 'asc' ? 'common.sort.ascending' : 'common.sort.descending')
+                | translate }}</span>
+              }
+            </button>
+          </th>
+          <th
+            [attr.aria-sort]="sortField() === 'concept_code' ? (sortDirection() === 'asc' ? 'ascending' : 'descending') : 'none'">
             <button class="sort-btn" (click)="sortLicences('concept_code')">
               <span>{{ 'licences.table.code' | translate }}</span>
-              @if(sortField === 'concept_code') {
-              <mat-icon aria-hidden="true">{{arrowDirection}}</mat-icon>
-              <span class="sr-only">{{ (sortDirection === 'asc' ? 'common.sort.ascending' : 'common.sort.descending')
+              @if(sortField() === 'concept_code') {
+              <mat-icon aria-hidden="true">{{arrowDirection()}}</mat-icon>
+              <span class="sr-only">{{ (sortDirection() === 'asc' ? 'common.sort.ascending' : 'common.sort.descending')
                 | translate }}</span>
               }
             </button>
@@ -51,7 +53,7 @@
         </tr>
       </thead>
       <tbody>
-        @for (licence of filteredSortedLicences; track licence.concept_id) {
+        @for (licence of filteredSortedLicences(); track licence.concept_id) {
         <tr>
           <td>{{ licence.concept_id }}</td>
           <td>{{ getPrefLabel(licence) }}</td>

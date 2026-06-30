@@ -83,6 +83,10 @@ export class MetadataFormComponent implements OnInit {
     this.store.fetchForm()
   }
 
+  resetFormValues(): void {
+    this.fetchForm()
+  }
+
   onSubmit = (values: Record<string, unknown>): void => {
     const files = (values['files'] as unknown[]) ?? []
     const services = (values['services'] as unknown[]) ?? []
@@ -318,8 +322,8 @@ export class MetadataFormComponent implements OnInit {
       contacts: Array.isArray(item['contacts'])
         ? (item['contacts'] as Record<string, unknown>[]).map((c) => c['contact_id'])
         : undefined,
-      files: availableFormats.filter((f) => f['media_type'] === 'FILE'),
-      services: availableFormats.filter((f) => f['media_type'] !== 'FILE'),
+      files: availableFormats.filter((f) => f['media_type'] === 'FILE') as unknown as MediaValue[],
+      services: availableFormats.filter((f) => f['media_type'] !== 'FILE') as unknown as MediaValue[],
       resource_languages: item['resource_languages'],
       start_date: toDate(temporal?.start_date),
       end_date: toDate(temporal?.end_date),

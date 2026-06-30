@@ -239,6 +239,7 @@
       "multi": "Valeurs multiples",
       "single": "Valeur unique",
       "maxFileSize": "Taille de fichier maximale",
+      "fileTooLarge": "Fichier trop volumineux (max : {{max}})",
       "extensions": "Extensions de fichier autorisées",
       "emptyLang": "Toutes les langues doivent avoir un texte",
       "incompleteMedia": "Chaque média doit être complet",
