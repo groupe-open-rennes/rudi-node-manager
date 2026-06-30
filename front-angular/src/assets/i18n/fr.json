@@ -45,7 +45,6 @@
       "admin": {
         "title": "Admin",
         "submenu": {
-          "cles": "Clés",
           "utilisateurs": "Utilisateurs",
           "rapports": "Rapports portail"
         }
@@ -362,6 +361,38 @@
     },
     "feedback": {
       "loadError": "Erreur lors du chargement des rapports"
+    }
+  },
+  "contacts": {
+    "title": "Liste des contacts",
+    "add": "Ajouter un contact",
+    "table": {
+      "id": "Identifiant",
+      "name": "Nom",
+      "email": "Email",
+      "actions": "Actions"
+    },
+    "actions": {
+      "edit": "Modifier {{ contactName }}",
+      "delete": "Supprimer {{ contactName }}"
+    },
+    "dialog": {
+      "delete": {
+        "title": "Supprimer le contact",
+        "message": "Voulez-vous vraiment supprimer le contact \"{{ contactName }}\" ?"
+      },
+      "manage": {
+        "titleAdd": "Ajouter un contact",
+        "titleEdit": "Modifier le contact"
+      }
+    },
+    "feedback": {
+      "loadError": "Erreur lors du chargement des contacts",
+      "deleteSuccess": "Contact \"{{ contactName }}\" supprimé.",
+      "deleteError": "Erreur lors de la suppression.",
+      "saveSuccessCreated": "Contact \"{{ contact_name }}\" créé.",
+      "saveSuccessEdited": "Contact \"{{ contact_name }}\" modifié.",
+      "saveError": "Erreur lors de l'opération."
     }
   }
 }

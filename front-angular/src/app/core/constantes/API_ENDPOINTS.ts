@@ -15,6 +15,7 @@ export const API_ENDPOINTS = {
     resetPassword: (id: string) => `${BASE}/secu/users/${id}/reset-password`,
   },
   catalog: {
+    contacts: `${BASE}/catalog/contacts`,
     licences: `${BASE}/catalog/licences`,
     reports: `${BASE}/catalog/reports`,
     organizations: `${BASE}/catalog/organizations`,

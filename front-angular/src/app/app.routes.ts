@@ -26,6 +26,10 @@ export const routes: Routes = [
     loadChildren: () => import('./features/reports/reports.routes').then((m) => m.reportsRoutes),
   },
   {
+    path: 'contacts',
+    loadChildren: () => import('./features/contacts/contacts.routes').then((m) => m.contactsRoutes),
+  },
+  {
     path: '**',
     redirectTo: '',
   },
