@@ -1,4 +1,3 @@
-import { NgClass } from '@angular/common'
 import { Component, Inject, OnInit, SecurityContext } from '@angular/core'
 import { MAT_SNACK_BAR_DATA, MatSnackBarRef } from '@angular/material/snack-bar'
 import { DomSanitizer } from '@angular/platform-browser'
@@ -36,10 +35,8 @@ export enum Level {
  * @return false only when all URL are defined and different
  */
 function eventUrlComparator(e1: Event, e2: Event): boolean {
-  // tslint:disable-next-line
-  const e1Url = (e1 as any)?.url
-  // tslint:disable-next-line
-  const e2Url = (e2 as any)?.url
+  const e1Url = (e1 as { url?: string })?.url
+  const e2Url = (e2 as { url?: string })?.url
   if (!e1Url || !e2Url) {
     return true
   }

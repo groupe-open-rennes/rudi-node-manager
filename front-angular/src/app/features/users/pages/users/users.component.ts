@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core'
+import { Component, inject, OnInit } from '@angular/core'
 import { ButtonComponent } from '@/app/shared/components/button/button.component'
 import { DialogComponent } from '@/app/shared/components/dialog/dialog.component'
 import { MatDialog } from '@angular/material/dialog'
@@ -18,7 +18,7 @@ import { UsersStore } from '@/app/core/stores/users.store'
   styleUrl: './users.component.scss',
   providers: [UsersStore],
 })
-export class UsersComponent {
+export class UsersComponent implements OnInit {
   protected readonly store = inject(UsersStore)
 
   sortField: 'id' | 'username' | 'email' = 'id'

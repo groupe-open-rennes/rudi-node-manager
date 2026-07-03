@@ -7,10 +7,12 @@
       <p class="label">{{ 'reports.table.id' | translate }}</p>
       <p class="content">{{ data.report.report_id }}</p>
     </div>
+    @if (data.report.resource_id) {
     <div class="item">
       <p class="label">{{ 'reports.table.resource_id' | translate }}</p>
       <p class="content">{{ data.report.resource_id }}</p>
     </div>
+    }
     @if (data.report.comment) {
     <div class="item">
       <p class="label">{{ 'reports.detail.comment' | translate }}</p>

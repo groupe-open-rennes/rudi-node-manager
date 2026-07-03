@@ -6,6 +6,9 @@ const rudiPlugin = require('./eslint-plugin-rudi')
 
 module.exports = tseslint.config(
   {
+    ignores: ['dist/**', '.angular/**', 'node_modules/**', 'coverage/**'],
+  },
+  {
     files: ['**/*.ts'],
     extends: [eslint.configs.recommended, ...tseslint.configs.recommended, ...angular.configs.tsRecommended],
     processor: angular.processInlineTemplates,

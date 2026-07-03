@@ -87,8 +87,7 @@ export class SnackBarService {
     })
   }
 
-  // tslint:disable-next-line:no-any : Typage RxJS
-  private translate(i18nMessageKey: string): Observable<any> {
+  private translate(i18nMessageKey: string): Observable<string> {
     return this.translateService.get(i18nMessageKey).pipe(
       switchMap((translatedMessage) => {
         if (translatedMessage === i18nMessageKey) {

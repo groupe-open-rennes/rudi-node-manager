@@ -2,7 +2,7 @@ import { LinkedProducerStatus, OrganizationStatus, Organization } from '@/app/co
 import { OrganizationsStore } from '@/app/core/stores/organizations.store'
 import { SnackBarService } from '@/app/core/services/snackbar.service'
 import { Level } from '@/app/shared/components/notification-template/notification-template.component'
-import { Component, inject } from '@angular/core'
+import { Component, inject, OnInit } from '@angular/core'
 import { MatDialog } from '@angular/material/dialog'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
 import { MatIconModule } from '@angular/material/icon'
@@ -23,7 +23,7 @@ import { ConfService } from '@/app/core/services/conf.service'
   templateUrl: './producers.component.html',
   styleUrl: './producers.component.scss',
 })
-export class ProducersComponent {
+export class ProducersComponent implements OnInit {
   readonly OrganizationStatus = OrganizationStatus
   readonly LinkedProducerStatus = LinkedProducerStatus
   protected readonly store = inject(OrganizationsStore)
