@@ -28,5 +28,6 @@ export const API_ENDPOINTS = {
   },
   open: {
     dynamicMetadata: `${BASE}/open/dynamic-metadata`,
+    interfaceContract: `${BASE}/open/interface-contract`,
   },
 }

@@ -42,6 +42,7 @@ export class DynamicFieldComponent {
   @Input() value: unknown = ''
 
   @Input() options: { value: string; label: string }[] = []
+  @Input() rawData: unknown = null
   @Input() visible: boolean = true
   @Input() error?: string
   @Output() valueChange = new EventEmitter<unknown>()

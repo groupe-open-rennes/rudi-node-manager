@@ -5,7 +5,7 @@ import {
   MediaValue,
 } from '@/app/core/models/dynamicForm.type'
 import {
-  INTERFACE_CONTRACT,
+  interface_contract,
   interface_contract_code,
   interface_contract_type,
   MediaParamItem,
@@ -27,6 +27,7 @@ export class MediaComponent implements OnChanges {
   @Input() multi = false
   @Input() placeholder?: string
   @Input() mediaType = ''
+  @Input() interfaceContractData: interface_contract | null = null
   @Output() valueChange = new EventEmitter<MediaValue[]>()
 
   private readonly translate = inject(TranslateService)
@@ -104,12 +105,12 @@ export class MediaComponent implements OnChanges {
 
   allowMediaCustomFields(i: number): boolean {
     const code = this.values[i]?.connector.interface_contract as interface_contract_code
-    return INTERFACE_CONTRACT[code]?.allowCustomFields ?? false
+    return this.interfaceContractData?.[code]?.allowCustomFields ?? false
   }
 
   getMediaItemsAt(i: number): MediaParamItem[] {
     const code = this.values[i]?.connector.interface_contract as interface_contract_code
-    const defaults = INTERFACE_CONTRACT[code]?.parameterDefaults ?? []
+    const defaults = this.interfaceContractData?.[code]?.parameterDefaults ?? []
     return this.currentMediaParams(i).map((item) => {
       const def = defaults.find((d) => d.key === item.key)
       const isEnum = def?.type === interface_contract_type.ENUM
@@ -158,7 +159,7 @@ export class MediaComponent implements OnChanges {
 
   onInterfaceContractChange(i: number, contract: string): void {
     const code = contract as interface_contract_code
-    const config = INTERFACE_CONTRACT[code]
+    const config = this.interfaceContractData?.[code]
     const connector_parameters = config ? config.parameterDefaults.map((p) => ({ key: p.key, value: '' })) : []
     this.updateMedia(i, {
       connector: { ...this.values[i].connector, interface_contract: contract },
@@ -184,7 +185,7 @@ export class MediaComponent implements OnChanges {
 
   private initMediaParams(m: MediaValue): MediaValue {
     const code = m.connector.interface_contract as interface_contract_code
-    const defaults = INTERFACE_CONTRACT[code]?.parameterDefaults ?? []
+    const defaults = this.interfaceContractData?.[code]?.parameterDefaults ?? []
     if (defaults.length === 0) return m
     const existing = m.connector_parameters ?? []
     const defaultKeys = new Set(defaults.map((p) => p.key))
@@ -209,7 +210,7 @@ export class MediaComponent implements OnChanges {
 
   private currentMediaParams(i: number): { key: string; value: string }[] {
     const code = this.values[i]?.connector.interface_contract as interface_contract_code
-    const defaults = INTERFACE_CONTRACT[code]?.parameterDefaults ?? []
+    const defaults = this.interfaceContractData?.[code]?.parameterDefaults ?? []
     return this.values[i]?.connector_parameters ?? defaults.map((p) => ({ key: p.key, value: '' }))
   }
 

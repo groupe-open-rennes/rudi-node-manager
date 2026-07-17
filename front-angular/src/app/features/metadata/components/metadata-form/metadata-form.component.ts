@@ -1,5 +1,5 @@
 import { MediaValue } from '@/app/core/models/dynamicForm.type'
-import { INTERFACE_CONTRACT, interface_contract_code } from '@/app/core/models/mediaInterfaceContract.type'
+import { interface_contract, interface_contract_code } from '@/app/core/models/mediaInterfaceContract.type'
 import { API_ENDPOINTS } from '@/app/core/constantes/API_ENDPOINTS'
 import { ConfService } from '@/app/core/services/conf.service'
 import { DynamicEnumService } from '@/app/core/services/dynamic-enum.service'
@@ -147,10 +147,11 @@ export class MetadataFormComponent implements OnInit {
       }
     }
     const code = raw.connector?.interface_contract as interface_contract_code
+    const contract = this.enumService.getRawData<interface_contract>(API_ENDPOINTS.open.interfaceContract)
     const connector_parameters = (raw.connector_parameters ?? [])
       .filter((it) => it.value?.trim())
       .flatMap(({ key, value }) => {
-        const def = INTERFACE_CONTRACT[code]?.parameterDefaults.find((d) => d.key === key)
+        const def = contract?.[code]?.parameterDefaults.find((d) => d.key === key)
         if (def?.isMultiple) {
           return value
             .split(',')

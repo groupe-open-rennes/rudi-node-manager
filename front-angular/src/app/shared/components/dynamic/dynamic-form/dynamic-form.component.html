@@ -29,8 +29,8 @@
       <p class="no-fields">{{ 'dynamicForm.display.noFields' | translate }}</p>
       }
       @for (field of section.fields; track field.name) {
-      <app-dynamic-field [field]="field" [options]="fieldOptions[field.name] ?? []" [visible]="isFieldVisible(field)"
-        [value]="formValues[field.name]" [error]="fieldErrors[field.name]"
+      <app-dynamic-field [field]="field" [options]="fieldOptions[field.name] ?? []" [rawData]="fieldRawData[field.name]"
+        [visible]="isFieldVisible(field)" [value]="formValues[field.name]" [error]="fieldErrors[field.name]"
         (valueChange)="setFieldValue(field.name, $event)" />
       }
     </div>

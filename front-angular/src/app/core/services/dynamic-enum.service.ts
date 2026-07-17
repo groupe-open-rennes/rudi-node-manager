@@ -1,7 +1,12 @@
 import { Injectable } from '@angular/core'
 import { HttpClient } from '@angular/common/http'
 import { catchError, forkJoin, map, Observable, of, tap } from 'rxjs'
-import { DynamicEndpointValue, DynamicFormDesc, DynamicValidatorDesc } from '../models/dynamicForm.type'
+import {
+  DynamicEndpointValue,
+  DynamicFieldType,
+  DynamicFormDesc,
+  DynamicValidatorDesc,
+} from '../models/dynamicForm.type'
 
 export interface EnumOption {
   value: string
@@ -15,7 +20,7 @@ export class DynamicEnumService {
   constructor(private readonly http: HttpClient) {}
 
   loadOptions(form: DynamicFormDesc): Observable<Map<string, EnumOption[]>> {
-    const fields = this.extractEnumFields(form)
+    const fields = this.extractEndpointFields(form)
     const endpoints = [...new Set(fields.map((f) => f.config.endpoint))]
     const uncached = endpoints.filter((ep) => !this.cache.has(ep))
 
@@ -40,23 +45,28 @@ export class DynamicEnumService {
     return v as DynamicEndpointValue
   }
 
-  private extractEnumFields(form: DynamicFormDesc): { fieldName: string; config: DynamicEndpointValue }[] {
-    const result: { fieldName: string; config: DynamicEndpointValue }[] = []
+  private extractEndpointFields(
+    form: DynamicFormDesc
+  ): { fieldName: string; fieldType: DynamicFieldType; config: DynamicEndpointValue }[] {
+    const result: { fieldName: string; fieldType: DynamicFieldType; config: DynamicEndpointValue }[] = []
     for (const section of form.sections) {
       for (const field of section.fields) {
         const v = field.validators.find((v) => v.type === 'ENDPOINT')
         if (v) {
           const config = this.parseEndpoint(v.value)
-          if (config) result.push({ fieldName: field.name, config })
+          if (config) result.push({ fieldName: field.name, fieldType: field.type, config })
         }
       }
     }
     return result
   }
 
-  private buildResult(fields: { fieldName: string; config: DynamicEndpointValue }[]): Map<string, EnumOption[]> {
+  private buildResult(
+    fields: { fieldName: string; fieldType: DynamicFieldType; config: DynamicEndpointValue }[]
+  ): Map<string, EnumOption[]> {
     const result = new Map<string, EnumOption[]>()
-    for (const { fieldName, config } of fields) {
+    for (const { fieldName, fieldType, config } of fields) {
+      if (fieldType === 'MEDIA') continue
       const data = this.cache.get(config.endpoint)
       if (!data) continue
       if (config.key) {
@@ -85,6 +95,10 @@ export class DynamicEnumService {
     return Array.isArray(data)
       ? (data as Record<string, unknown>[])
       : ((data['items'] as Record<string, unknown>[]) ?? [])
+  }
+
+  getRawData<T>(endpoint: string): T | null {
+    return (this.cache.get(endpoint) as T) ?? null
   }
 
   private toOptions(raw: unknown): EnumOption[] {

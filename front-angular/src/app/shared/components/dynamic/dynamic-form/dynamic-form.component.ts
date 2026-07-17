@@ -5,7 +5,7 @@ import {
   DynamicSectionDesc,
   MediaValue,
 } from '@/app/core/models/dynamicForm.type'
-import { INTERFACE_CONTRACT, interface_contract_code } from '@/app/core/models/mediaInterfaceContract.type'
+import { interface_contract, interface_contract_code } from '@/app/core/models/mediaInterfaceContract.type'
 import { DynamicEnumService } from '@/app/core/services/dynamic-enum.service'
 import { SnackBarService } from '@/app/core/services/snackbar.service'
 import { Level } from '@/app/shared/components/notification-template/notification-template.component'
@@ -40,6 +40,7 @@ export class DynamicFormComponent implements OnInit {
   @Input() displayTransform?: (values: Record<string, unknown>) => unknown
   collapsedSections = new Set<string>()
   fieldOptions: Partial<Record<string, { value: string; label: string }[]>> = {}
+  fieldRawData: Partial<Record<string, unknown>> = {}
   fieldErrors: Record<string, string> = {}
   fieldFilter: 'all' | 'editable' | 'required' = 'editable'
 
@@ -50,6 +51,16 @@ export class DynamicFormComponent implements OnInit {
         result[fieldName] = options
       }
       this.fieldOptions = result
+      const rawData: Partial<Record<string, unknown>> = {}
+      for (const section of this.form.sections) {
+        for (const field of section.fields) {
+          if (field.type !== 'MEDIA') continue
+          const endpoint = (field.validators.find((v) => v.type === 'ENDPOINT')?.value as { endpoint?: string })
+            ?.endpoint
+          if (endpoint) rawData[field.name] = this.enumService.getRawData(endpoint)
+        }
+      }
+      this.fieldRawData = rawData
     })
   }
 
@@ -129,7 +140,7 @@ export class DynamicFormComponent implements OnInit {
         if (!item.media_name?.trim() || !item.connector?.url?.trim() || !item.connector?.interface_contract?.trim())
           return true
         const code = item.connector.interface_contract as interface_contract_code
-        const defaults = INTERFACE_CONTRACT[code]?.parameterDefaults ?? []
+        const defaults = (this.fieldRawData[field.name] as interface_contract | null)?.[code]?.parameterDefaults ?? []
         return !(item.connector_parameters ?? []).every((entry) => {
           if (!entry.key.trim()) return false
           const def = defaults.find((d) => d.key === entry.key)

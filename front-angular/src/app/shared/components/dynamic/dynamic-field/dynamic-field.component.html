@@ -115,7 +115,7 @@
     }
     @else if (field.type === 'MEDIA') {
     <app-media [values]="mediaValues" [readOnly]="field.readOnly" [multi]="isMulti()" [placeholder]="field.placeholder"
-      [mediaType]="mediaType" (valueChange)="onMediaChange($event)" />
+      [mediaType]="mediaType" [interfaceContractData]="$any(rawData)" (valueChange)="onMediaChange($event)" />
     }
     @else if (field.type === 'MAP') {
     <app-map [value]="mapValue" [readOnly]="field.readOnly" (valueChange)="onMapChange($any($event))" />

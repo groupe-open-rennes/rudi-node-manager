@@ -67,6 +67,12 @@
               "value": {
                 "media_type": "SERVICE"
               }
+            },
+            {
+              "type": "ENDPOINT",
+              "value": {
+                "endpoint": "/manager/api/open/interface-contract"
+              }
             }
           ]
         }
