@@ -26,7 +26,7 @@ build:front:
     - PUBLIC_URL: http://68064ef1-1e5c-4384-8c50-626f52b78c5c
   script:
     - cd front-angular
-    - npm install || (npm cache clean --force && npm install)
+    - npm ci || (npm cache clean --force && npm ci)
     - npm run build:prod
   artifacts:
     name: 'ProdManager-front-$PUBLIC_URL-rev$CI_COMMIT_SHORT_SHA'
@@ -50,4 +50,4 @@ install_back:
   variables:
     NODE_ENV: production
   script:
-    - npm i || (npm cache clean --force && npm i)
+    - npm ci || (npm cache clean --force && npm ci)

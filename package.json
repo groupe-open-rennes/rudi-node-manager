@@ -8,7 +8,7 @@
   "main": "run-rudinode-manager.js",
   "type": "module",
   "scripts": {
-    "prestart": "npm install",
+    "prestart": "npm ci",
     "testCI": "jest --ci --reporters=default --reporters=jest-junit",
     "front": "cd front-angular && npm start -- --port 4201",
     "start": "node --watch-path=back --watch-path=console --watch-path=run-rudinode-manager.js --watch-preserve-output      run-rudinode-manager.js --hash $(git rev-parse --short HEAD) --tag dev0 --conf .env/prodmanager-conf-custom.ini --node_env development --db ./db/rudi_manager.db --ignore \"**/front-angular/\"",
