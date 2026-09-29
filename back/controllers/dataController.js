@@ -23,7 +23,9 @@ import {
 
 import { getTags } from '../config/backOptions.js'
 
+import { BadRequestError, NotFoundError } from '../utils/errors.js'
 import { getCatalogHeaders, sendJsonAndTokens } from '../utils/secu.js'
+import { isUUID } from '../utils/utils.js'
 import { handleError, treatAxiosError } from './errorHandler.js'
 import { getStoragePublicUrl } from './mediaController.js'
 import { cleanErrMsg } from '../utils/utils.js'
@@ -192,6 +194,22 @@ export async function getOrganizationsForMetadata(req, reply) {
   } catch (err) {
     logW(mod, opType, cleanErrMsg(err))
     logW(mod, opType, err)
+    return treatAxiosError(err, CATALOG, req, reply)
+  }
+}
+
+
+
+export const getPortalOrg = (req, reply) => {
+  const id = req?.params?.id
+  if (id && !isUUID(id)) throw new BadRequestError(`Not a valid UUID: '${id}'`)
+
+  const act = req?.params?.act
+  if (act && !id) throw new NotFoundError(`Incorrect route: ${req.url}`)
+
+  try {
+    return callCatalog(getCatalogAdminPath('/portal/organizations', id, act), req, reply)
+  } catch (err) {
     return treatAxiosError(err, CATALOG, req, reply)
   }
 }
