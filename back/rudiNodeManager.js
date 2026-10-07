@@ -35,6 +35,7 @@ import { frontApi } from './routes/routesFront.js'
 import { storageApi } from './routes/routesMedia.js'
 import { openApi } from './routes/routesOpen.js'
 import { secuApi } from './routes/routesSecu.js'
+import { oauth2Api } from './routes/routesOAuth2.js'
 
 import { getCatalogPublicUrl, getInitData } from './controllers/dataController.js'
 import { getStoragePublicUrl } from './controllers/mediaController.js'
@@ -260,6 +261,7 @@ const launchManagerRouter = async ({ catalogUrl, storageUrl }) => {
   // Backend routes
   // -----------------------------------------------------------------------------------------------
   managerApp.use(getRouterBack('open'), openApi)
+  managerApp.use(getRouterBack('oauth2'), oauth2Api)
   managerApp.use(getRouterBack('front'), frontApi)
   managerApp.use(getRouterBack('catalog'), authenticate, checkRolePerm([ROLE_ALL]), catalogApi)
   managerApp.use(getRouterBack('data'), authenticate, checkRolePerm([ROLE_ALL]), catalogApi) // Legacy
@@ -269,6 +271,7 @@ const launchManagerRouter = async ({ catalogUrl, storageUrl }) => {
 
   // For config where the router prefix is removed
   managerApp.use(getDirectBack('open'), openApi)
+  managerApp.use(getDirectBack('oauth2'), oauth2Api)
   managerApp.use(getDirectBack('front'), frontApi)
   managerApp.use(getDirectBack('catalog'), authenticate, checkRolePerm([ROLE_ALL]), catalogApi)
   managerApp.use(getDirectBack('data'), authenticate, checkRolePerm([ROLE_ALL]), catalogApi) // Legacy

@@ -3,13 +3,13 @@
 // -------------------------------------------------------------------------------------------------
 // External dependencies
 // -------------------------------------------------------------------------------------------------
-import { readFileSync } from 'fs'
+import { readFileSync } from 'node:fs'
 import { parse } from 'ini'
 
 // -------------------------------------------------------------------------------------------------
 // Internal dependencies
 // -------------------------------------------------------------------------------------------------
-import { jsonToString, pathJoin, removeTrailingSlash } from '../utils/utils.js'
+import { jsonToString, pathJoin, removeTrailingSlash, getRoot } from '../utils/utils.js'
 import { getBackOptions, getOptAppPrefix, getOptBackDomain, OPT_DB_PATH, OPT_USER_CONF } from './backOptions.js'
 
 // -------------------------------------------------------------------------------------------------
@@ -192,3 +192,16 @@ const ID_FOR_CATALOG = getCatalogConf('pm_api_id', 'pm_catalog_id')
 const ID_FOR_STORAGE = getStorageConf('pm_media_id', 'pm_storage_id')
 export const getIdForCatalog = () => ID_FOR_CATALOG
 export const getIdForStorage = () => ID_FOR_STORAGE
+
+// -------------------------------------------------------------------------------------------------
+// OAuth2 Configuration
+// -------------------------------------------------------------------------------------------------
+const ENABLE_NATIVE_AUTH = getConf('auth', 'enable_native_auth', true)
+const OAUTH2_AUTHENTICATORS_FILE = getConf(
+  'auth',
+  'oauth2_authenticators_file',
+  getRoot('back/config/authenticator.json')
+)
+
+export const isNativeAuthEnabled = () => ENABLE_NATIVE_AUTH
+export const getOAuth2AuthenticatorsFile = () => OAUTH2_AUTHENTICATORS_FILE
