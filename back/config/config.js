@@ -200,7 +200,7 @@ const ENABLE_NATIVE_AUTH = getConf('auth', 'enable_native_auth', true)
 const OAUTH2_AUTHENTICATORS_FILE = getConf(
   'auth',
   'oauth2_authenticators_file',
-  getRoot('back/config/authenticator.json')
+  getRoot('authenticators/oauth2_authenticators.json')
 )
 
 export const isNativeAuthEnabled = () => ENABLE_NATIVE_AUTH
