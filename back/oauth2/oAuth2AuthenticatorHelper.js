@@ -119,99 +119,37 @@ export function filterValues(authenticators, full = false) {
   })
 }
 
-/**
- * Récupère l'icône d'un authentificateur OAuth2 et la retourne sous forme de DocumentContent.
- *
- * Flux équivalent à Java :
- * 1. Parser le nom de la ressource (authenticatorName@resourceType)
- * 2. Trouver la description du authenticator
- * 3. Récupérer l'URL de l'icône depuis les viewSettings
- * 4. Charger la ressource via DocumentContent.fromResource()
- * 5. Retourner le DocumentContent
- *
- * @param {String} authenticatorResourceName - Format : "authenticatorName@iconType" (ex: "lemon@icon")
- * @returns {Promise<DocumentContent>} DocumentContent contenant l'icône (métadonnées + buffer/stream)
- * @throws {BadRequestError} Si l'authenticateur ou l'icône n'existe pas
- * @throws {InternalServerError} Si le chargement de la ressource échoue
- *
- * @example
- * const doc = await getOAuth2AuthenticatorDescriptionIcon('lemon@icon')
- * // doc = { fileName: 'icon.png', contentType: 'image/png', fileSize: 12345, fileBuffer: ... }
- */
 export async function getOAuth2AuthenticatorDescriptionIcon(authenticatorResourceName) {
-  const srcFun = 'getOAuth2AuthenticatorDescriptionIcon'
-
-  try {
-    // ÉTAPE 1 : Parser le nom de la ressource
-    // Input : "lemon@icon" ou "lemon@hover-icon.png"
-    // Parsing :
-    //   - authenticatorName = "lemon"
-    //   - resourceType = "icon" ou "hover-icon.png"
-    const resourceParts = authenticatorResourceName.split(RESOURCE_SEPARATOR)
-    const authenticatorName = resourceParts[0]
-    const resourceType = resourceParts[1] || ICON_RESOURCE_TYPE
-
-    logD(srcMod, srcFun, `Fetching icon for authenticator: ${authenticatorName}, type: ${resourceType}`)
-
-    // ÉTAPE 2 : Trouver la description du authenticator
-    const oAuth2AuthenticatorDescription = getOAuth2AuthenticatorDescriptions().find(
-      (authenticator) => authenticator.name.toLowerCase() === authenticatorName.toLowerCase()
-    )
-
-    if (!oAuth2AuthenticatorDescription) {
-      throw new BadRequestError(`OAuth2 authenticator not found: ${authenticatorName}`, srcMod, srcFun)
-    }
-
-    if (!oAuth2AuthenticatorDescription.viewSettings) {
-      throw new BadRequestError(`No view settings found for authenticator: ${authenticatorName}`, srcMod, srcFun)
-    }
-
-    // ÉTAPE 3 : Récupérer l'URL de l'icône depuis la config
-    // Déterminer si c'est l'icône normale ou au survol
-    let iconUrl
-
-    if (
-      resourceType.toLowerCase() === HOVER_ICON_RESOURCE_TYPE.toLowerCase() ||
-      resourceType.toLowerCase() === 'hover-icon' ||
-      resourceType.toLowerCase() === 'hover'
-    ) {
-      iconUrl = oAuth2AuthenticatorDescription.viewSettings.hoverIconUrl
-    } else {
-      iconUrl = oAuth2AuthenticatorDescription.viewSettings.iconUrl
-    }
-
-    if (!iconUrl) {
-      throw new BadRequestError(
-        `Icon URL not found for authenticator: ${authenticatorName}, type: ${resourceType}`,
-        srcMod,
-        srcFun
-      )
-    }
-
-    logD(srcMod, srcFun, `Resolved icon URL: ${iconUrl}`)
-
-    // ÉTAPE 4 : Charger la ressource via DocumentContent.fromResource()
-    // C'est l'équivalent Java de :
-    //   Resource resource = resourceLoader.getResource(iconUrl);
-    //   return DocumentContent.fromResource(resource, false);
-    const documentContent = await DocumentContent.fromResource(iconUrl, false)
-
-    logD(
-      srcMod,
-      srcFun,
-      `Successfully loaded icon for ${authenticatorName}: ${documentContent.fileName} (${documentContent.fileSize} bytes)`
-    )
-
-    return documentContent
-  } catch (error) {
-    logE(srcMod, srcFun, `Error loading OAuth2 authenticator icon: ${error.message}`)
-
-    // Re-throw les erreurs métier (BadRequestError, InternalServerError)
-    if (error instanceof BadRequestError || error instanceof InternalServerError) {
-      throw error
-    }
-
-    // Convertir les autres erreurs en InternalServerError
-    throw new InternalServerError(`Failed to load OAuth2 authenticator icon: ${error.message}`, srcMod, srcFun)
+  let resourceParts = authenticatorResourceName.split(RESOURCE_SEPARATOR)
+  let authenticatorName
+  let resourceType
+  if (resourceParts.length >= 1) {
+    authenticatorName = resourceParts[0]
+    resourceType = resourceParts[1]
+  } else {
+    authenticatorName = authenticatorResourceName
+    resourceType = ICON_RESOURCE_TYPE
   }
+
+  // Récupérer la description de l'authentificateur correspondant
+  let oAuth2AuthenticatorDescription = getOAuth2AuthenticatorDescriptions().filter((authenticator) => {
+    return authenticator.name === authenticatorName
+  })[0]
+
+  if (oAuth2AuthenticatorDescription?.viewSettings) {
+    if (
+      resourceType.toLowerCase() === HOVER_ICON_RESOURCE_TYPE.toLowerCase() &&
+      oAuth2AuthenticatorDescription.viewSettings.hoverIconUrl
+    ) {
+      let iconUrl = oAuth2AuthenticatorDescription.viewSettings.hoverIconUrl
+      return await DocumentContent.fromResource(iconUrl, false)
+    } else if (
+      resourceType.toLowerCase() === ICON_RESOURCE_TYPE.toLowerCase() &&
+      oAuth2AuthenticatorDescription.viewSettings.iconUrl
+    ) {
+      let iconUrl = oAuth2AuthenticatorDescription.viewSettings.iconUrl
+      return await DocumentContent.fromResource(iconUrl, false)
+    }
+  }
+  return null
 }

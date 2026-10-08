@@ -25,41 +25,38 @@ const mod = 'oauth2Controller'
 export function getOAuth2Authenticators(req, reply) {
   const fun = 'getOAuth2Authenticators'
 
-  try {
-    logD(mod, fun, 'Fetching OAuth2 authenticators for frontend')
+  logD(mod, fun, 'Fetching OAuth2 authenticators for frontend')
 
-    // Charger tous les authenticateurs depuis la configuration
-    const allAuthenticators = getOAuth2AuthenticatorDescriptions()
+  // Charger tous les authenticateurs depuis la configuration
+  const allAuthenticators = getOAuth2AuthenticatorDescriptions()
 
-    // Filtrer pour retourner seulement la version publique (full = false)
-    const publicAuthenticators = filterValues(allAuthenticators, false)
+  // Filtrer pour retourner seulement la version publique (full = false)
+  const publicAuthenticators = filterValues(allAuthenticators, false)
 
-    logD(mod, fun, `Returning ${publicAuthenticators.length} OAuth2 authenticator(s) to frontend`)
+  logD(mod, fun, `Returning ${publicAuthenticators.length} OAuth2 authenticator(s) to frontend`)
 
-    return reply.status(200).send({
-      status: 'OK',
-      count: publicAuthenticators.length,
-      authenticators: publicAuthenticators,
-    })
-  } catch (error) {
-    logE(mod, fun, `Error fetching OAuth2 authenticators: ${error.message}`)
-    throw error
-  }
+  return reply.status(200).json(publicAuthenticators)
 }
 
-export function getOAuth2AuthenticatorIcon(req, reply) {
+export async function getOAuth2AuthenticatorIcon(req, reply) {
   const fun = 'getOAuth2AuthenticatorIcon'
 
-  const { authenticatorName } = req.params
-  try {
-    logD(mod, fun, 'Fetching OAuth2 authenticator icon')
+  const { 'authenticator-name': authenticatorName } = req.params
 
-    return reply.status(200).send({
-      status: 'OK',
-      icon: getOAuth2AuthenticatorDescriptionIcon(authenticatorName),
-    })
-  } catch (error) {
-    logE(mod, fun, `Error fetching OAuth2 authenticator icon: ${error.message}`)
-    throw error
+  logD(mod, fun, `Fetching OAuth2 authenticator icon for: ${authenticatorName}`)
+
+  const documentContent = await getOAuth2AuthenticatorDescriptionIcon(authenticatorName)
+
+  if (!documentContent) {
+    logE(mod, fun, `Icon not found for authenticator: ${authenticatorName}`)
+    return reply.status(404).json({ error: `Icon not found for authenticator: ${authenticatorName}` })
   }
+
+  // Retourner le fichier binaire avec les bons headers
+  reply.set('Content-Type', documentContent.contentType)
+  reply.set('Content-Length', documentContent.fileSize)
+  reply.set('Content-Disposition', `inline; filename="${documentContent.fileName}"`)
+  reply.set('Cache-Control', 'public, max-age=86400')
+
+  return reply.status(200).send(documentContent.fileBuffer)
 }
