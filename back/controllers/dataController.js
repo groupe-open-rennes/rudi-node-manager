@@ -19,6 +19,7 @@ import {
   getPublicBack,
   getPublicFront,
   getPublicManager,
+  isNativeAuthEnabled,
 } from '../config/config.js'
 
 import { getTags } from '../config/backOptions.js'
@@ -170,6 +171,7 @@ export async function getInitData(req, reply) {
       hostUrl: getHostDomain(),
       portalConnected: !!data[3],
       themeLabels: data[0],
+      isNativeAuthEnabled: isNativeAuthEnabled(),
     }
     return reply ? reply.status(200).json(initData) : initData
   } catch (e) {
