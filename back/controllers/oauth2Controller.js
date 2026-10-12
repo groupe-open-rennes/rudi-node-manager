@@ -41,7 +41,7 @@ export function getOAuth2Authenticators(req, reply) {
 export async function getOAuth2AuthenticatorIcon(req, reply) {
   const fun = 'getOAuth2AuthenticatorIcon'
 
-  const { 'authenticator-name': authenticatorName } = req.params
+  const { authenticatorName } = req.params
 
   logD(mod, fun, `Fetching OAuth2 authenticator icon for: ${authenticatorName}`)
 

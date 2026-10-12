@@ -1,6 +1,7 @@
 import { promises as fs, createReadStream } from 'node:fs'
 import { extname, basename, resolve } from 'node:path'
 import { logD, logE } from '../../utils/logger.js'
+import { getRootDir, pathJoin } from '../../utils/utils.js'
 
 const srcMod = 'DocumentContent'
 
@@ -101,9 +102,11 @@ export class DocumentContent {
     const srcFun = 'fromFilesystem'
 
     try {
-      // Résoudre le chemin absolu
-      // Note : on résout à partir du répertoire courant du projet
-      const absolutePath = resolve(process.cwd(), filePath)
+      // Résoudre le chemin absolu à partir de la racine du projet rudi-node-manager
+      const projectRoot = getRootDir()
+      // Enlever le leading slash si présent
+      const cleanPath = filePath.startsWith('/') ? filePath.substring(1) : filePath
+      const absolutePath = pathJoin(projectRoot, cleanPath)
 
       logD(srcMod, srcFun, `Loading from filesystem: ${absolutePath}`)
 

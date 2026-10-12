@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
-import { getOAuth2AuthenticatorsFile } from '../config/config.js'
+import { getOAuth2AuthenticatorsFile, getPublicManager } from '../config/config.js'
+import { pathJoin } from '../utils/utils.js'
 import { OAuth2AuthenticatorDescription } from './model/oAuth2AuthenticatorDescription.js'
 import { ViewSettings } from './model/viewSettings.js'
 import { DocumentContent } from './model/documentContent.js'
@@ -8,11 +9,11 @@ import { BadRequestError, InternalServerError } from '../utils/errors.js'
 
 const srcMod = 'oAuth2AuthenticatorHelper'
 
-// Constants for icon URLs
-const AUTHENTICATORS_ICONS_URL = 'oauth2/authenticators/icons/'
+// Constants for icon URLs - include full path /manager/api/oauth2/authenticators/icons
+const AUTHENTICATORS_ICONS_URL = getPublicManager('api', 'oauth2', 'authenticators', 'icons')
 const RESOURCE_SEPARATOR = '@'
 const ICON_RESOURCE_TYPE = 'icon'
-const HOVER_ICON_RESOURCE_TYPE = 'hover-icon.png'
+const HOVER_ICON_RESOURCE_TYPE = 'hover-icon'
 
 /**
  * Charge les configurations OAuth2 depuis le fichier défini en configuration
@@ -94,13 +95,19 @@ export function filterValues(authenticators, full = false) {
       }
 
       // Construire les URLs des icônes
+      // Construire les URLs des icônes de manière propre avec pathJoin
       if (authenticator.viewSettings.iconUrl) {
-        viewSettings.iconUrl = AUTHENTICATORS_ICONS_URL + authenticator.name + RESOURCE_SEPARATOR + ICON_RESOURCE_TYPE
+        viewSettings.iconUrl = pathJoin(
+          AUTHENTICATORS_ICONS_URL,
+          authenticator.name + RESOURCE_SEPARATOR + ICON_RESOURCE_TYPE
+        )
       }
 
       if (authenticator.viewSettings.hoverIconUrl) {
-        viewSettings.hoverIconUrl =
-          AUTHENTICATORS_ICONS_URL + authenticator.name + RESOURCE_SEPARATOR + HOVER_ICON_RESOURCE_TYPE
+        viewSettings.hoverIconUrl = pathJoin(
+          AUTHENTICATORS_ICONS_URL,
+          authenticator.name + RESOURCE_SEPARATOR + HOVER_ICON_RESOURCE_TYPE
+        )
       }
 
       // Copier les liens si présents
