@@ -4,6 +4,7 @@
     "label": "OAuth2 LemonLDAP::NG",
     "description": "External OAuth2 authenticator for LemonLDAP::NG",
     "viewSettings": {
+      "isolated": true,
       "iconUrl": "classpath:/authenticators/oauth2-lemon.png"
     },
     "serverUrl": "http://...",
