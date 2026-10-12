@@ -26,8 +26,6 @@ import {
     MatIconModule,
     FormInputComponent,
     TranslateModule,
-    NgClass,
-    SafeUrlPipe,
     AuthenticatorCardComponent,
   ],
   templateUrl: './login.component.html',
