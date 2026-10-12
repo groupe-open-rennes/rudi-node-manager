@@ -43,7 +43,8 @@
             ],
             "stylePreprocessorOptions": {
               "includePaths": [
-                "src"
+                "src",
+                "src/assets"
               ]
             },
             "scripts": []
@@ -116,6 +117,12 @@
             "styles": [
               "src/assets/styles/global.scss"
             ],
+            "stylePreprocessorOptions": {
+              "includePaths": [
+                "src",
+                "src/assets"
+              ]
+            },
             "scripts": []
           }
         }

@@ -9,4 +9,5 @@ export interface AppConf {
   hostUrl: string
   portalConnected: boolean
   themeLabels: Record<string, string>
+  isNativeAuthEnabled: boolean
 }

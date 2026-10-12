@@ -30,4 +30,10 @@ export const API_ENDPOINTS = {
     dynamicMetadata: `${BASE}/open/dynamic-metadata`,
     interfaceContract: `${BASE}/open/interface-contract`,
   },
+  oauth2: {
+    authenticators: `${BASE}/oauth2/authenticators`,
+    authenticateThroughAuthenticator: (authenticatorName: string) =>
+      `${BASE}/oauth2/authenticators/${authenticatorName}`,
+    authenticatorIcon: (authenticatorName: string) => `${BASE}/oauth2/authenticators/icons/${authenticatorName}`,
+  },
 }

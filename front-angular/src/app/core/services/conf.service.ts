@@ -38,4 +38,8 @@ export class ConfService {
   getGitHash(): string | null {
     return this.conf$.value?.gitHash || null
   }
+
+  isNativeAuthEnabled(): boolean {
+    return this.conf$.value?.isNativeAuthEnabled ?? true
+  }
 }

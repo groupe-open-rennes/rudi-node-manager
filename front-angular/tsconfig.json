@@ -19,7 +19,9 @@
     "module": "ES2022",
     "rootDir": "./src",
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@assets": ["./src/assets"],
+      "@assets/*": ["./src/assets/*"]
     }
   },
   "angularCompilerOptions": {
