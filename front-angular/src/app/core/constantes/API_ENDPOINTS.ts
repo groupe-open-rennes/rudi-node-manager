@@ -1,4 +1,6 @@
 const BASE = '/manager/api'
+const OAUTH2_ACTION_KEY = 'action'
+const OAUTH2_ACTION_LOGIN = 'login'
 
 export const API_ENDPOINTS = {
   conf: `${BASE}/conf`,
@@ -32,8 +34,8 @@ export const API_ENDPOINTS = {
   },
   oauth2: {
     authenticators: `${BASE}/oauth2/authenticators`,
-    authenticateThroughAuthenticator: (authenticatorName: string) =>
-      `${BASE}/oauth2/authenticators/${authenticatorName}`,
+    authenticateThroughAuthenticator: (authenticatorName: string, action: string = OAUTH2_ACTION_LOGIN) =>
+      `${BASE}/oauth2/authenticators/${authenticatorName}?${OAUTH2_ACTION_KEY}=${action}`,
     authenticatorIcon: (authenticatorName: string) => `${BASE}/oauth2/authenticators/icons/${authenticatorName}`,
   },
 }

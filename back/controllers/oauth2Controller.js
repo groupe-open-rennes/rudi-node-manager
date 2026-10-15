@@ -5,13 +5,17 @@ import {
   getOAuth2AuthenticatorDescriptions,
   filterValues,
   getOAuth2AuthenticatorDescriptionIcon,
+  authenticateThroughAuthenticatorByName,
 } from '../oauth2/oAuth2AuthenticatorHelper.js'
 import { logD, logE } from '../utils/logger.js'
+import { UnauthorizedError } from '../utils/errors.js'
 
 // -------------------------------------------------------------------------------------------------
 // Constants
 // -------------------------------------------------------------------------------------------------
 const mod = 'oauth2Controller'
+const OAUTH2_ACTION_LOGIN = 'login'
+const OAUTH2_ACTION_QUERY_KEY = 'action'
 
 // -------------------------------------------------------------------------------------------------
 // Controllers
@@ -59,4 +63,25 @@ export async function getOAuth2AuthenticatorIcon(req, reply) {
   reply.set('Cache-Control', 'public, max-age=86400')
 
   return reply.status(200).send(documentContent.fileBuffer)
+}
+
+export function authenticateThroughAuthenticator(req, reply) {
+  const fun = 'authenticateThroughAuthenticator'
+
+  const { authenticatorName } = req.params
+  const { action } = req.query
+
+  logD(mod, fun, `OAuth2 auth request for authenticator '${authenticatorName}', action='${action}'`)
+
+  // Java-like behavior: explicit login action triggers redirect, otherwise fallback unauthorized response.
+  if (`${action}`.toLowerCase() !== OAUTH2_ACTION_LOGIN) {
+    throw new UnauthorizedError(
+      `Authentication is required. Use '?${OAUTH2_ACTION_QUERY_KEY}=${OAUTH2_ACTION_LOGIN}' to start OAuth2 flow for '${authenticatorName}'.`,
+      mod,
+      fun
+    )
+  }
+
+  const redirectUrl = authenticateThroughAuthenticatorByName(authenticatorName)
+  return reply.redirect(302, redirectUrl)
 }

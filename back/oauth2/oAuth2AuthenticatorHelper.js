@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { getOAuth2AuthenticatorsFile, getPublicManager } from '../config/config.js'
-import { pathJoin } from '../utils/utils.js'
+import { pathJoin, uuidv4 } from '../utils/utils.js'
 import { OAuth2AuthenticatorDescription } from './model/oAuth2AuthenticatorDescription.js'
 import { ViewSettings } from './model/viewSettings.js'
 import { DocumentContent } from './model/documentContent.js'
@@ -14,6 +14,65 @@ const AUTHENTICATORS_ICONS_URL = getPublicManager('api', 'oauth2', 'authenticato
 const RESOURCE_SEPARATOR = '@'
 const ICON_RESOURCE_TYPE = 'icon'
 const HOVER_ICON_RESOURCE_TYPE = 'hover-icon'
+
+function resolveServerTemplate(value, serverUrl) {
+  if (!value) return value
+  return `${value}`.replaceAll('${serverUrl}', `${serverUrl}`)
+}
+
+function normalizeScope(scope) {
+  if (!scope) return 'openid profile email'
+  return `${scope}`
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter(Boolean)
+    .join(' ')
+}
+
+function buildAuthorizationUrl(authenticator) {
+  const srcFun = 'buildAuthorizationUrl'
+  const providerAuthorizationUri = resolveServerTemplate(
+    authenticator?.provider?.authorizationUri,
+    authenticator?.serverUrl
+  )
+
+  const authorizationUri = providerAuthorizationUri || pathJoin(authenticator?.serverUrl, 'oauth2', 'authorize')
+  const redirectUri = resolveServerTemplate(authenticator?.redirectUrl, authenticator?.serverUrl)
+
+  if (!authorizationUri) {
+    throw new BadRequestError('Missing OAuth2 provider authorizationUri', srcMod, srcFun)
+  }
+  if (!redirectUri) {
+    throw new BadRequestError('Missing OAuth2 redirectUrl', srcMod, srcFun)
+  }
+  if (!authenticator?.clientId) {
+    throw new BadRequestError('Missing OAuth2 clientId', srcMod, srcFun)
+  }
+
+  let url
+  try {
+    url = new URL(authorizationUri)
+  } catch {
+    throw new BadRequestError(`Invalid OAuth2 authorizationUri: ${authorizationUri}`, srcMod, srcFun)
+  }
+
+  url.searchParams.set('response_type', 'code')
+  url.searchParams.set('client_id', authenticator.clientId)
+  url.searchParams.set('redirect_uri', redirectUri)
+  url.searchParams.set('scope', normalizeScope(authenticator.scope))
+  url.searchParams.set('state', uuidv4())
+
+  const additionalParameters = authenticator?.provider?.additionalParameters
+  if (additionalParameters && typeof additionalParameters === 'object') {
+    Object.entries(additionalParameters).forEach(([key, value]) => {
+      if (key && value !== undefined && value !== null) {
+        url.searchParams.set(`${key}`, `${value}`)
+      }
+    })
+  }
+
+  return url.toString()
+}
 
 /**
  * Charge les configurations OAuth2 depuis le fichier défini en configuration
@@ -139,9 +198,9 @@ export async function getOAuth2AuthenticatorDescriptionIcon(authenticatorResourc
   }
 
   // Récupérer la description de l'authentificateur correspondant
-  let oAuth2AuthenticatorDescription = getOAuth2AuthenticatorDescriptions().filter((authenticator) => {
-    return authenticator.name === authenticatorName
-  })[0]
+  let oAuth2AuthenticatorDescription = getOAuth2AuthenticatorDescriptions().find(
+    (authenticator) => authenticator.name === authenticatorName
+  )
 
   if (oAuth2AuthenticatorDescription?.viewSettings) {
     if (
@@ -159,4 +218,24 @@ export async function getOAuth2AuthenticatorDescriptionIcon(authenticatorResourc
     }
   }
   return null
+}
+
+export function authenticateThroughAuthenticatorByName(authenticatorName) {
+  const srcFun = 'authenticateThroughAuthenticatorByName'
+
+  logD(srcMod, srcFun, `Redirecting to OAuth2 authenticator: ${authenticatorName}`)
+
+  // Récupérer la description de l'authentificateur correspondant
+  const oAuth2AuthenticatorDescription = getOAuth2AuthenticatorDescriptions().find(
+    (authenticator) => authenticator.name === authenticatorName
+  )
+
+  if (oAuth2AuthenticatorDescription) {
+    const authorizationUrl = buildAuthorizationUrl(oAuth2AuthenticatorDescription)
+    logD(srcMod, srcFun, `Redirecting to identity server URL: ${authorizationUrl}`)
+    return authorizationUrl
+  } else {
+    logE(srcMod, srcFun, `Authenticator not found: ${authenticatorName}`)
+    throw new BadRequestError(`Authenticator not found: ${authenticatorName}`, srcMod, srcFun)
+  }
 }
