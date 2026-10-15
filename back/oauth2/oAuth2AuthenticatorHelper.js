@@ -40,6 +40,65 @@ export async function authenticateThroughAuthenticatorByName(authenticatorName) 
 // -----------------------------------------------------------------------------
 export { getOAuth2AuthenticatorDescriptions } from './internal/oAuth2AuthenticatorRepository.js'
 
+function resolveServerTemplate(value, serverUrl) {
+  if (!value) return value
+  return `${value}`.replaceAll('${serverUrl}', `${serverUrl}`)
+}
+
+function normalizeScope(scope) {
+  if (!scope) return 'openid profile email'
+  return `${scope}`
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter(Boolean)
+    .join(' ')
+}
+
+function buildAuthorizationUrl(authenticator) {
+  const srcFun = 'buildAuthorizationUrl'
+  const providerAuthorizationUri = resolveServerTemplate(
+    authenticator?.provider?.authorizationUri,
+    authenticator?.serverUrl
+  )
+
+  const authorizationUri = providerAuthorizationUri || pathJoin(authenticator?.serverUrl, 'oauth2', 'authorize')
+  const redirectUri = resolveServerTemplate(authenticator?.redirectUrl, authenticator?.serverUrl)
+
+  if (!authorizationUri) {
+    throw new BadRequestError('Missing OAuth2 provider authorizationUri', srcMod, srcFun)
+  }
+  if (!redirectUri) {
+    throw new BadRequestError('Missing OAuth2 redirectUrl', srcMod, srcFun)
+  }
+  if (!authenticator?.clientId) {
+    throw new BadRequestError('Missing OAuth2 clientId', srcMod, srcFun)
+  }
+
+  let url
+  try {
+    url = new URL(authorizationUri)
+  } catch {
+    throw new BadRequestError(`Invalid OAuth2 authorizationUri: ${authorizationUri}`, srcMod, srcFun)
+  }
+
+  url.searchParams.set('response_type', 'code')
+  url.searchParams.set('client_id', authenticator.clientId)
+  url.searchParams.set('redirect_uri', redirectUri)
+  url.searchParams.set('scope', normalizeScope(authenticator.scope))
+  url.searchParams.set('state', uuidv4())
+
+  const additionalParameters = authenticator?.provider?.additionalParameters
+  if (additionalParameters && typeof additionalParameters === 'object') {
+    Object.entries(additionalParameters).forEach(([key, value]) => {
+      if (key && value !== undefined && value !== null) {
+        url.searchParams.set(`${key}`, `${value}`)
+      }
+    })
+  }
+
+  return url.toString()
+}
+
 // -----------------------------------------------------------------------------
 // Controller entry point: public/safe projection for UI consumption
 // -----------------------------------------------------------------------------
@@ -131,4 +190,24 @@ export async function completeOAuth2ManagerLogin({ req, reply, callbackResult })
     .cookie('consoleToken', consoleToken, getConsoleCookieOpts(exp))
     .cookie('pmFrontToken', pmFrontToken, getFrontCookieOpts(exp))
     .redirect(302, frontRedirectUrl)
+}
+
+export function authenticateThroughAuthenticatorByName(authenticatorName) {
+  const srcFun = 'authenticateThroughAuthenticatorByName'
+
+  logD(srcMod, srcFun, `Redirecting to OAuth2 authenticator: ${authenticatorName}`)
+
+  // Récupérer la description de l'authentificateur correspondant
+  const oAuth2AuthenticatorDescription = getOAuth2AuthenticatorDescriptions().find(
+    (authenticator) => authenticator.name === authenticatorName
+  )
+
+  if (oAuth2AuthenticatorDescription) {
+    const authorizationUrl = buildAuthorizationUrl(oAuth2AuthenticatorDescription)
+    logD(srcMod, srcFun, `Redirecting to identity server URL: ${authorizationUrl}`)
+    return authorizationUrl
+  } else {
+    logE(srcMod, srcFun, `Authenticator not found: ${authenticatorName}`)
+    throw new BadRequestError(`Authenticator not found: ${authenticatorName}`, srcMod, srcFun)
+  }
 }
