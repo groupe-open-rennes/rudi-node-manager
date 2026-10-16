@@ -13,6 +13,7 @@ import { MatIconModule } from '@angular/material/icon'
 import { DynamicFormComponent } from '@/app/shared/components/dynamic/dynamic-form/dynamic-form.component'
 import { ButtonComponent } from '@/app/shared/components/button/button.component'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
+import { defaultChecksum } from '@/app/core/constantes/MEDIA'
 
 @Component({
   selector: 'app-metadata-form',
@@ -144,6 +145,7 @@ export class MetadataFormComponent implements OnInit {
         },
         file_type: raw.type || 'text/plain',
         file_size: raw.size,
+        checksum: defaultChecksum
       }
     }
     const code = raw.connector?.interface_contract as interface_contract_code
@@ -164,6 +166,10 @@ export class MetadataFormComponent implements OnInit {
       media_id: mediaId,
       media_dates: { created: now, updated: now },
       ...raw,
+      checksum: {
+        ...defaultChecksum,
+        ...raw.checksum,
+      },
       connector: {
         url: raw.connector?.url ?? '',
         interface_contract: raw.connector?.interface_contract ?? '',

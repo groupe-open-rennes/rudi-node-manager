@@ -3,7 +3,8 @@
 @use "./material/matMenu.scss" as *;
 @use "./material/matDialog.scss" as *;
 @use "./material/matSelect.scss" as *;
-@use "../fonts/Montserrat.css";
+@use "../fonts/Montserrat/Montserrat.css";
+@use "../fonts/MaterialIcons/MaterialIcons.css";
 @import "@angular/material/prebuilt-themes/deeppurple-amber.css";
 @import "ckeditor5/ckeditor5.css";
 

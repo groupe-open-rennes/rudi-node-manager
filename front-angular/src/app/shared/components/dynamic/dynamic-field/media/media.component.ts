@@ -14,6 +14,7 @@ import { Component, EventEmitter, forwardRef, inject, Input, OnChanges, Output, 
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
 import { ButtonComponent } from '@/app/shared/components/button/button.component'
 import { DynamicFieldComponent } from '../dynamic-field.component'
+import { defaultChecksum } from '@/app/core/constantes/MEDIA'
 
 @Component({
   selector: 'app-media',
@@ -141,6 +142,7 @@ export class MediaComponent implements OnChanges {
       media_id: crypto.randomUUID(),
       media_name: '',
       connector: { url: '', interface_contract: '' },
+      checksum: defaultChecksum
     }
     this.emit([...this.values, entry])
   }

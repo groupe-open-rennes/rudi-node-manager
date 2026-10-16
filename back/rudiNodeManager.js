@@ -160,7 +160,7 @@ function getHelmetDirectives({ catalogUrl, storageUrl }) {
    */
   const connectSrc = moduleHosts
   const scriptSrc = moduleDomains
-  const imgSrc = ['data:', ...moduleDomains, 'https://*.tile.osm.org']
+  const imgSrc = ['data:', ...moduleDomains, 'https://*.tile.osm.org', 'https://tile.openstreetmap.org']
   const defaultSrc = moduleDomains
 
   const styleSrc = [...moduleDomains, "'unsafe-inline'"]

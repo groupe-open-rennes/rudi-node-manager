@@ -67,6 +67,11 @@ export interface DynamicFieldDesc {
   validators: DynamicValidatorDesc[]
 }
 
+export interface MediaChecksum {
+  algo: string
+  hash: string
+}
+
 export interface MediaValue {
   media_type: string
   media_id: string
@@ -79,6 +84,7 @@ export interface MediaValue {
   connector_parameters?: { key: string; value: string }[]
   file_type?: string
   file_size?: number
+  checksum: MediaChecksum
 }
 
 export interface GeoJsonFeature {
