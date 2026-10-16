@@ -37,6 +37,11 @@
 
       mat-icon {
         transition: transform 0.2s ease;
+        font-size: 22px;
+        width: 22px;
+        min-width: 22px;
+        height: 22px;
+        line-height: 22px;
       }
 
       &.expanded mat-icon {

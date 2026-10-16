@@ -21,7 +21,10 @@ export class UserService {
 
     this.http.get<ConnectedUser>(API_ENDPOINTS.auth.userInfo).subscribe({
       next: (user) => this.user$.next(user),
-      error: () => this.user$.next(null),
+      error: () => {
+        this.user$.next(null)
+        this.auth.logout()
+      }
     })
   }
 
