@@ -1,0 +1,143 @@
+import * as openidClient from 'openid-client'
+import { areInsecureRequestsAllowed, getBackendListeningPort, getPublicBack } from '../../config/config.js'
+import { pathJoin } from '../../utils/utils.js'
+import { BadRequestError } from '../../utils/errors.js'
+
+const mod = 'oAuth2ClientConfiguration'
+
+function resolveServerTemplate(value, serverUrl) {
+  if (!value) return value
+  return `${value}`.replaceAll('${serverUrl}', `${serverUrl}`)
+}
+
+export function normalizeScope(scope) {
+  if (!scope) return 'openid profile email'
+  return `${scope}`
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter(Boolean)
+    .join(' ')
+}
+
+export function buildCurrentRequestUrl(req) {
+  const forwardedProto = req.headers['x-forwarded-proto']
+  const proto = `${forwardedProto || req.protocol || 'http'}`.split(',')[0].trim()
+  const host = req.get?.('host') || req.headers?.host
+  if (!host) {
+    throw new BadRequestError('Unable to resolve callback host for OAuth2 processing', mod, 'buildCurrentRequestUrl')
+  }
+  return new URL(`${proto}://${host}${req.originalUrl || req.url}`)
+}
+
+function resolveClientAuthenticationMethod(authenticator) {
+  const method = `${authenticator?.clientAuthenticationMethod || ''}`.trim()
+  switch (method) {
+    case 'client_secret_basic':
+      return openidClient.ClientSecretBasic(authenticator?.clientSecret)
+    case 'client_secret_post':
+      return openidClient.ClientSecretPost(authenticator?.clientSecret)
+    case 'none':
+      return openidClient.None()
+    default:
+      return undefined
+  }
+}
+
+function buildOAuth2ServerMetadata(authenticator) {
+  const provider = authenticator?.provider || {}
+  const serverUrl = authenticator?.serverUrl
+
+  const issuer =
+    resolveServerTemplate(provider.issuerUri, serverUrl) ||
+    serverUrl ||
+    resolveServerTemplate(provider.authorizationUri, serverUrl)
+
+  const authorizationEndpoint =
+    resolveServerTemplate(provider.authorizationUri, serverUrl) || pathJoin(serverUrl, 'oauth2', 'authorize')
+
+  const tokenEndpoint = resolveServerTemplate(provider.tokenUri, serverUrl) || pathJoin(serverUrl, 'oauth2', 'token')
+
+  const userinfoEndpoint = resolveServerTemplate(provider.userInfoUri, serverUrl)
+  const jwksUri = resolveServerTemplate(provider.jwkSetUri, serverUrl)
+
+  const metadata = {
+    issuer,
+    authorization_endpoint: authorizationEndpoint,
+    token_endpoint: tokenEndpoint,
+    userinfo_endpoint: userinfoEndpoint,
+    jwks_uri: jwksUri,
+  }
+
+  return Object.fromEntries(Object.entries(metadata).filter(([, value]) => value !== undefined && value !== null))
+}
+
+function buildOAuth2ClientMetadata(authenticator) {
+  const metadata = {}
+  if (authenticator?.clientSecret) {
+    metadata.client_secret = authenticator.clientSecret
+  }
+  if (authenticator?.clientAuthenticationMethod) {
+    metadata.token_endpoint_auth_method = authenticator.clientAuthenticationMethod
+  }
+  return metadata
+}
+
+function applyManagerPrefixesToRedirectUrl(redirectUrl) {
+  const fun = 'applyManagerPrefixesToRedirectUrl'
+  if (!redirectUrl) return redirectUrl
+
+  let parsedUrl
+  try {
+    parsedUrl = new URL(redirectUrl)
+  } catch {
+    throw new BadRequestError(`Invalid OAuth2 redirectUrl: ${redirectUrl}`, mod, fun)
+  }
+
+  // Ensure callback URL targets the configured backend port when not provided.
+  if (!parsedUrl.port) {
+    const backendPort = getBackendListeningPort()
+    if (backendPort) parsedUrl.port = `${backendPort}`
+  }
+
+  const managerPrefixes = pathJoin('/', getPublicBack())
+  const currentPath = pathJoin('/', parsedUrl.pathname || '/')
+
+  // Keep prefixing idempotent.
+  if (currentPath === managerPrefixes || currentPath.startsWith(`${managerPrefixes}/`)) {
+    return parsedUrl.toString()
+  }
+
+  parsedUrl.pathname = pathJoin(managerPrefixes, currentPath)
+  return parsedUrl.toString()
+}
+
+export async function createOAuth2ClientConfiguration(authenticator) {
+  const srcFun = 'createOAuth2ClientConfiguration'
+  const redirectUri = applyManagerPrefixesToRedirectUrl(
+    resolveServerTemplate(authenticator?.redirectUrl, authenticator?.serverUrl)
+  )
+
+  if (!redirectUri) {
+    throw new BadRequestError('Missing OAuth2 redirectUrl', mod, srcFun)
+  }
+  if (!authenticator?.clientId) {
+    throw new BadRequestError('Missing OAuth2 clientId', mod, srcFun)
+  }
+
+  const serverMetadata = buildOAuth2ServerMetadata(authenticator)
+  const clientMetadata = buildOAuth2ClientMetadata(authenticator)
+  const clientAuth = resolveClientAuthenticationMethod(authenticator)
+
+  const serverConfig = new openidClient.Configuration(
+    serverMetadata,
+    authenticator.clientId,
+    clientMetadata,
+    clientAuth
+  )
+
+  if (areInsecureRequestsAllowed()) {
+    openidClient.allowInsecureRequests(serverConfig)
+  }
+
+  return { serverConfig, redirectUri }
+}

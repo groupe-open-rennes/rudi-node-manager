@@ -8,6 +8,7 @@ export class OAuth2Provider {
     userInfoUri,
     userInfoAuthenticationMethod,
     userNameAttribute,
+    userRolesAttribute,
     jwkSetUri,
     issuerUri,
     logoutUri,
@@ -21,6 +22,7 @@ export class OAuth2Provider {
     this.userInfoUri = userInfoUri
     this.userInfoAuthenticationMethod = userInfoAuthenticationMethod
     this.userNameAttribute = userNameAttribute
+    this.userRolesAttribute = userRolesAttribute
     this.jwkSetUri = jwkSetUri
     this.issuerUri = issuerUri
     this.logoutUri = logoutUri

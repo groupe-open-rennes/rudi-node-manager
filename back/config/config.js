@@ -202,7 +202,8 @@ const OAUTH2_AUTHENTICATORS_FILE = getConf(
   'oauth2_authenticators_file',
   getRoot('authenticators/oauth2_authenticators.json')
 )
+const ALLOW_INSECURE_REQUESTS = getConf('auth', 'oauth2_allow_insecure_requests', false)
 
 export const isNativeAuthEnabled = () => ENABLE_NATIVE_AUTH
 export const getOAuth2AuthenticatorsFile = () => OAUTH2_AUTHENTICATORS_FILE
-export const getOAuth2AuthenticatorsFile = () => OAUTH2_AUTHENTICATORS_FILE
+export const areInsecureRequestsAllowed = () => ALLOW_INSECURE_REQUESTS

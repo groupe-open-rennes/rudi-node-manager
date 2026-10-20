@@ -6,9 +6,10 @@ import {
   filterValues,
   getOAuth2AuthenticatorDescriptionIcon,
   authenticateThroughAuthenticatorByName,
+  processOAuth2Callback,
 } from '../oauth2/oAuth2AuthenticatorHelper.js'
 import { logD, logE } from '../utils/logger.js'
-import { UnauthorizedError } from '../utils/errors.js'
+import { BadRequestError, UnauthorizedError } from '../utils/errors.js'
 
 // -------------------------------------------------------------------------------------------------
 // Constants
@@ -65,7 +66,7 @@ export async function getOAuth2AuthenticatorIcon(req, reply) {
   return reply.status(200).send(documentContent.fileBuffer)
 }
 
-export function authenticateThroughAuthenticator(req, reply) {
+export async function authenticateThroughAuthenticator(req, reply) {
   const fun = 'authenticateThroughAuthenticator'
 
   const { authenticatorName } = req.params
@@ -82,6 +83,43 @@ export function authenticateThroughAuthenticator(req, reply) {
     )
   }
 
-  const redirectUrl = authenticateThroughAuthenticatorByName(authenticatorName)
+  const redirectUrl = await authenticateThroughAuthenticatorByName(authenticatorName)
   return reply.redirect(302, redirectUrl)
+}
+
+/**
+ * GET /oauth2/login/code/
+ * Callback OAuth2 appelé par le fournisseur d'identité après authentification.
+ */
+export async function handleOAuth2Callback(req, reply) {
+  const fun = 'handleOAuth2Callback'
+  const { code, state, error, error_description: errorDescription } = req.query
+
+  if (error) {
+    logE(mod, fun, `OAuth2 provider callback error='${error}' description='${errorDescription || ''}'`)
+    throw new UnauthorizedError(`OAuth2 callback failed: ${error}`, mod, fun)
+  }
+
+  if (!code) {
+    throw new BadRequestError('Missing OAuth2 callback parameter: code', mod, fun)
+  }
+
+  if (!state) {
+    throw new BadRequestError('Missing OAuth2 callback parameter: state', mod, fun)
+  }
+
+  const callbackResult = await processOAuth2Callback({ code: `${code}`, state: `${state}`, req })
+  logD(mod, fun, `OAuth2 callback processed for provider='${callbackResult.provider}'`)
+
+  // MVP response: expose normalized callback payload before integrating Manager session cookies.
+  return reply.status(200).json({
+    status: 'success',
+    message: 'OAuth2 callback processed successfully',
+    provider: callbackResult.provider,
+    subject: callbackResult.subject,
+    email: callbackResult.email,
+    rolesClaim: callbackResult.rolesClaim,
+    issuer: callbackResult.issuer,
+    expiresAt: callbackResult.expiresAt,
+  })
 }
