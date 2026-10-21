@@ -38,7 +38,7 @@ function getRoleClaimFromClaims(claims, authenticator) {
   return claims[roleClaim] ?? ROLE_READ
 }
 
-async function buildAuthorizationUrl(authenticator) {
+export async function buildAuthorizationUrl(authenticator) {
   const fun = 'buildAuthorizationUrl'
   const { serverConfig, redirectUri } = await createOAuth2ClientConfiguration(authenticator)
 
@@ -81,7 +81,7 @@ async function buildAuthorizationUrl(authenticator) {
   return redirectUrl.toString()
 }
 
-async function fetchClaimsFromProvider(serverConfig, tokens, idTokenClaims) {
+export async function fetchClaimsFromProvider(serverConfig, tokens, idTokenClaims) {
   const fun = 'fetchClaimsFromProvider'
   let claims = idTokenClaims || {}
 
@@ -97,7 +97,7 @@ async function fetchClaimsFromProvider(serverConfig, tokens, idTokenClaims) {
   return claims
 }
 
-function validateCallbackPayload(code, state, fun) {
+export function validateCallbackPayload(code, state, fun) {
   if (!code) {
     throw new BadRequestError('Missing OAuth2 callback parameter: code', mod, fun)
   }
@@ -106,7 +106,7 @@ function validateCallbackPayload(code, state, fun) {
   }
 }
 
-function resolveCallbackContext(state, fun) {
+export function resolveCallbackContext(state, fun) {
   const stateContext = consumeOAuth2StateContext(state)
   if (!stateContext) {
     throw new UnauthorizedError('OAuth2 callback state is invalid, expired, or already consumed', mod, fun)
@@ -120,7 +120,7 @@ function resolveCallbackContext(state, fun) {
   return { stateContext, authenticator }
 }
 
-function normalizeCallbackResult(authenticator, claims, tokenSet, serverConfig) {
+export function normalizeCallbackResult(authenticator, claims, tokenSet, serverConfig) {
   const userNameAttribute = authenticator?.provider?.userNameAttribute || 'sub'
   const subject = claims?.[userNameAttribute] || claims?.sub
 
@@ -143,47 +143,5 @@ function normalizeCallbackResult(authenticator, claims, tokenSet, serverConfig) 
     rolesClaim: normalizeRolesClaim(rawRolesClaim),
     issuer: claims?.iss || serverConfig?.serverMetadata?.().issuer,
     expiresAt,
-  }
-}
-
-// -----------------------------------------------------------------------------
-// Controller entry point: OAuth2 callback flow
-// -----------------------------------------------------------------------------
-export async function processOAuth2Callback({ code, state, req }) {
-  const fun = 'processOAuth2Callback'
-  validateCallbackPayload(code, state, fun)
-  const { stateContext, authenticator } = resolveCallbackContext(state, fun)
-
-  try {
-    const { serverConfig } = await createOAuth2ClientConfiguration(authenticator)
-    const currentUrl = buildCurrentRequestUrl(req)
-
-    const checks = {
-      expectedState: stateContext.state,
-    }
-    if (authenticator.requireProofKey) {
-      checks.pkceCodeVerifier = stateContext.codeVerifier
-    }
-
-    const tokenSet = await openidClient.authorizationCodeGrant(serverConfig, currentUrl, checks)
-    const idTokenClaims = tokenSet?.claims?.() || {}
-    const claims = await fetchClaimsFromProvider(serverConfig, tokenSet, idTokenClaims)
-
-    return normalizeCallbackResult(authenticator, claims, tokenSet, serverConfig)
-  } catch (error) {
-    logE(mod, fun, `OAuth2 callback processing failed for state='${shortenStateForLogs(state)}': ${error?.message}`)
-
-    if (error instanceof BadRequestError || error instanceof UnauthorizedError) {
-      throw error
-    }
-
-    throw new RudiError(
-      'OAuth2 provider communication failed while processing callback',
-      502,
-      'Bad Gateway',
-      'Failed to exchange authorization code with OAuth2 provider',
-      mod,
-      fun
-    )
   }
 }

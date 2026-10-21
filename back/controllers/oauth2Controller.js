@@ -7,9 +7,10 @@ import {
   getOAuth2AuthenticatorDescriptionIcon,
   authenticateThroughAuthenticatorByName,
   processOAuth2Callback,
+  completeOAuth2ManagerLogin,
 } from '../oauth2/oAuth2AuthenticatorHelper.js'
 import { logD, logE } from '../utils/logger.js'
-import { BadRequestError, UnauthorizedError } from '../utils/errors.js'
+import { BadRequestError, RudiError, UnauthorizedError } from '../utils/errors.js'
 
 // -------------------------------------------------------------------------------------------------
 // Constants
@@ -108,18 +109,23 @@ export async function handleOAuth2Callback(req, reply) {
     throw new BadRequestError('Missing OAuth2 callback parameter: state', mod, fun)
   }
 
-  const callbackResult = await processOAuth2Callback({ code: `${code}`, state: `${state}`, req })
-  logD(mod, fun, `OAuth2 callback processed for provider='${callbackResult.provider}'`)
+  try {
+    const callbackResult = await processOAuth2Callback({ code: `${code}`, state: `${state}`, req })
+    logD(mod, fun, `OAuth2 callback processed for provider='${callbackResult.provider}'`)
 
-  // MVP response: expose normalized callback payload before integrating Manager session cookies.
-  return reply.status(200).json({
-    status: 'success',
-    message: 'OAuth2 callback processed successfully',
-    provider: callbackResult.provider,
-    subject: callbackResult.subject,
-    email: callbackResult.email,
-    rolesClaim: callbackResult.rolesClaim,
-    issuer: callbackResult.issuer,
-    expiresAt: callbackResult.expiresAt,
-  })
+    return await completeOAuth2ManagerLogin({ req, reply, callbackResult })
+  } catch (callbackError) {
+    if (callbackError instanceof BadRequestError || callbackError instanceof UnauthorizedError) {
+      throw callbackError
+    }
+
+    throw new RudiError(
+      'Failed to finalize OAuth2 callback login',
+      502,
+      'Bad Gateway',
+      callbackError?.message,
+      mod,
+      fun
+    )
+  }
 }
