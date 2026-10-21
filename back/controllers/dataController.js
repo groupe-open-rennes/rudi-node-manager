@@ -19,12 +19,13 @@ import {
   getPublicBack,
   getPublicFront,
   getPublicManager,
-  isNativeAuthEnabled,
 } from '../config/config.js'
 
 import { getTags } from '../config/backOptions.js'
 
+import { BadRequestError, NotFoundError } from '../utils/errors.js'
 import { getCatalogHeaders, sendJsonAndTokens } from '../utils/secu.js'
+import { isUUID } from '../utils/utils.js'
 import { handleError, treatAxiosError } from './errorHandler.js'
 import { getStoragePublicUrl } from './mediaController.js'
 import { cleanErrMsg } from '../utils/utils.js'
@@ -169,7 +170,6 @@ export async function getInitData(req, reply) {
       hostUrl: getHostDomain(),
       portalConnected: !!data[3],
       themeLabels: data[0],
-      isNativeAuthEnabled: isNativeAuthEnabled(),
     }
     return reply ? reply.status(200).json(initData) : initData
   } catch (e) {
@@ -198,23 +198,16 @@ export async function getOrganizationsForMetadata(req, reply) {
   }
 }
 
+export const getPortalOrg = (req, reply) => {
+  const id = req?.params?.id
+  if (id && !isUUID(id)) throw new BadRequestError(`Not a valid UUID: '${id}'`)
 
+  const act = req?.params?.act
+  if (act && !id) throw new NotFoundError(`Incorrect route: ${req.url}`)
 
-export async function getOrganizationsForMetadata(req, reply) {
-  const opType = 'get_org_for_metadata'
   try {
-    const opts = {
-      params: {
-        organization_status: 'VALIDATED',
-        linked_producer_status: 'VALIDATED',
-      },
-      ...getCatalogHeaders(),
-    }
-    const res = await axios.get(getCatalogAdminApiUrl('organizations', 'metadata'), opts)
-    return sendJsonAndTokens(req, reply, res.data)
+    return callCatalog(getCatalogAdminPath('/portal/organizations', id, act), req, reply)
   } catch (err) {
-    logW(mod, opType, cleanErrMsg(err))
-    logW(mod, opType, err)
     return treatAxiosError(err, CATALOG, req, reply)
   }
 }
