@@ -252,6 +252,7 @@
       "emptyLang": "Toutes les langues doivent avoir un texte",
       "incompleteMedia": "Chaque média doit être complet",
       "required": "Ce champ est obligatoire",
+      "dateNotBeforeField": "La date de début doit être inférieure à la date de fin",
       "readonly": "Ce champ est en lecture seule",
       "error": "Certains champs ne sont pas valides"
     },
@@ -336,7 +337,8 @@
       "refused": "Refusé",
       "published": "Publié",
       "undefined": "Indéfini",
-      "sent": "Envoyé"
+      "sent": "Envoyé",
+      "incomplete": "Incomplet"
     }
   },
   "licences": {

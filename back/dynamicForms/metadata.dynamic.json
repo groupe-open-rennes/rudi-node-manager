@@ -221,7 +221,7 @@
               "type": "ENDPOINT",
               "value": {
                 "endpoint": "/manager/api/catalog/enum",
-                "key": "updatefrequency"
+                "key": "updatefrequencies"
               }
             }
           ]
@@ -296,7 +296,12 @@
           "label": "Date de début",
           "help": "Date de départ de la période de temps dans laquelle s'inscrivent les données",
           "readOnly": false,
-          "validators": []
+          "validators": [
+            {
+              "type": "MAX_DATE_FIELD",
+              "value": "end_date"
+            }
+          ]
         },
         {
           "type": "DATE",

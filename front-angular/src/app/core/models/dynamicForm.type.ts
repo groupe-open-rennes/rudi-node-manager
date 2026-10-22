@@ -35,6 +35,7 @@ export type DynamicValidatorType =
   | 'MAX_FILE_SIZE'
   | 'MEDIA_CONFIG'
   | 'CONDITION'
+  | 'MAX_DATE_FIELD'
 
 export interface DynamicConditionValue {
   field: string

@@ -1,11 +1,12 @@
 import { Injectable } from '@angular/core'
+import { Router } from '@angular/router'
 import { BehaviorSubject } from 'rxjs'
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private token$ = new BehaviorSubject<string | null>(this.getToken())
 
-  constructor() {}
+  constructor(private router: Router) {}
 
   private getToken(): string | null {
     return this.getCookie('pmFrontToken')
@@ -37,6 +38,10 @@ export class AuthService {
   }
 
   isLogged(): boolean {
+    if (this.currentToken && !this.getToken()) {
+      this.logout()
+      void this.router.navigate(['/auth/login'])
+    }
     return !!this.currentToken
   }
 }

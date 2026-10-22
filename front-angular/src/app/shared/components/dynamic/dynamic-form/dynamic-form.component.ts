@@ -134,6 +134,12 @@ export class DynamicFormComponent implements OnInit {
       const error = this.checkValidator(v.type, v.value, value)
       if (error) return error
     }
+    for (const v of field.validators) {
+      if (v.type !== 'MAX_DATE_FIELD') continue
+      const other = this.formValues[String(v.value)]
+      if (value && other && String(value) >= String(other))
+        return this.translateService.instant('dynamicForm.validator.dateNotBeforeField')
+    }
     if ((field.type === 'MEDIA' || field.type === 'FILE') && Array.isArray(value) && value.length > 0) {
       const incomplete = (value as (File | Partial<MediaValue>)[]).some((item) => {
         if (item instanceof File) return false
