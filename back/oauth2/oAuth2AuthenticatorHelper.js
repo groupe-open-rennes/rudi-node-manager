@@ -188,11 +188,6 @@ export async function completeOAuth2ManagerLogin({ req, reply, callbackResult })
   const { consoleToken, pmFrontToken, exp } = createFrontUserTokens(user)
   const frontRedirectUrl = getPublicFront()
 
-  // Récupérer la description de l'authentificateur correspondant
-  let oAuth2AuthenticatorDescription = getOAuth2AuthenticatorDescriptions().filter((authenticator) => {
-    return authenticator.name === authenticatorName
-  })[0]
-
   return reply
     .cookie('consoleToken', consoleToken, getConsoleCookieOpts(exp))
     .cookie('pmFrontToken', pmFrontToken, getFrontCookieOpts(exp))
