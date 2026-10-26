@@ -51,6 +51,7 @@ const USER_ID_START_VALUE = 6000
 
 export const ROLE_SU = 'SuperAdmin'
 export const ROLE_ADMIN = 'Admin'
+export const ROLE_MONITOR = 'Moniteur'
 export const ROLE_EDIT = 'Editeur'
 export const ROLE_READ = 'Lecteur'
 export const ROLE_ALL = 'All'
@@ -58,7 +59,7 @@ export const ROLE_ALL = 'All'
 const initialRoles = [
   { role: ROLE_SU, desc: 'a tous les droits', hide: true },
   { role: ROLE_ADMIN, desc: 'administration, création et validation des comptes' },
-  { role: 'Moniteur', desc: 'accès au monitoring', hide: true },
+  { role: ROLE_MONITOR, desc: 'accès au monitoring', hide: true },
   { role: ROLE_EDIT, desc: 'édition et suppression des métadonnées' },
   { role: ROLE_READ, desc: 'lecture seule des métadonnées' },
 ]

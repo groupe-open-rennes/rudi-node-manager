@@ -1,11 +1,17 @@
-import { readFileSync } from 'node:fs'
-import { getOAuth2AuthenticatorsFile } from '../config/config.js'
-import { OAuth2AuthenticatorDescription } from './model/oAuth2AuthenticatorDescription.js'
-import { ViewSettings } from './model/viewSettings.js'
+import { randomUUID } from 'node:crypto'
 import { logD, logE } from '../utils/logger.js'
 import { BadRequestError, RudiError, UnauthorizedError } from '../utils/errors.js'
 import { createFrontUserTokens, getConsoleCookieOpts, getFrontCookieOpts } from '../utils/secu.js'
-import { getPublicFront } from '../config/config.js'
+import { getFrontendUrl } from '../config/config.js'
+import {
+  dbGetUserByUsername,
+  dbOpen,
+  dbRegisterUser,
+  dbUpdateUser,
+  dbUpdateUserRoles,
+  dbClose,
+} from '../database/database.js'
+import { ROLE_ADMIN, ROLE_EDIT, ROLE_MONITOR, ROLE_READ, ROLE_SU } from '../database/scripts/initDatabase.js'
 import { getAuthenticatorByName } from './internal/oAuth2AuthenticatorRepository.js'
 import {
   buildAuthorizationUrl,
@@ -19,6 +25,73 @@ import * as openidClient from 'openid-client'
 import { shortenStateForLogs } from './internal/oAuth2StateStore.js'
 
 const mod = 'oAuth2AuthenticatorHelper'
+
+const OAUTH2_ROLE_MAPPING = {
+  'rudi_rm_su': ROLE_SU,
+  'rudi_rm_admin': ROLE_ADMIN,
+  'rudi_rm_monitor': ROLE_MONITOR,
+  'rudi_rm_editor': ROLE_EDIT,
+  'rudi_rm_reader': ROLE_READ,
+}
+
+function mapAndNormalizeRoles(roles) {
+  if (!Array.isArray(roles) || roles.length === 0) return [ROLE_READ]
+
+  const mapped = roles.map((rawRole) => OAUTH2_ROLE_MAPPING[`${rawRole}`.trim()]).filter(Boolean)
+
+  const uniqueMapped = [...new Set(mapped)]
+  return uniqueMapped.length > 0 ? uniqueMapped : [ROLE_READ]
+}
+
+function normalizeDbRoles(roles) {
+  if (Array.isArray(roles)) return roles
+  if (!roles) return []
+  return `${roles}`
+    .split(',')
+    .map((role) => role.trim())
+    .filter(Boolean)
+}
+
+function toDbNullableString(value) {
+  return value === undefined ? null : value
+}
+
+async function syncOAuth2User(callbackResult) {
+  const fun = 'syncOAuth2User'
+  const db = dbOpen()
+  const roles = mapAndNormalizeRoles(callbackResult.rolesClaim)
+  const emailFromClaims = toDbNullableString(callbackResult.email)
+  try {
+    const username = `${callbackResult.subject}`
+    const existingUser = await dbGetUserByUsername(db, username) // NOSONAR
+    if (!existingUser) {
+      const randomPassword = randomUUID()
+      const { id } = await dbRegisterUser(db, {
+        username,
+        email: emailFromClaims,
+        password: randomPassword,
+      })
+      await dbUpdateUserRoles(db, { userId: id, username, roles })
+      return { id, username, email: emailFromClaims, roles }
+    }
+
+    const userEmail = emailFromClaims ?? toDbNullableString(existingUser.email)
+    await dbUpdateUser(db, { id: existingUser.id, username, email: userEmail })
+    await dbUpdateUserRoles(db, { userId: existingUser.id, username, roles })
+
+    return {
+      id: existingUser.id,
+      username,
+      email: userEmail,
+      roles,
+    }
+  } catch (error) {
+    logE(mod, fun, `Failed to synchronize OAuth2 user '${callbackResult?.subject}': ${error?.message}`)
+    throw error
+  } finally {
+    dbClose(db)
+  }
+}
 
 // -----------------------------------------------------------------------------
 // Controller entry point: OAuth2 authorize redirect URL generation
@@ -175,8 +248,13 @@ function toManagerOAuth2User(callbackResult) {
  * @returns {Promise<*>} express redirect response
  */
 export async function completeOAuth2ManagerLogin({ req, reply, callbackResult }) {
-  const fun = 'completeOAuth2ManagerLogin'
-  const user = toManagerOAuth2User(callbackResult)
+  const syncedUser = await syncOAuth2User(callbackResult)
+  const user = {
+    ...toManagerOAuth2User(callbackResult),
+    id: syncedUser.id,
+    email: syncedUser.email,
+    roles: normalizeDbRoles(syncedUser.roles),
+  }
 
   await new Promise((resolve, reject) => {
     req.login(user, { session: false }, (err) => {
@@ -186,7 +264,7 @@ export async function completeOAuth2ManagerLogin({ req, reply, callbackResult })
   })
 
   const { consoleToken, pmFrontToken, exp } = createFrontUserTokens(user)
-  const frontRedirectUrl = getPublicFront()
+  const frontRedirectUrl = getFrontendUrl()
 
   return reply
     .cookie('consoleToken', consoleToken, getConsoleCookieOpts(exp))
