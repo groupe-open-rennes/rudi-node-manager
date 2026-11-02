@@ -47,6 +47,7 @@ const DEFAULT_EXP = getConf('auth', 'exp_time_s', 600)
 
 export const CONSOLE_TOKEN_NAME = 'consoleToken'
 export const PM_FRONT_TOKEN_NAME = 'pmFrontToken'
+export const REFRESH_TOKEN_NAME = 'xToken'
 
 export const ERR_401_MSG = 'User not found or incorrect password'
 

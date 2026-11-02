@@ -212,3 +212,6 @@ const ALLOW_INSECURE_REQUESTS = getConf('auth', 'oauth2_allow_insecure_requests'
 export const isNativeAuthEnabled = () => ENABLE_NATIVE_AUTH
 export const getOAuth2AuthenticatorsFile = () => OAUTH2_AUTHENTICATORS_FILE
 export const areInsecureRequestsAllowed = () => ALLOW_INSECURE_REQUESTS
+
+const DEFAULT_OAUTH2_JWKS_CACHE_TTL = getConf('auth', 'oauth2_jwks_cache_ttl', 300000) // 5 minutes in milliseconds
+export const getOAuth2JwksCacheTtl = () => DEFAULT_OAUTH2_JWKS_CACHE_TTL

@@ -1,4 +1,6 @@
 /* eslint-disable no-console */
+import { ROLE_ADMIN, ROLE_EDIT, ROLE_MONITOR, ROLE_READ, ROLE_SU } from './databaseConstants.js'
+
 const mod = 'initDb'
 
 // -------------------------------------------------------------------------------------------------
@@ -48,13 +50,6 @@ import {
 // Constants
 // -------------------------------------------------------------------------------------------------
 const USER_ID_START_VALUE = 6000
-
-export const ROLE_SU = 'SuperAdmin'
-export const ROLE_ADMIN = 'Admin'
-export const ROLE_MONITOR = 'Moniteur'
-export const ROLE_EDIT = 'Editeur'
-export const ROLE_READ = 'Lecteur'
-export const ROLE_ALL = 'All'
 
 const initialRoles = [
   { role: ROLE_SU, desc: 'a tous les droits', hide: true },

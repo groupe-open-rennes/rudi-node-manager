@@ -1,4 +1,6 @@
 /* eslint-disable no-console */
+import { ROLE_ADMIN, ROLE_ALL } from './database/scripts/databaseConstants.js'
+
 const mod = 'manager.app'
 
 // -------------------------------------------------------------------------------------------------
@@ -43,11 +45,12 @@ import { getStoragePublicUrl } from './controllers/mediaController.js'
 // -------------------------------------------------------------------------------------------------
 // External dependencies: security
 // -------------------------------------------------------------------------------------------------
-import { dbInitialize, ROLE_ADMIN, ROLE_ALL } from './database/scripts/initDatabase.js'
+import { dbInitialize } from './database/scripts/initDatabase.js'
 import { ConnectionError } from './utils/errors.js'
 import { passportAuthenticate, passportInitialize } from './utils/passportSetup.js'
 import { checkRolePerm } from './utils/roleCheck.js'
 import { backoffDelay, getDomain, getHost, getRootDir, pathJoin, sleep } from './utils/utils.js'
+import { LRUCache } from 'lru-cache'
 
 // -------------------------------------------------------------------------------------------------
 // Check RUDI modules state
@@ -91,6 +94,7 @@ async function connectToRudiModules(maxAttempts = 20) {
         promises.push(
           connectToModule(getStoragePublicUrl, 'storage', `attempt #${attempt + 1}: Storage not responding`)
         )
+      // eslint-disable-next-line no-await-in-loop
       await Promise.all(promises)
       return [moduleUrls.catalog, moduleUrls.storage]
     } catch {
@@ -98,6 +102,7 @@ async function connectToRudiModules(maxAttempts = 20) {
       if (attempt >= maxAttempts) break
       const delay = backoffDelay(attempt)
       logW(mod, 'connectToRudiModules', `retrying in ${Math.round(delay)}ms (attempt ${attempt}/${maxAttempts})`)
+      // eslint-disable-next-line no-await-in-loop
       await sleep(delay)
     }
   }
@@ -238,8 +243,7 @@ const launchManagerRouter = async ({ catalogUrl, storageUrl }) => {
 
   // Passport middleware
   managerApp.use(passportInitialize())
-
-  const authenticate = passportAuthenticate(['jwt-usr', 'jwt-admin'], { session: false })
+  const authenticate = passportAuthenticate(['oauth2-jwt', 'jwt-usr', 'jwt-admin'], { session: false })
 
   // -----------------------------------------------------------------------------------------------
   // Get conf (this module URLs)
@@ -254,8 +258,8 @@ const launchManagerRouter = async ({ catalogUrl, storageUrl }) => {
   // Backend routes
   // -----------------------------------------------------------------------------------------------
 
-  managerApp.use(getRouterBack('open'), openApi)
   managerApp.use(getRouterBack(), oauth2Api)
+  managerApp.use(getRouterBack('open'), openApi)
   managerApp.use(getRouterBack('front'), frontApi)
   managerApp.use(getRouterBack('catalog'), authenticate, checkRolePerm([ROLE_ALL]), catalogApi)
   managerApp.use(getRouterBack('data'), authenticate, checkRolePerm([ROLE_ALL]), catalogApi) // Legacy
@@ -264,8 +268,8 @@ const launchManagerRouter = async ({ catalogUrl, storageUrl }) => {
   managerApp.use(getRouterBack('secu'), authenticate, checkRolePerm([ROLE_ADMIN]), secuApi)
 
   // For config where the router prefix is removed
-  managerApp.use(getDirectBack('open'), openApi)
   managerApp.use(getDirectBack(), oauth2Api)
+  managerApp.use(getDirectBack('open'), openApi)
   managerApp.use(getDirectBack('front'), frontApi)
   managerApp.use(getDirectBack('catalog'), authenticate, checkRolePerm([ROLE_ALL]), catalogApi)
   managerApp.use(getDirectBack('data'), authenticate, checkRolePerm([ROLE_ALL]), catalogApi) // Legacy

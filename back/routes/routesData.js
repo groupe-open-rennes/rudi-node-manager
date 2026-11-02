@@ -27,7 +27,7 @@ import {
   putObject,
   searchObjects,
 } from '../controllers/genericController.js'
-import { ROLE_ADMIN, ROLE_EDIT } from '../database/scripts/initDatabase.js'
+import { ROLE_ADMIN, ROLE_EDIT } from '../database/scripts/databaseConstants.js'
 import { checkRolePerm } from '../utils/roleCheck.js'
 import { uuidv4 } from '../utils/utils.js'
 

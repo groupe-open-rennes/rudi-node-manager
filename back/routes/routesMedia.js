@@ -15,7 +15,7 @@ import {
   getMediaInfoById,
   getStorageToken,
 } from '../controllers/mediaController.js'
-import { ROLE_ADMIN, ROLE_EDIT } from '../database/scripts/initDatabase.js'
+import { ROLE_ADMIN, ROLE_EDIT } from '../database/scripts/databaseConstants.js'
 import { checkRolePerm } from '../utils/roleCheck.js'
 
 // -------------------------------------------------------------------------------------------------

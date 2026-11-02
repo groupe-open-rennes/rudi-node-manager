@@ -1,7 +1,7 @@
 const mod = 'roleCheck'
 
 import { dbGetUserRolesByUsername } from '../database/database.js'
-import { ROLE_ALL, ROLE_SU } from '../database/scripts/initDatabase.js'
+import { ROLE_ALL, ROLE_SU } from '../database/scripts/databaseConstants.js'
 import { BadRequestError, ForbiddenError } from './errors.js'
 import { getContext, logE, sysWarn } from './logger.js'
 import { logout } from './secu.js'

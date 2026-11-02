@@ -1,11 +1,7 @@
 import * as openidClient from 'openid-client'
-import { RudiError, UnauthorizedError } from '../utils/errors.js'
-import { ROLE_READ } from '../database/scripts/initDatabase.js'
-import {
-  buildCurrentRequestUrl,
-  createOAuth2ClientConfiguration,
-  normalizeScope,
-} from './internal/oAuth2ClientConfiguration.js'
+import { UnauthorizedError } from '../utils/errors.js'
+import { createOAuth2ClientConfiguration, normalizeScope } from './internal/oAuth2ClientConfiguration.js'
+import { extractRoleIdentifiersFromClaims, resolveSubjectFromClaims } from './internal/oAuth2ClaimUtils.js'
 import {
   consumeOAuth2StateContext,
   nowEpochMs,
@@ -19,23 +15,24 @@ import { getAuthenticatorByName } from './internal/oAuth2AuthenticatorRepository
 import { BadRequestError } from '../utils/errors.js'
 
 const mod = 'oAuth2AuthenticatorService'
-const DEFAULT_ROLE_CLAIM_ATTRIBUTE = 'profile'
 
-function normalizeRolesClaim(rawRoles) {
-  if (Array.isArray(rawRoles)) return rawRoles
-  if (!rawRoles) return []
-  if (typeof rawRoles === 'string') {
-    return rawRoles
-      .split(',')
-      .map((role) => role.trim())
-      .filter(Boolean)
+/**
+ * Exchange an IdP refresh token for new OAuth2 tokens without updating application state.
+ *
+ * @param {import('./model/oAuth2AuthenticatorDescription.js').OAuth2AuthenticatorDescription} authenticator
+ *   Configuration of the authenticator that issued the refresh token.
+ * @param {string} refreshToken Refresh token issued by the identity provider.
+ * @returns {ReturnType<typeof openidClient.refreshTokenGrant>} Provider token response with expiration helpers.
+ * @throws {BadRequestError} If the refresh token is missing or blank.
+ * @throws {Error} If client configuration or the provider token exchange fails.
+ */
+export async function refreshOAuth2Tokens(authenticator, refreshToken) {
+  if (typeof refreshToken !== 'string' || !refreshToken.trim()) {
+    throw new BadRequestError('Missing OAuth2 refresh token', mod, 'refreshOAuth2Tokens')
   }
-  return [rawRoles]
-}
 
-function getRoleClaimFromClaims(claims, authenticator) {
-  const roleClaim = authenticator?.provider?.userRolesAttribute || DEFAULT_ROLE_CLAIM_ATTRIBUTE
-  return claims[roleClaim] ?? ROLE_READ
+  const { serverConfig } = await createOAuth2ClientConfiguration(authenticator)
+  return openidClient.refreshTokenGrant(serverConfig, refreshToken)
 }
 
 export async function buildAuthorizationUrl(authenticator) {
@@ -121,8 +118,7 @@ export function resolveCallbackContext(state, fun) {
 }
 
 export function normalizeCallbackResult(authenticator, claims, tokenSet, serverConfig) {
-  const userNameAttribute = authenticator?.provider?.userNameAttribute || 'sub'
-  const subject = claims?.[userNameAttribute] || claims?.sub
+  const { userNameAttribute, subject } = resolveSubjectFromClaims(claims, authenticator)
 
   if (!subject) {
     throw new UnauthorizedError(
@@ -132,7 +128,7 @@ export function normalizeCallbackResult(authenticator, claims, tokenSet, serverC
     )
   }
 
-  const rawRolesClaim = getRoleClaimFromClaims(claims, authenticator)
+  const rolesClaim = extractRoleIdentifiersFromClaims(claims, authenticator)
   const expiresIn = tokenSet?.expiresIn?.()
   const expiresAt = Number.isFinite(expiresIn) ? Math.floor(nowEpochMs() / 1000) + expiresIn : undefined
 
@@ -140,8 +136,10 @@ export function normalizeCallbackResult(authenticator, claims, tokenSet, serverC
     provider: authenticator.name,
     subject: `${subject}`,
     email: claims?.email,
-    rolesClaim: normalizeRolesClaim(rawRolesClaim),
+    rolesClaim,
     issuer: claims?.iss || serverConfig?.serverMetadata?.().issuer,
+    idToken: tokenSet?.id_token ?? null,
+    xToken: tokenSet?.refresh_token ?? null,
     expiresAt,
   }
 }

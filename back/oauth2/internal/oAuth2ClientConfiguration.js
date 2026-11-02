@@ -43,7 +43,7 @@ function resolveClientAuthenticationMethod(authenticator) {
   }
 }
 
-function buildOAuth2ServerMetadata(authenticator) {
+export function buildOAuth2ServerMetadata(authenticator) {
   const provider = authenticator?.provider || {}
   const serverUrl = authenticator?.serverUrl
 

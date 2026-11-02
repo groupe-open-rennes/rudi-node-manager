@@ -9,6 +9,7 @@ import {
   processOAuth2Callback,
   completeOAuth2ManagerLogin,
 } from '../oauth2/oAuth2AuthenticatorHelper.js'
+import { extractValidateTokenInput, validateOAuth2ExternalToken } from '../oauth2/oAuth2TokenValidationService.js'
 import { logD, logE } from '../utils/logger.js'
 import { BadRequestError, RudiError, UnauthorizedError } from '../utils/errors.js'
 
@@ -130,3 +131,32 @@ export async function handleOAuth2Callback(req, reply) {
   }
 }
 
+export async function validateOAuth2Token(req, reply) {
+  const token = extractValidateTokenInput(req)
+
+  if (!token) {
+    return reply.status(400).json({
+      valid: false,
+      provider: null,
+      claims: null,
+      cause: 'TOKEN_MISSING_OR_MALFORMED',
+    })
+  }
+  const validationResult = await validateOAuth2ExternalToken(token)
+  if (validationResult.valid) return reply.status(200).json(validationResult)
+
+  if (validationResult.cause === 'TOKEN_INVALID') {
+    return reply.status(401).json(validationResult)
+  }
+
+  if (validationResult.cause === 'TOKEN_VALIDATION_UNAVAILABLE') {
+    return reply.status(503).json(validationResult)
+  }
+
+  return reply.status(503).json({
+    valid: false,
+    provider: null,
+    claims: null,
+    cause: 'TOKEN_VALIDATION_UNAVAILABLE',
+  })
+}
