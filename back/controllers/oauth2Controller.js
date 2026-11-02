@@ -160,3 +160,18 @@ export async function validateOAuth2Token(req, reply) {
     cause: 'TOKEN_VALIDATION_UNAVAILABLE',
   })
 }
+
+export function refreshToken(req, reply) {
+  const fun = 'refreshToken'
+  try {
+    let tokens
+
+
+  } catch (err) {
+    logE(mod, fun, `Failed to refresh token: ${err?.message}`)
+    if (err instanceof UnauthorizedError) {
+      return reply.status(401).json({ success: false, message: err.message })
+    }
+    return reply.status(500).json({ success: false, message: 'Internal Server Error' })
+  }
+}

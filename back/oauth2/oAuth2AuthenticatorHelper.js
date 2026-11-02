@@ -334,6 +334,7 @@ export async function completeOAuth2ManagerLogin({ req, reply, callbackResult })
   return reply
     .cookie(CONSOLE_TOKEN_NAME, tokens.consoleToken, getConsoleCookieOpts(tokens.exp))
     .cookie(PM_FRONT_TOKEN_NAME, tokens.pmFrontToken, getFrontCookieOpts(tokens.exp))
+    .cookie(REFRESH_TOKEN_NAME, tokens.refreshToken, getFrontCookieOpts(tokens.refreshTokenExpiration))
     .redirect(302, frontRedirectUrl)
 }
 

@@ -193,6 +193,10 @@ export const getKeyForStorage = () => KEY_FOR_STORAGE
 const SSH_PUB_DIR = getConf('auth', 'ssh_pub_dir')
 export const getSshPubDir = () => SSH_PUB_DIR
 
+// Must differ between Manager instances sharing the same host
+const MANAGER_JWT_ISSUER = `${getConf('auth', 'jwt_issuer', 'prodmanager')}`.trim() || MANAGER
+export const getManagerJwtIssuer = () => MANAGER_JWT_ISSUER
+
 const ID_FOR_CATALOG = getCatalogConf('pm_api_id', 'pm_catalog_id')
 const ID_FOR_STORAGE = getStorageConf('pm_media_id', 'pm_storage_id')
 export const getIdForCatalog = () => ID_FOR_CATALOG
