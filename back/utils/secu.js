@@ -192,21 +192,6 @@ export const logout = (req, reply, msg) =>
     .cookie(PM_FRONT_TOKEN_NAME, '', getFrontCookieOpts(0))
     .json({ [CONSOLE_TOKEN_NAME]: '', [PM_FRONT_TOKEN_NAME]: '', message: msg || 'logout' })
 
-export function sendJsonAndTokens(req, reply, data) {
-  const fun = 'sendJsonAndTokens'
-  try {
-    const { consoleToken, pmFrontToken } = refreshTokens(req)
-    reply
-      .status(200)
-      .cookie(CONSOLE_TOKEN_NAME, consoleToken.jwt, consoleToken.opts)
-      .cookie(PM_FRONT_TOKEN_NAME, pmFrontToken.jwt, pmFrontToken.opts)
-      .json(data)
-  } catch (err) {
-    logW(mod, `${fun}.err`, cleanErrMsg(err))
-    logout(req, reply)
-  }
-}
-
 // eslint-disable-next-line complexity
 export async function getTokenFromStorageForUser(user) {
   const fun = 'getTokenFromStorageForUser'

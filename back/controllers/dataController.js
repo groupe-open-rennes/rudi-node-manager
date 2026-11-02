@@ -25,7 +25,7 @@ import {
 import { getTags } from '../config/backOptions.js'
 
 import { BadRequestError, NotFoundError } from '../utils/errors.js'
-import { getCatalogHeaders, sendJsonAndTokens } from '../utils/secu.js'
+import { getCatalogHeaders } from '../utils/secu.js'
 import { isUUID } from '../utils/utils.js'
 import { handleError, treatAxiosError } from './errorHandler.js'
 import { getStoragePublicUrl } from './mediaController.js'
@@ -192,7 +192,7 @@ export async function getOrganizationsForMetadata(req, reply) {
       ...getCatalogHeaders(),
     }
     const res = await axios.get(getCatalogAdminApiUrl('organizations', 'metadata'), opts)
-    return sendJsonAndTokens(req, reply, res.data)
+    return reply.status(200).json(res.data)
   } catch (err) {
     logW(mod, opType, cleanErrMsg(err))
     logW(mod, opType, err)
