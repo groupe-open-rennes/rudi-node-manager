@@ -35,7 +35,7 @@ function isCompactJwt(token) {
   return typeof token === 'string' && token.split('.').length === 3 && token.split('.').every(Boolean)
 }
 
-function getCandidateAuthenticatorsForIssuer(tokenIssuer) {
+export function getCandidateAuthenticatorsForIssuer(tokenIssuer) {
   return getOAuth2AuthenticatorDescriptions().filter(
     (authenticator) => normalizeForComparison(authenticator.serverUrl) === tokenIssuer
   )
@@ -155,22 +155,7 @@ function getPayLoadFromToken(token) {
 export async function validateOAuth2ExternalToken(token) {
   const fun = 'validateOAuth2ExternalToken'
 
-  // External token validation pipeline:
-  // 1) quick JWT format/header checks
-  // 2) extract issuer and pre-filter authenticators
-  // 3) return first successful signature/issuer validation
-  // 4) map infrastructure errors to TOKEN_VALIDATION_UNAVAILABLE
-
-  if (!isCompactJwt(token)) {
-    return toFailedValidation(TOKEN_INVALID)
-  }
-
-  let header = getHeaderFromToken(token)
-  let payload = getPayLoadFromToken(token)
-  let tokenIssuer = normalizeForComparison(payload?.iss)
-  if (!payload || !header || !tokenIssuer) {
-    return toFailedValidation(TOKEN_INVALID)
-  }
+  let { header, tokenIssuer } = verifyTokenAndGetPayload(token)
 
   const candidateAuthenticators = getCandidateAuthenticatorsForIssuer(tokenIssuer)
 
@@ -202,4 +187,19 @@ export async function validateOAuth2ExternalToken(token) {
   }
 
   return toFailedValidation(TOKEN_INVALID)
+}
+
+export function verifyTokenAndGetPayload(token) {
+  if (!isCompactJwt(token)) {
+    return toFailedValidation(TOKEN_INVALID)
+  }
+
+  let header = getHeaderFromToken(token)
+  let payload = getPayLoadFromToken(token)
+  let tokenIssuer = normalizeForComparison(payload?.iss)
+  if (!payload || !header || !tokenIssuer) {
+    return toFailedValidation(TOKEN_INVALID)
+  }
+
+  return { header, tokenIssuer, payload }
 }

@@ -8,10 +8,21 @@ import {
   authenticateThroughAuthenticatorByName,
   processOAuth2Callback,
   completeOAuth2ManagerLogin,
+  refreshAnyToken,
 } from '../oauth2/oAuth2AuthenticatorHelper.js'
 import { extractValidateTokenInput, validateOAuth2ExternalToken } from '../oauth2/oAuth2TokenValidationService.js'
 import { logD, logE } from '../utils/logger.js'
 import { BadRequestError, RudiError, UnauthorizedError } from '../utils/errors.js'
+import {
+  CONSOLE_TOKEN_NAME,
+  extractCookieFromReq,
+  getFrontCookieOpts,
+  PM_FRONT_TOKEN_NAME,
+  REFRESH_TOKEN_NAME,
+  refreshTokens,
+} from '../utils/secu.js'
+import { normalizeForComparison } from '../oauth2/internal/oAuth2ClaimUtils.js'
+import { refreshOAuth2Tokens } from '../oauth2/oAuth2AuthenticatorService.js'
 
 // -------------------------------------------------------------------------------------------------
 // Constants
@@ -161,12 +172,24 @@ export async function validateOAuth2Token(req, reply) {
   })
 }
 
-export function refreshToken(req, reply) {
+export async function refreshToken(req, reply) {
   const fun = 'refreshToken'
   try {
-    let tokens
+    let xToken = extractCookieFromReq(req, REFRESH_TOKEN_NAME)
+    if (!xToken) {
+      logE(mod, fun, 'Refresh token not found in request cookies')
+      return reply.status(401).json({ success: false, message: 'Refresh token not found' })
+    }
+    let tokens = await refreshAnyToken(req, xToken)
 
-
+    return reply
+      .cookie(PM_FRONT_TOKEN_NAME, tokens.pmFrontToken, getFrontCookieOpts(tokens.exp), { override: true })
+      .cookie(CONSOLE_TOKEN_NAME, tokens.consoleToken, getFrontCookieOpts(tokens.exp), { override: true })
+      .cookie(REFRESH_TOKEN_NAME, tokens.xToken, getFrontCookieOpts(tokens.refreshTokenExpiration), {
+        override: true,
+      })
+      .status(200)
+      .json({ success: true, message: 'Tokens refreshed successfully' })
   } catch (err) {
     logE(mod, fun, `Failed to refresh token: ${err?.message}`)
     if (err instanceof UnauthorizedError) {

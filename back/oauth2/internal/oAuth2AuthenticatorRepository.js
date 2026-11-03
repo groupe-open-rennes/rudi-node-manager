@@ -36,8 +36,10 @@ export function getOAuth2AuthenticatorDescriptions() {
     return authenticators
   } catch (error) {
     logE(mod, fun, `Error loading authenticators: ${error.message}`)
-    if (error instanceof BadRequestError) throw error
-    throw new InternalServerError(`Failed to load OAuth2 authenticators configuration: ${error.message}`, mod, fun)
+    if (error instanceof BadRequestError) {
+      throw error
+    }
+    return []
   }
 }
 

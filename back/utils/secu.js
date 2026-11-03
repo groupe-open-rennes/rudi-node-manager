@@ -143,7 +143,7 @@ export function createFrontUserTokens(userInfo) {
  * @returns {object} Replacement tokens and their cookie options.
  * @throws {UnauthorizedError} If the user or refresh token is missing or invalid.
  */
-function refreshTokens(req) {
+export function refreshTokens(req) {
   const fun = 'refreshTokens'
   try {
     const user = req?.user
@@ -164,17 +164,11 @@ function refreshTokens(req) {
       throw new UnauthorizedError('Invalid native refresh token', mod, fun)
     }
 
-    const {
-      consoleToken,
-      pmFrontToken,
-      [REFRESH_TOKEN_NAME]: newRefreshToken,
-      exp,
-      refreshTokenExpiration,
-    } = createFrontUserTokens(user)
+    const { consoleToken, pmFrontToken, xToken, exp, refreshTokenExpiration } = createFrontUserTokens(user)
     return {
       [CONSOLE_TOKEN_NAME]: { jwt: consoleToken, opts: getConsoleCookieOpts(exp, true) },
       [PM_FRONT_TOKEN_NAME]: { jwt: pmFrontToken, opts: getFrontCookieOpts(exp, true) },
-      [REFRESH_TOKEN_NAME]: { jwt: newRefreshToken, opts: getConsoleCookieOpts(refreshTokenExpiration, true) },
+      [REFRESH_TOKEN_NAME]: { jwt: xToken, opts: getConsoleCookieOpts(refreshTokenExpiration, true) },
     }
   } catch (err) {
     if (err instanceof JsonWebTokenError || err instanceof NotBeforeError) {

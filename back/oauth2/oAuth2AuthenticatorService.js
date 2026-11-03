@@ -32,7 +32,7 @@ export async function refreshOAuth2Tokens(authenticator, refreshToken) {
   }
 
   const { serverConfig } = await createOAuth2ClientConfiguration(authenticator)
-  return openidClient.refreshTokenGrant(serverConfig, refreshToken)
+  return await openidClient.refreshTokenGrant(serverConfig, refreshToken)
 }
 
 export async function buildAuthorizationUrl(authenticator) {
@@ -130,7 +130,7 @@ export function normalizeCallbackResult(authenticator, claims, tokenSet, serverC
 
   const rolesClaim = extractRoleIdentifiersFromClaims(claims, authenticator)
   const expiresIn = tokenSet?.expiresIn?.()
-  const expiresAt = Number.isFinite(expiresIn) ? Math.floor(nowEpochMs() / 1000) + expiresIn : undefined
+  const expiresAt = computeExpiresAt(expiresIn)
 
   return {
     provider: authenticator.name,
@@ -142,4 +142,8 @@ export function normalizeCallbackResult(authenticator, claims, tokenSet, serverC
     xToken: tokenSet?.refresh_token ?? null,
     expiresAt,
   }
+}
+
+export function computeExpiresAt(expireIn) {
+  return Number.isFinite(expireIn) ? Math.floor(nowEpochMs() / 1000) + expireIn : undefined
 }
