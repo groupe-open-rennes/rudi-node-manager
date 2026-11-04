@@ -181,13 +181,12 @@ export async function refreshToken(req, reply) {
       return reply.status(401).json({ success: false, message: 'Refresh token not found' })
     }
     let tokens = await refreshAnyToken(req, xToken)
+    const cookieExp = tokens.refreshTokenExpiration ?? tokens.exp
 
     return reply
-      .cookie(PM_FRONT_TOKEN_NAME, tokens.pmFrontToken, getFrontCookieOpts(tokens.exp), { override: true })
-      .cookie(CONSOLE_TOKEN_NAME, tokens.consoleToken, getFrontCookieOpts(tokens.exp), { override: true })
-      .cookie(REFRESH_TOKEN_NAME, tokens.xToken, getFrontCookieOpts(tokens.refreshTokenExpiration), {
-        override: true,
-      })
+      .cookie(PM_FRONT_TOKEN_NAME, tokens.pmFrontToken, getFrontCookieOpts(cookieExp), { override: true })
+      .cookie(CONSOLE_TOKEN_NAME, tokens.consoleToken, getFrontCookieOpts(cookieExp), { override: true })
+      .cookie(REFRESH_TOKEN_NAME, tokens.xToken, getFrontCookieOpts(cookieExp), { override: true })
       .status(200)
       .json({ success: true, message: 'Tokens refreshed successfully' })
   } catch (err) {

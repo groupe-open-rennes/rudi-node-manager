@@ -6,6 +6,7 @@ export const API_ENDPOINTS = {
   conf: `${BASE}/conf`,
   auth: {
     login: `${BASE}/front/login`,
+    refresh: `${BASE}/oauth2/refresh-token`,
     logout: `${BASE}/front/logout`,
     register: `${BASE}/front/register`,
     userInfo: `${BASE}/front/user-info`,

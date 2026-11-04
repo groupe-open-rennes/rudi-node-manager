@@ -124,7 +124,7 @@ export function createFrontUserTokens(userInfo) {
     return {
       [CONSOLE_TOKEN_NAME]: sign({ user: userInfo, roles, exp, iss: issuer }, JWT_SECRET),
       [PM_FRONT_TOKEN_NAME]: sign({ username, roles, exp, iss: issuer }, JWT_SECRET),
-      [REFRESH_TOKEN_NAME]: sign({ tokenUse: 'refresh', exp: refreshTokenExpiration, iss: issuer }, JWT_SECRET, {
+      [REFRESH_TOKEN_NAME]: sign({ tokenUse: 'refresh', roles, exp: refreshTokenExpiration, iss: issuer }, JWT_SECRET, {
         algorithm: 'HS256',
         subject: username,
       }),
@@ -146,10 +146,6 @@ export function createFrontUserTokens(userInfo) {
 export function refreshTokens(req) {
   const fun = 'refreshTokens'
   try {
-    const user = req?.user
-    if (typeof user?.username !== 'string' || !user.username) {
-      throw new UnauthorizedError('No user found in request', mod, fun)
-    }
     const refreshToken = extractCookieFromReq(req, REFRESH_TOKEN_NAME)
     if (typeof refreshToken !== 'string' || !refreshToken) {
       throw new UnauthorizedError('No refresh token found in request cookies', mod, fun)
@@ -157,19 +153,18 @@ export function refreshTokens(req) {
 
     const payload = verify(refreshToken, JWT_SECRET, {
       algorithms: ['HS256'],
-      subject: user.username,
       issuer: getManagerJwtIssuer(),
     })
-    if (typeof payload !== 'object' || payload.tokenUse !== 'refresh' || !Number.isFinite(payload.exp)) {
+    if (
+      typeof payload !== 'object' ||
+      payload.tokenUse !== 'refresh' ||
+      typeof payload.sub !== 'string' ||
+      !Array.isArray(payload.roles)
+    ) {
       throw new UnauthorizedError('Invalid native refresh token', mod, fun)
     }
 
-    const { consoleToken, pmFrontToken, xToken, exp, refreshTokenExpiration } = createFrontUserTokens(user)
-    return {
-      [CONSOLE_TOKEN_NAME]: { jwt: consoleToken, opts: getConsoleCookieOpts(exp, true) },
-      [PM_FRONT_TOKEN_NAME]: { jwt: pmFrontToken, opts: getFrontCookieOpts(exp, true) },
-      [REFRESH_TOKEN_NAME]: { jwt: xToken, opts: getConsoleCookieOpts(refreshTokenExpiration, true) },
-    }
+    return createFrontUserTokens({ username: payload.sub, roles: payload.roles })
   } catch (err) {
     if (err instanceof JsonWebTokenError || err instanceof NotBeforeError) {
       const message =
@@ -206,15 +201,14 @@ export const login = async (req, reply, user) => {
         consoleToken,
         pmFrontToken,
         [REFRESH_TOKEN_NAME]: refreshToken,
-        exp,
         refreshTokenExpiration,
       } = createFrontUserTokens(user)
 
       // sameSite: 'Lax' ?
       return reply
         .status(200)
-        .cookie(CONSOLE_TOKEN_NAME, consoleToken, getConsoleCookieOpts(exp))
-        .cookie(PM_FRONT_TOKEN_NAME, pmFrontToken, getFrontCookieOpts(exp))
+        .cookie(CONSOLE_TOKEN_NAME, consoleToken, getConsoleCookieOpts(refreshTokenExpiration))
+        .cookie(PM_FRONT_TOKEN_NAME, pmFrontToken, getFrontCookieOpts(refreshTokenExpiration))
         .cookie(REFRESH_TOKEN_NAME, refreshToken, getConsoleCookieOpts(refreshTokenExpiration))
         .json({ username, roles })
     })

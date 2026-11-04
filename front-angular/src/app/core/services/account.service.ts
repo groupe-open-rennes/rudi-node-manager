@@ -40,4 +40,8 @@ export class AccountService {
       .get<void>(API_ENDPOINTS.auth.logout, { withCredentials: true })
       .pipe(tap({ next: () => this.auth.logout(), error: () => this.auth.logout() }))
   }
+
+  refresh(): Observable<void> {
+    return this.http.get<void>(API_ENDPOINTS.auth.refresh, { withCredentials: true })
+  }
 }
