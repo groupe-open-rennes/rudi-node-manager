@@ -16,7 +16,7 @@ export class OAuth2Provider {
     tokenManagement,
     roleConvertExpression,
     additionalParameters,
-  }) {
+  } = {}) {
     this.authorizationUri = authorizationUri
     this.tokenUri = tokenUri
     this.userInfoUri = userInfoUri

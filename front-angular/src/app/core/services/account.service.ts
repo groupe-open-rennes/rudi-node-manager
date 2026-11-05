@@ -4,6 +4,7 @@ import { Observable } from 'rxjs'
 import { tap } from 'rxjs/operators'
 import { AuthService } from '../auth/auth.service'
 import { API_ENDPOINTS } from '@/app/core/constantes/API_ENDPOINTS'
+import {LogoutResponse} from '@/app/core/models/logout.type';
 
 @Injectable({ providedIn: 'root' })
 export class AccountService {
@@ -35,13 +36,13 @@ export class AccountService {
     )
   }
 
-  logout(): Observable<void> {
+  logout(): Observable<LogoutResponse> {
     return this.http
-      .get<void>(API_ENDPOINTS.auth.logout, { withCredentials: true })
+      .get<LogoutResponse>(API_ENDPOINTS.auth.logout, { withCredentials: true })
       .pipe(tap({ next: () => this.auth.logout(), error: () => this.auth.logout() }))
   }
 
   refresh(): Observable<void> {
-    return this.http.get<void>(API_ENDPOINTS.auth.refresh, { withCredentials: true })
+    return this.http.post<void>(API_ENDPOINTS.auth.refresh, null, { withCredentials: true })
   }
 }

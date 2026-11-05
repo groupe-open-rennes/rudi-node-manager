@@ -26,5 +26,5 @@ oauth2Api.get('/oauth2/authenticators/:authenticatorName', authenticateThroughAu
 oauth2Api.get('/oauth2/authenticators/icons/:authenticatorName', getOAuth2AuthenticatorIcon)
 oauth2Api.get('/login/oauth2/code/', handleOAuth2Callback)
 oauth2Api.post('/oauth2/validate-token', validateOAuth2Token)
-oauth2Api.get('/oauth2/refresh-token', refreshToken)
+oauth2Api.post('/oauth2/refresh-token', refreshToken)
 oauth2Api.use((err, req, reply, next) => expressErrorHandler(err, req, reply, next))

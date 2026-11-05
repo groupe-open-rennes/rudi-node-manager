@@ -1,6 +1,4 @@
 /* eslint-disable no-console */
-import { ROLE_ADMIN, ROLE_EDIT, ROLE_MONITOR, ROLE_READ, ROLE_SU } from './databaseConstants.js'
-
 const mod = 'initDb'
 
 // -------------------------------------------------------------------------------------------------
@@ -41,10 +39,18 @@ import {
   dbRegisterUser,
   dbUpdateUser,
   dbUpdateUserRoles,
+} from '../database.js'
+import {
+  ROLE_ADMIN,
+  ROLE_EDIT,
+  ROLE_MONITOR,
+  ROLE_READ,
+  ROLE_SU,
   TBL_ROLES,
+  TBL_TOKENS,
   TBL_USER_ROLES,
   TBL_USERS,
-} from '../database.js'
+} from './databaseConstants.js'
 
 // -------------------------------------------------------------------------------------------------
 // Constants
@@ -81,6 +87,16 @@ const sqlCreateUserRoleTable =
   `CONSTRAINT Roles_fk_user_Id FOREIGN KEY (userId) REFERENCES ${TBL_USERS}(id) ` +
   `ON UPDATE CASCADE ON DELETE CASCADE,` +
   `CONSTRAINT Roles_fk_role FOREIGN KEY (role) REFERENCES ${TBL_ROLES}(role) ` +
+  `ON UPDATE CASCADE ON DELETE CASCADE);`
+
+const sqlCreateTokenTable =
+  `CREATE TABLE IF NOT EXISTS ${TBL_TOKENS} (` +
+  `id INTEGER PRIMARY KEY AUTOINCREMENT,` +
+  `userId INTEGER NOT NULL,` +
+  `issuer TEXT NOT NULL,` +
+  `token TEXT NOT NULL,` +
+  `expiresAt INTEGER NOT NULL,` +
+  `CONSTRAINT Tokens_fk_userId FOREIGN KEY (userId) REFERENCES ${TBL_USERS}(id) ` +
   `ON UPDATE CASCADE ON DELETE CASCADE);`
 
 // -------------------------------------------------------------------------------------------------
@@ -347,6 +363,9 @@ export async function dbInitialize() {
     logD(mod, fun, 'Table initialized: Users')
 
     await checkSuperUser(db)
+
+    await dbInitTable(db, TBL_TOKENS, sqlCreateTokenTable)
+    logD(mod, fun, 'Table initialized: Tokens')
 
     await dbGetUsers(db)
     await dbGetUserRoles(db)

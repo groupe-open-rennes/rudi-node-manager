@@ -131,6 +131,7 @@ export function normalizeCallbackResult(authenticator, claims, tokenSet, serverC
   const rolesClaim = extractRoleIdentifiersFromClaims(claims, authenticator)
   const expiresIn = tokenSet?.expiresIn?.()
   const expiresAt = computeExpiresAt(expiresIn)
+  const refreshTokenExpiresAt = computeExpiresAt(expiresIn * 10)
 
   return {
     provider: authenticator.name,
@@ -141,6 +142,7 @@ export function normalizeCallbackResult(authenticator, claims, tokenSet, serverC
     idToken: tokenSet?.id_token ?? null,
     xToken: tokenSet?.refresh_token ?? null,
     expiresAt,
+    refreshTokenExpiresAt,
   }
 }
 

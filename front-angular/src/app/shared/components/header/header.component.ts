@@ -25,7 +25,12 @@ export class HeaderComponent {
 
   logout() {
     this.accountService.logout().subscribe({
-      next: () => this.router.navigate(['/auth/login']),
+      next: (response) => {
+        if(response.logoutUri?.startsWith('http')) {
+          window.location.href = response.logoutUri
+        }
+        this.router.navigate(['/auth/login'])
+      },
       error: () => this.router.navigate(['/auth/login']),
     })
   }

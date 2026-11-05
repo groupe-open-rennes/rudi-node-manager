@@ -1,21 +1,9 @@
 import { ROLE_READ } from '../../database/scripts/databaseConstants.js'
 
-const DEFAULT_USERNAME_ATTRIBUTE = 'sub'
-const DEFAULT_ROLE_CLAIM_ATTRIBUTE = 'profile'
 const DEFAULT_ROLES = [ROLE_READ]
 
 function toStringListValue(value) {
   return `${value}`.trim()
-}
-
-function resolveUserNameAttribute(authenticator) {
-  const configuredAttribute = authenticator?.provider?.userNameAttribute
-  return configuredAttribute || DEFAULT_USERNAME_ATTRIBUTE
-}
-
-function resolveRoleClaimAttribute(authenticator) {
-  const configuredAttribute = authenticator?.provider?.userRolesAttribute
-  return configuredAttribute || DEFAULT_ROLE_CLAIM_ATTRIBUTE
 }
 
 /**
@@ -43,7 +31,7 @@ export function normalizeClaimList(rawValue) {
  * then fallback to the standard `sub` claim.
  */
 export function resolveSubjectFromClaims(claims, authenticator) {
-  const userNameAttribute = resolveUserNameAttribute(authenticator)
+  const userNameAttribute = authenticator.provider.userNameAttribute
   return {
     userNameAttribute,
     subject: claims?.[userNameAttribute] ?? claims?.sub ?? null,
@@ -54,7 +42,7 @@ export function resolveSubjectFromClaims(claims, authenticator) {
  * Extract role identifiers from claims using configured claim attribute.
  */
 export function extractRoleIdentifiersFromClaims(claims, authenticator) {
-  const roleClaimAttribute = resolveRoleClaimAttribute(authenticator)
+  const roleClaimAttribute = authenticator.provider.userRolesAttribute
   const rawRoles = claims?.[roleClaimAttribute] ?? DEFAULT_ROLES
   return normalizeClaimList(rawRoles)
 }

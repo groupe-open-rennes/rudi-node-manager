@@ -40,11 +40,11 @@ export function checkRolePerm(expectedRoles) {
           }
         }
       })
-      .catch((err) => {
+      .catch(async (err) => {
         // log.d(mod, fun, 'CATCH')
         if (err?.statusCode === 401 && `${err?.message}`.startsWith('User not found')) {
           logE(mod, fun, 'Deleted user?')
-          return logout(req, reply)
+          return await logout(req, reply)
         }
         logE(mod, fun, err)
         return reply.status(403).json(new ForbiddenError(`Admin validation required for user '${username}'`))

@@ -4,10 +4,15 @@ import { pathJoin } from '../../utils/utils.js'
 import { BadRequestError } from '../../utils/errors.js'
 
 const mod = 'oAuth2ClientConfiguration'
+const TOKEN_PARAMETER_NAME = 'token'
 
-function resolveServerTemplate(value, serverUrl) {
+function resolveServerTemplate(value, serverUrl, parameters = {}) {
   if (!value) return value
-  return `${value}`.replaceAll('${serverUrl}', `${serverUrl}`)
+  let result = `${value}`.replaceAll('${serverUrl}', `${serverUrl}`)
+  Object.entries(parameters).forEach(([key, val]) => {
+    result = result.replaceAll(`\${${key}}`, `${val}`)
+  })
+  return result
 }
 
 export function normalizeScope(scope) {
@@ -52,10 +57,8 @@ export function buildOAuth2ServerMetadata(authenticator) {
     serverUrl ||
     resolveServerTemplate(provider.authorizationUri, serverUrl)
 
-  const authorizationEndpoint =
-    resolveServerTemplate(provider.authorizationUri, serverUrl) || pathJoin(serverUrl, 'oauth2', 'authorize')
-
-  const tokenEndpoint = resolveServerTemplate(provider.tokenUri, serverUrl) || pathJoin(serverUrl, 'oauth2', 'token')
+  const authorizationEndpoint = resolveServerTemplate(provider.authorizationUri, serverUrl)
+  const tokenEndpoint = resolveServerTemplate(provider.tokenUri, serverUrl)
 
   const userinfoEndpoint = resolveServerTemplate(provider.userInfoUri, serverUrl)
   const jwksUri = resolveServerTemplate(provider.jwkSetUri, serverUrl)
@@ -140,4 +143,12 @@ export async function createOAuth2ClientConfiguration(authenticator) {
   }
 
   return { serverConfig, redirectUri }
+}
+
+export function extractLogoutUri(authenticator, token) {
+  if (!authenticator) {
+    return
+  }
+  let parameters = { [TOKEN_PARAMETER_NAME]: token }
+  return resolveServerTemplate(authenticator.provider.logoutUri, authenticator.serverUrl, parameters)
 }
