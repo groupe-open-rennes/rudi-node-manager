@@ -165,12 +165,12 @@ export async function refreshTokens(req) {
       issuer: getManagerJwtIssuer(),
     })
     if (typeof payload !== 'object' || payload.tokenUse !== 'refresh') {
-      logE(mod, fun, `Invalid refresh token payload: ${JSON.stringify(payload)}`)
+      logE(mod, fun, `Invalid refresh token payload`)
       throw new UnauthorizedError('Invalid native refresh token', mod, fun)
     }
 
     if (typeof payload.sub !== 'string' || !payload.sub.trim()) {
-      logE(mod, fun, `Invalid refresh token payload: ${JSON.stringify(payload)}`)
+      logE(mod, fun, `Invalid refresh token payload`)
       throw new UnauthorizedError('Native refresh token subject is missing or empty', mod, fun)
     }
     if (!Number.isFinite(payload.exp)) {
@@ -181,7 +181,7 @@ export async function refreshTokens(req) {
     stage = 'user lookup'
     const user = await dbGetUserByUsername(null, payload.sub)
     if (!user) {
-      logE(mod, fun, `User not found for refresh token subject: ${payload.sub}`)
+      logE(mod, fun, `User not found for refresh token subject`)
       throw new UnauthorizedError('Native refresh user no longer exists', mod, fun)
     }
 

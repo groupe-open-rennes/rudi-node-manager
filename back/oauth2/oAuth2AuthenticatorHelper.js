@@ -91,7 +91,6 @@ async function syncOAuth2User(callbackResult) {
 
     const existingRoles = normalizeDbRoles(await dbGetUserRolesByUsername(db, username))
     const rolesMerged = [...new Set([...existingRoles, ...tokenRoles])]
-    logD(mod, fun, `rolesMerged for '${username}': ${JSON.stringify(rolesMerged)}`)
 
     const userEmail = emailFromClaims ?? toDbNullableString(existingUser.email)
     await dbUpdateUser(db, { id: existingUser.id, username, email: userEmail })
