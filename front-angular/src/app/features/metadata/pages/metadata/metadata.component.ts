@@ -14,6 +14,8 @@ import {
   SortDirection,
 } from '@/app/core/services/dynamic-form.service'
 import { DynamicFormStore } from '@/app/core/stores/dynamic-form.store'
+import { OrganizationsService } from '@/app/core/services/organizations.service'
+import { Organization } from '@/app/core/models/organization.type'
 import { SnackBarService } from '@/app/core/services/snackbar.service'
 import { Level } from '@/app/shared/components/notification-template/notification-template.component'
 import { DialogComponent } from '@/app/shared/components/dialog/dialog.component'
@@ -30,6 +32,7 @@ import { SelectComponent, SelectOption } from '@/app/shared/components/form/sele
 export class MetadataComponent {
   readonly dynamicFormStore = inject(DynamicFormStore)
   private readonly dynamicFormService = inject(DynamicFormService)
+  private readonly organizationsService = inject(OrganizationsService)
   private readonly translateService = inject(TranslateService)
   private readonly snackBarService = inject(SnackBarService)
   private readonly dialog = inject(MatDialog)
@@ -200,6 +203,15 @@ export class MetadataComponent {
       return String((producer as Record<string, unknown>)['organization_name'])
     }
     return ''
+  }
+
+  getProducerImageUrl(meta: Record<string, unknown>): string | null {
+    const producer = meta['producer']
+    if (typeof producer === 'object' && producer !== null) {
+      return this.organizationsService.getImageUrl(producer as Organization)
+    } else {
+      return null
+    }
   }
 
   getUpdatedAt(meta: Record<string, unknown>): string {

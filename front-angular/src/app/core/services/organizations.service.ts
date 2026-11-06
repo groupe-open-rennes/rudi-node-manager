@@ -3,13 +3,23 @@ import { HttpClient } from '@angular/common/http'
 import { Observable } from 'rxjs'
 import { API_ENDPOINTS } from '@/app/core/constantes/API_ENDPOINTS'
 import { Organization } from '../models/organization.type'
+import { ConfService } from '@/app/core/services/conf.service'
 
 @Injectable({ providedIn: 'root' })
 export class OrganizationsService {
-  constructor(private http: HttpClient) {}
+  constructor(
+    private http: HttpClient,
+    private readonly confService: ConfService
+  ) {}
 
   getOrganizations(): Observable<Organization[]> {
     return this.http.get<Organization[]>(API_ENDPOINTS.catalog.organizations, { withCredentials: true })
+  }
+
+  getImageUrl(organization: Organization): string | null {
+    const storageUrl = this.confService.currentConf?.storagePubUrl
+    if (!storageUrl || !organization.organization_image) return null
+    return `${storageUrl.replace(/\/$/, '')}/download/${organization.organization_image}`
   }
 
   createOrganization(organization: Organization): Observable<Organization> {

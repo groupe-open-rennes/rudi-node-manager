@@ -62,5 +62,11 @@
         </span>
       </p>
     </div>
+    @if (organizationsService.getImageUrl(data.organization); as imageUrl) {
+    <div class="item">
+      <p class="label">{{ 'organizations.table.image' | translate }}</p>
+      <img [src]="imageUrl" [alt]="data.organization.organization_name" />
+    </div>
+    }
   </div>
 </app-dialog>

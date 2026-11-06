@@ -98,7 +98,14 @@
             </button>
           </td>
           <td>{{ getTitle(meta) }}</td>
-          <td>{{ getProducerName(meta) }}</td>
+          <td>
+            <div class="image-name">
+              @if (getProducerImageUrl(meta); as imageUrl) {
+              <img [src]="imageUrl" alt="" />
+              }
+              <span>{{ getProducerName(meta) }}</span>
+            </div>
+          </td>
           <td>{{ getUpdatedAt(meta) }}</td>
           <td>
             <div class="tags">

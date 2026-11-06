@@ -5,6 +5,7 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
 import { ButtonComponent } from '@/app/shared/components/button/button.component'
 import { ConfService } from '@/app/core/services/conf.service'
+import { OrganizationsService } from '@/app/core/services/organizations.service'
 
 @Component({
   selector: 'app-dialog-show-organization',
@@ -28,7 +29,8 @@ export class DialogShowOrganizationComponent {
       detach: (organization: Organization) => void
     },
     private readonly translate: TranslateService,
-    protected readonly confService: ConfService
+    protected readonly confService: ConfService,
+    protected readonly organizationsService: OrganizationsService
   ) {
     this.dialogData = {
       cancelText: this.translate.instant('common.actions.close'),

@@ -149,6 +149,22 @@
           }
         }
 
+        .image-name {
+          display: flex;
+          flex-direction: row;
+          align-items: center;
+          gap: 6px;
+
+          img {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 1px solid $border-color;
+            margin: -2px 0 -2px -4px;
+          }
+        }
+
         .link {
           display: flex;
           flex-direction: row;

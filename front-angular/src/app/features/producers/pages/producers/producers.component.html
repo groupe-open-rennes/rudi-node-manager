@@ -48,7 +48,14 @@
         @for (organization of filteredSortedOrganizations; track organization.organization_id) {
         <tr>
           <td>{{ organization.organization_id }}</td>
-          <td>{{ organization.organization_name }}</td>
+          <td>
+            <div class="image-name">
+              @if (store.getImageUrl(organization); as imageUrl) {
+              <img [src]="imageUrl" alt="" />
+              }
+              <span>{{ organization.organization_name }}</span>
+            </div>
+          </td>
 
           <td>
             <div class="tags">

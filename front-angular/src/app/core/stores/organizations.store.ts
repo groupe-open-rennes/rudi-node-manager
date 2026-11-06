@@ -34,6 +34,10 @@ export const OrganizationsStore = signalStore(
       )
     ),
 
+    getImageUrl(organization: Organization): string | null {
+      return organizationsService.getImageUrl(organization)
+    },
+
     createOrganization(organization: Organization, image: File | null = null): ReturnType<OrganizationsService['createOrganization']> {
       if (!image) {
         return organizationsService.createOrganization(organization)
