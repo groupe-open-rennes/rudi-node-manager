@@ -28,6 +28,7 @@ import {
 import { getBackOptions, isDevEnv, isProdEnv, OPT_BACK_PATH } from './config/backOptions.js'
 import { expressErrorHandler } from './controllers/errorHandler.js'
 import { getContext, logD, logE, logI, logW, sysError, sysInfo } from './utils/logger.js'
+import { startTokenCleanerScheduler, stopTokenCleanerScheduler } from './oauth2/tokenCleanerScheduler.js'
 
 // -------------------------------------------------------------------------------------------------
 // External dependencies: routes
@@ -339,6 +340,7 @@ const launchManagerRouter = async ({ catalogUrl, storageUrl }) => {
 // -------------------------------------------------------------------------------------------------
 async function shutDown(managerServer, signal) {
   logD(mod, 'shutDown', `Closing session on signal ${signal}`)
+  stopTokenCleanerScheduler()
   managerServer.close(() => {
     console.log('Closed out remaining connections')
     process.exit(0)
@@ -356,6 +358,7 @@ export async function runRudiManagerBackend() {
   logD(mod, fun, `Public URL defined in Catalog module: ${catalogUrl}`)
   logD(mod, fun, `Public URL defined in Storage module: ${storageUrl}`)
   const managerServer = await launchManagerRouter({ catalogUrl, storageUrl })
+  startTokenCleanerScheduler()
 
   process.on('SIGINT', () => shutDown(managerServer, 'SIGINT'))
   process.on('SIGTERM', () => shutDown(managerServer, 'SIGTERM'))

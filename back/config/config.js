@@ -219,3 +219,9 @@ export const areInsecureRequestsAllowed = () => ALLOW_INSECURE_REQUESTS
 
 const DEFAULT_OAUTH2_JWKS_CACHE_TTL = getConf('auth', 'oauth2_jwks_cache_ttl', 300000) // 5 minutes in milliseconds
 export const getOAuth2JwksCacheTtl = () => DEFAULT_OAUTH2_JWKS_CACHE_TTL
+
+const DEFAULT_TOKEN_CLEANUP_INTERVAL_MS = 60000 // 1 minute
+const TOKEN_CLEANUP_INTERVAL_MS =
+  Number(getConf('auth', 'oauth2_token_cleanup_interval_ms', DEFAULT_TOKEN_CLEANUP_INTERVAL_MS)) ||
+  DEFAULT_TOKEN_CLEANUP_INTERVAL_MS
+export const getTokenCleanupIntervalMs = () => TOKEN_CLEANUP_INTERVAL_MS
