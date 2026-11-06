@@ -16,6 +16,14 @@ export class OrganizationsService {
     return this.http.post<Organization>(API_ENDPOINTS.catalog.organizations, organization, { withCredentials: true })
   }
 
+  uploadOrganizationImage(image: File): Observable<{ attachment_id: string }> {
+    const formData = new FormData()
+    formData.append('file', image, image.name)
+    return this.http.post<{ attachment_id: string }>(API_ENDPOINTS.catalog.organizationImage, formData, {
+      withCredentials: true,
+    })
+  }
+
   updateOrganization(organization: Organization): Observable<Organization> {
     return this.http.put<Organization>(API_ENDPOINTS.catalog.organizations, organization, { withCredentials: true })
   }

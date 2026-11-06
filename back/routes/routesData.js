@@ -14,6 +14,7 @@ import {
   getPortalOrg,
   getThemeByLang,
   testPortalConnection,
+  uploadPortalOrganizationImage,
 } from '../controllers/dataController.js'
 import { expressErrorHandler } from '../controllers/errorHandler.js'
 import {
@@ -57,6 +58,7 @@ catalogApi.get(`/counts`, getCounts)
 catalogApi.get(`/:objectType/search`, searchObjects)
 catalogApi.get(`/:objectType/:id`, getObjectById)
 catalogApi.get(`/:objectType`, getObjectList)
+catalogApi.post(`/organizations/image`, checkRolePerm([ROLE_EDIT, ROLE_ADMIN]), uploadPortalOrganizationImage)
 catalogApi.post(`/:objectType`, checkRolePerm([ROLE_EDIT, ROLE_ADMIN]), postObject)
 catalogApi.put(`/:objectType`, checkRolePerm([ROLE_EDIT, ROLE_ADMIN]), putObject)
 catalogApi.delete(`/:objectType/:id`, checkRolePerm([ROLE_EDIT, ROLE_ADMIN]), deleteObject)

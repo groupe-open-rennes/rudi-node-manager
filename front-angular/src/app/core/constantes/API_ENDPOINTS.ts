@@ -22,6 +22,7 @@ export const API_ENDPOINTS = {
     licences: `${BASE}/catalog/licences`,
     reports: `${BASE}/catalog/reports`,
     organizations: `${BASE}/catalog/organizations`,
+    organizationImage: `${BASE}/catalog/organizations/image`,
     organizationById: (id: string) => `${BASE}/catalog/organizations/${id}`,
     attachOrganization: (id: string) => `${BASE}/catalog/portal/attach/organizations/${id}`,
     detachOrganization: (id: string) => `${BASE}/catalog/portal/detach/organizations/${id}`,

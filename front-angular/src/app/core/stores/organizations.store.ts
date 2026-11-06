@@ -34,8 +34,18 @@ export const OrganizationsStore = signalStore(
       )
     ),
 
-    createOrganization(organization: Organization): ReturnType<OrganizationsService['createOrganization']> {
-      return organizationsService.createOrganization(organization)
+    createOrganization(organization: Organization, image: File | null = null): ReturnType<OrganizationsService['createOrganization']> {
+      if (!image) {
+        return organizationsService.createOrganization(organization)
+      } else {
+        return organizationsService
+          .uploadOrganizationImage(image)
+          .pipe(
+            switchMap(({ attachment_id }) =>
+              organizationsService.createOrganization({ ...organization, organization_image: attachment_id })
+            )
+          )
+      }
     },
 
     updateOrganization(organization: Organization): ReturnType<OrganizationsService['updateOrganization']> {

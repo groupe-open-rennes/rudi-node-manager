@@ -111,7 +111,7 @@ export class DialogManageOrganizationComponent implements OnInit {
     const request =
       this.data.mode === 'edit'
         ? this.store.updateOrganization(newOrganization)
-        : this.store.createOrganization(newOrganization)
+        : this.store.createOrganization( newOrganization, this.confService.isPortalConnected() ? this.organizationImage : null)
 
     request.subscribe({
       next: () => {
