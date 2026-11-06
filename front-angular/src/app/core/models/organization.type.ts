@@ -4,6 +4,10 @@ export interface Organization {
   organization_caption?: string
   organization_summary?: string
   organization_address?: string
+  organization_image?: string
+  organization_url?: string
+  organization_email?: string
+  organization_phone?: string
   linked_producer_status?: LinkedProducerStatus
   organization_status?: OrganizationStatus
 }

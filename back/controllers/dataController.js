@@ -169,7 +169,7 @@ export async function getInitData(req, reply) {
       backPath: getPublicBack(),
       managerPath: getPublicManager(),
       hostUrl: getHostDomain(),
-      portalConnected: !!data[3],
+      portalConnected: typeof data[3] === 'string' && data[3].startsWith('http'),
       themeLabels: data[0],
       isNativeAuthEnabled: isNativeAuthEnabled(),
     }

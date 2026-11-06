@@ -22,7 +22,13 @@
       "emailPlaceholder": "Votre email",
       "passwordPlaceholder": "Votre mot de passe",
       "confirmPasswordPlaceholder": "Confirmez votre mot de passe",
-      "required": "{{label}} est requis"
+      "required": "{{label}} est requis",
+      "imageUpload": "Ajouter une image",
+      "imageRemove": "Supprimer l'image",
+      "imageInvalidType": "Format d'image non accepté (formats acceptés : JPEG, PNG)",
+      "errorUrlPattern": "Veuillez saisir une URL commençant par http:// ou https://",
+      "errorEmailPattern": "Veuillez respecter le format : example@domaine.com",
+      "errorPhonePattern": "Veuillez respecter le format : 01 23 45 67 89"
     },
     "accessibility": {
       "showPassword": "Afficher le mot de passe",
@@ -179,7 +185,11 @@
       "caption": "Libellé",
       "summary": "Résumé",
       "description": "Description",
-      "address": "Adresse",
+      "address": "Adresse postale",
+      "image": "Image",
+      "url": "URL d'accès",
+      "email": "Adresse e-mail",
+      "phone": "Numéro de téléphone",
       "status": "Statut organisation",
       "producerStatus": "Statut producteur",
       "actions": "Actions",

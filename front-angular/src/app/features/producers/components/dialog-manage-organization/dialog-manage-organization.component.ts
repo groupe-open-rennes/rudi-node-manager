@@ -10,6 +10,8 @@ import { Level } from '@/app/shared/components/notification-template/notificatio
 import { TextareaComponent } from '@/app/shared/components/form/textarea/textarea.component'
 import { FormsModule, NgForm } from '@angular/forms'
 import { v4 as uuidv4 } from 'uuid'
+import { ConfService } from '@/app/core/services/conf.service'
+import { ImageUploadComponent } from '@/app/shared/components/form/image-upload/image-upload.component'
 
 type Mode = 'add' | 'edit'
 
@@ -21,7 +23,14 @@ export interface ManageOrganizationDialogData {
 @Component({
   selector: 'app-dialog-manage-organization',
   standalone: true,
-  imports: [DialogComponent, FormInputComponent, TranslateModule, TextareaComponent, FormsModule],
+  imports: [
+    DialogComponent,
+    FormInputComponent,
+    TranslateModule,
+    TextareaComponent,
+    FormsModule,
+    ImageUploadComponent,
+  ],
   providers: [OrganizationsStore],
   templateUrl: './dialog-manage-organization.component.html',
   styleUrl: './dialog-manage-organization.component.scss',
@@ -36,6 +45,10 @@ export class DialogManageOrganizationComponent implements OnInit {
   organization_caption: string = ''
   organization_summary: string = ''
   organization_address: string = ''
+  organizationImage: File | null = null
+  organization_url: string = ''
+  organization_email: string = ''
+  organization_phone: string = ''
   dialogData!: ConfirmDialogData
 
   ngOnInit() {
@@ -48,7 +61,8 @@ export class DialogManageOrganizationComponent implements OnInit {
     private readonly dialogRef: MatDialogRef<DialogManageOrganizationComponent, boolean>,
     @Inject(MAT_DIALOG_DATA) public data: ManageOrganizationDialogData,
     private readonly snackBarService: SnackBarService,
-    private readonly translate: TranslateService
+    private readonly translate: TranslateService,
+    protected readonly confService: ConfService
   ) {
     if (this.data.mode === 'edit' && this.data.organization) {
       this.organization_id = this.data.organization.organization_id
@@ -56,6 +70,9 @@ export class DialogManageOrganizationComponent implements OnInit {
       this.organization_caption = this.data.organization.organization_caption ?? ''
       this.organization_summary = this.data.organization.organization_summary ?? ''
       this.organization_address = this.data.organization.organization_address ?? ''
+      this.organization_url = this.data.organization.organization_url ?? ''
+      this.organization_email = this.data.organization.organization_email ?? ''
+      this.organization_phone = this.data.organization.organization_phone ?? ''
     }
 
     this.dialogData = {
@@ -78,12 +95,17 @@ export class DialogManageOrganizationComponent implements OnInit {
       return
     }
 
-    const newOrganization = {
+    const newOrganization: Organization = {
       organization_id: this.organization_id,
       organization_name: this.organization_name,
       organization_caption: this.organization_caption,
       organization_summary: this.organization_summary,
       organization_address: this.organization_address,
+      ...(this.confService.isPortalConnected() && {
+        organization_url: this.organization_url || undefined,
+        organization_email: this.organization_email || undefined,
+        organization_phone: this.organization_phone || undefined,
+      }),
     }
 
     const request =

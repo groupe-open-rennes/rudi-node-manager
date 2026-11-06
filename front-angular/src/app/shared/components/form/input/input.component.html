@@ -4,7 +4,7 @@
   }
   <div [class]="classContainer">
     <input #input="ngModel" [id]="name" [ngModel]="model" (ngModelChange)="onModelChange($event)" [name]="name"
-      [type]="finalType" [placeholder]="placeholder??''" [attr.autocomplete]="autocomplete" [required]="required" />
+      [type]="finalType" [placeholder]="placeholder??''" [attr.autocomplete]="autocomplete" [required]="required" [pattern]="pattern" />
     @if (type === 'password') {
     <app-button [icon]="hidePassword ? 'visibility' : 'visibility_off'"
       [ariaLabel]="(hidePassword ? 'common.accessibility.showPassword' : 'common.accessibility.hidePassword') | translate"
@@ -13,6 +13,6 @@
     }
   </div>
   @if (input.invalid && input.touched) {
-  <span class="error-message">{{ 'common.form.required' | translate: { label: label } }}</span>
+  <span class="error-message">{{ (input.hasError('pattern') ? patternErrorKey : 'common.form.required') | translate: { label: label } }}</span>
   }
 </div>

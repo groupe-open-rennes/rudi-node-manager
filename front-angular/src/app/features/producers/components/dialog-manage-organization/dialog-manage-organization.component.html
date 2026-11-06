@@ -12,6 +12,16 @@
     <app-form-input [label]="'organizations.table.address' | translate" name="organization_address" type="text"
       [(model)]="organization_address" [placeholder]="'organizations.table.address' | translate"
       [required]="false"></app-form-input>
+    @if (confService.isPortalConnected()) {
+    <app-image-upload [label]="'organizations.table.image' | translate"
+      [file]="organizationImage" (fileChange)="organizationImage = $event" />
+    <app-form-input [label]="'organizations.table.url' | translate" name="organization_url" type="url"
+      [(model)]="organization_url" [placeholder]="'https://'" [required]="false"></app-form-input>
+    <app-form-input [label]="'organizations.table.email' | translate" name="organization_email" type="email"
+      [(model)]="organization_email" [placeholder]="'example@domaine.com'" [required]="false"></app-form-input>
+    <app-form-input [label]="'organizations.table.phone' | translate" name="organization_phone" type="tel"
+      [(model)]="organization_phone" [placeholder]="'01 23 45 67 89'" [required]="false"></app-form-input>
+    }
     <app-textarea [label]="'organizations.table.description' | translate" name="organization_summary"
       [(model)]="organization_summary" [placeholder]="'organizations.table.description' | translate"
       [required]="false"></app-textarea>

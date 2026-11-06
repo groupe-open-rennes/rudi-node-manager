@@ -7,7 +7,7 @@
       <div>
         <div class="tags">
           <div class="tag">
-            <div [class]="'light' + (confService.getGitHash() ? ' light-on' : ' light-off')"></div>
+            <div [class]="'light' + (confService.isPortalConnected() ? ' light-on' : ' light-off')"></div>
             <p>{{ 'footer.portal' | translate }}</p>
           </div>
           @if (confService.getAppTag()) {
