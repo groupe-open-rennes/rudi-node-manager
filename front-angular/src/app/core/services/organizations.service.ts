@@ -16,10 +16,9 @@ export class OrganizationsService {
     return this.http.post<Organization>(API_ENDPOINTS.catalog.organizations, organization, { withCredentials: true })
   }
 
-  uploadOrganizationImage(image: File): Observable<{ attachment_id: string }> {
-    const formData = new FormData()
-    formData.append('file', image, image.name)
-    return this.http.post<{ attachment_id: string }>(API_ENDPOINTS.catalog.organizationImage, formData, {
+  uploadOrganizationImage(image: File): Observable<{ media_id: string }> {
+    return this.http.post<{ media_id: string }>(API_ENDPOINTS.storage.organizationImage, image, {
+      headers: { 'Content-Type': image.type, 'X-File-Name': encodeURIComponent(image.name) },
       withCredentials: true,
     })
   }

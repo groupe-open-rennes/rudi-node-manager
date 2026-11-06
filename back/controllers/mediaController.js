@@ -21,7 +21,7 @@ import {
   getTokenFromStorageForUser,
   readJwtBody,
 } from '../utils/secu.js'
-import { beautify, cleanErrMsg } from '../utils/utils.js'
+import { beautify, cleanErrMsg, uuidv4 } from '../utils/utils.js'
 import { handleError, treatAxiosError } from './errorHandler.js'
 
 // -------------------------------------------------------------------------------------------------
@@ -38,23 +38,26 @@ export async function getStoragePublicUrl(req, reply) {
   }
 }
 
+async function getStorageTokenForRequest(req) {
+  const jwt = extractCookieFromReq(req, CONSOLE_TOKEN_NAME) ?? extractJwt(req)
+  if (!jwt) throw new UnauthorizedError('No JWT was found in the request')
+
+  const jwtPayload = readJwtBody(jwt)
+  const payloadUser = jwtPayload.user
+  if (!payloadUser)
+    throw new UnauthorizedError(`JWT body token should contain an identified user: ${beautify(jwtPayload)}`)
+
+  const user = await dbGetUserByUsername(null, payloadUser.username) // NOSONAR
+  if (!user) throw new NotFoundError(`User not found: ${payloadUser.username}`)
+
+  return getTokenFromStorageForUser(user)
+}
+
 // Controllers
 export async function getStorageToken(req, reply, next) {
   const fun = 'getStorageToken'
   try {
-    // We extract
-    const jwt = extractCookieFromReq(req, CONSOLE_TOKEN_NAME) ?? extractJwt(req)
-    if (!jwt) throw new UnauthorizedError('No JWT was found in the request')
-
-    const jwtPayload = readJwtBody(jwt)
-    const payloadUser = jwtPayload.user
-    if (!payloadUser)
-      throw new UnauthorizedError(`JWT body token should contain an identified user: ${beautify(jwtPayload)}`)
-
-    const user = await dbGetUserByUsername(null, payloadUser.username) // NOSONAR
-    if (!user) return reply.status(404).json(new NotFoundError(`User not found: ${payloadUser.username}`))
-
-    const mediaToken = await getTokenFromStorageForUser(user)
+    const mediaToken = await getStorageTokenForRequest(req)
 
     return reply.status(200).send({ token: mediaToken })
   } catch (err) {
@@ -96,6 +99,53 @@ export function getDownloadById(req, reply, next) {
     .catch((err) => {
       handleError(req, reply, err, 500, 'get_download', 'media', `media+${id}`)
     })
+}
+
+const ORGANIZATION_IMAGE_TYPES = ['image/jpeg', 'image/png']
+const ORGANIZATION_IMAGE_MAX_SIZE = 100 * 1024 * 1024
+
+export async function uploadOrganizationImage(req, reply) {
+  const fun = 'uploadOrganizationImage'
+  try {
+    const fileType = req.headers['content-type']
+    if (!ORGANIZATION_IMAGE_TYPES.includes(fileType))
+      return reply
+        .status(400)
+        .json({ statusCode: 400, message: `Image type not accepted: ${fileType} (accepted: ${ORGANIZATION_IMAGE_TYPES.join(', ')})` })
+
+    const fileSize = Number(req.headers['content-length'])
+    if (!fileSize) return reply.status(400).json({ statusCode: 400, message: 'Empty image' })
+    if (fileSize > ORGANIZATION_IMAGE_MAX_SIZE)
+      return reply.status(413).json({ statusCode: 413, message: `Image too large (max ${ORGANIZATION_IMAGE_MAX_SIZE} bytes)` })
+
+    const mediaId = uuidv4()
+    const fileName = decodeURIComponent(req.headers['x-file-name'] ?? mediaId)
+    const fileMetadata = {
+      media_id: mediaId,
+      media_type: 'FILE',
+      media_name: encodeURIComponent(fileName),
+      file_type: fileType,
+      file_size: fileSize,
+    }
+
+    const posted = await axios.post(getStorageUrl('post'), req, {
+      headers: {
+        Authorization: `Bearer ${await getStorageTokenForRequest(req)}`,
+        Accept: 'application/json, text/plain, */*',
+        'Content-Type': 'application/octet-stream',
+        'Content-Length': fileSize,
+        file_metadata: JSON.stringify(fileMetadata),
+      },
+      maxBodyLength: ORGANIZATION_IMAGE_MAX_SIZE,
+    })
+    const commitInfo = Array.isArray(posted.data) ? posted.data.find((s) => s.status === 'commit_ready') : null
+    if (!commitInfo) throw RudiError.createRudiHttpError(502, `Image not staged by ${STORAGE}: ${beautify(posted.data)}`)
+    await commitOnStorage(mediaId, commitInfo.commit_uuid, commitInfo.zone_name)
+    return reply.status(200).json({ media_id: mediaId })
+  } catch (err) {
+    logE(mod, fun, cleanErrMsg(err.response?.data ?? err))
+    return treatAxiosError(err, STORAGE, req, reply)
+  }
 }
 
 export async function commitFileOnStorage(req, reply) {

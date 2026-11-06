@@ -41,8 +41,8 @@ export const OrganizationsStore = signalStore(
         return organizationsService
           .uploadOrganizationImage(image)
           .pipe(
-            switchMap(({ attachment_id }) =>
-              organizationsService.createOrganization({ ...organization, organization_image: attachment_id })
+            switchMap(({ media_id }) =>
+              organizationsService.createOrganization({ ...organization, organization_image: media_id })
             )
           )
       }
