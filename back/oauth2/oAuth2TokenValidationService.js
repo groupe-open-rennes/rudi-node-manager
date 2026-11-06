@@ -62,9 +62,23 @@ async function fetchJwks(jwksUri) {
 }
 
 async function fetchJwksKeys(jwksUri) {
+  // Le cache contient soit les clés, soit la promesse de les obtenir
   if (OAuth2JwksCache.has(jwksUri)) {
     return OAuth2JwksCache.get(jwksUri)
   }
+
+  // Cache vide : on lance la requête et on stocke tout de suite la promesse.
+  // Les appelants suivants la trouvent dans le cache et attendent la même requête.
+  const promise = loadJwksFromIdp(jwksUri)
+  OAuth2JwksCache.set(jwksUri, promise)
+
+  // En cas d'échec, on retire la promesse pour ne pas cacher l'erreur
+  promise.catch(() => OAuth2JwksCache.delete(jwksUri))
+
+  return promise
+}
+
+async function loadJwksFromIdp(jwksUri) {
   const response = await axios.get(jwksUri, { timeout: 5000 })
   const keys = response.data.keys
   if (!Array.isArray(keys) || keys.length === 0) {
@@ -72,7 +86,6 @@ async function fetchJwksKeys(jwksUri) {
     error.causeCode = TOKEN_VALIDATION_UNAVAILABLE
     throw error
   }
-  OAuth2JwksCache.set(jwksUri, keys)
   return keys
 }
 
