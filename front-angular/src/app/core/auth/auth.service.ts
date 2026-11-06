@@ -1,15 +1,20 @@
 import { Injectable } from '@angular/core'
 import { Router } from '@angular/router'
 import { BehaviorSubject } from 'rxjs'
+import { AUTH_REFRESH_TOKEN_KEY, AUTH_TOKEN_KEY } from '@/app/core/constantes/AUTH'
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private token$ = new BehaviorSubject<string | null>(this.getToken())
+  private token$ = new BehaviorSubject<string | null>(this.getAuthToken())
 
   constructor(private router: Router) {}
 
-  private getToken(): string | null {
-    return this.getCookie('pmFrontToken')
+  private getAuthToken(): string | null {
+    return this.getCookie(AUTH_TOKEN_KEY)
+  }
+
+  private getRefreshToken(): string | null {
+    return this.getCookie(AUTH_REFRESH_TOKEN_KEY)
   }
 
   private getCookie(name: string): string | null {
@@ -30,7 +35,7 @@ export class AuthService {
   }
 
   refreshToken() {
-    this.token$.next(this.getToken())
+    this.token$.next(this.getAuthToken())
   }
 
   logout() {
@@ -38,7 +43,7 @@ export class AuthService {
   }
 
   isLogged(): boolean {
-    if (this.currentToken && !this.getToken()) {
+    if (this.currentToken && !this.getAuthToken() && !this.getRefreshToken()) {
       this.logout()
       void this.router.navigate(['/auth/login'])
     }
