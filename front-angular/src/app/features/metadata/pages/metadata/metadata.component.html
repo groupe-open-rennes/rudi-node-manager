@@ -101,7 +101,7 @@
           <td>
             <div class="image-name">
               @if (getProducerImageUrl(meta); as imageUrl) {
-              <img [src]="imageUrl" alt="" />
+              <img [src]="imageUrl" [attr.alt]="'organizations.table.logoOf' | translate: { name: getProducerName(meta) }" />
               }
               <span>{{ getProducerName(meta) }}</span>
             </div>

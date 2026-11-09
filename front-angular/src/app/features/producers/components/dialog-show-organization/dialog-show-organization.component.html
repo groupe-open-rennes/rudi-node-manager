@@ -44,6 +44,24 @@
       <p class="content">{{ data.organization.organization_address }}</p>
     </div>
     }
+    @if (data.organization.organization_url) {
+    <div class="item">
+      <p class="label">{{ 'organizations.table.url' | translate }}</p>
+      <p class="content">{{ data.organization.organization_url }}</p>
+    </div>
+    }
+    @if (data.organization.organization_email) {
+    <div class="item">
+      <p class="label">{{ 'organizations.table.email' | translate }}</p>
+      <p class="content">{{ data.organization.organization_email }}</p>
+    </div>
+    }
+    @if (data.organization.organization_phone) {
+    <div class="item">
+      <p class="label">{{ 'organizations.table.phone' | translate }}</p>
+      <p class="content">{{ data.organization.organization_phone }}</p>
+    </div>
+    }
     <div class="item">
       <p class="label">{{ 'organizations.table.status' | translate }}</p>
       <p class="content">
@@ -65,7 +83,7 @@
     @if (organizationsService.getImageUrl(data.organization); as imageUrl) {
     <div class="item">
       <p class="label">{{ 'organizations.table.image' | translate }}</p>
-      <img [src]="imageUrl" [alt]="data.organization.organization_name" />
+      <img [src]="imageUrl" [attr.alt]="'organizations.table.logoOf' | translate: { name: data.organization.organization_name }" />
     </div>
     }
   </div>

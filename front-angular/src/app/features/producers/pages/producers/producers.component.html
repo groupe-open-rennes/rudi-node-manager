@@ -3,8 +3,8 @@
     <div class="settings-top">
       <div class="searchbar" role="search">
         <mat-icon aria-hidden="true">search</mat-icon>
-        <label for="searchUser" class="sr-only">{{ 'organizations.search.label' | translate }}</label>
-        <input id="searchUser" type="text" [placeholder]="'organizations.search.placeholder' | translate"
+        <label for="searchUser" class="sr-only">{{ 'organizations.search' | translate }}</label>
+        <input id="searchUser" type="text" [placeholder]="'organizations.placeholder.search' | translate"
           [(ngModel)]="search" />
       </div>
       <app-button icon="add" [text]="'organizations.add' | translate" (clicked)="openAddOrganizationDialog()" />
@@ -51,7 +51,7 @@
           <td>
             <div class="image-name">
               @if (store.getImageUrl(organization); as imageUrl) {
-              <img [src]="imageUrl" alt="" />
+              <img [src]="imageUrl" [attr.alt]="'organizations.table.logoOf' | translate: { name: organization.organization_name }" />
               }
               <span>{{ organization.organization_name }}</span>
             </div>

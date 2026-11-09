@@ -175,9 +175,12 @@
   "organizations": {
     "title": "Liste des producteurs",
     "add": "Ajouter un producteur",
-    "search": {
-      "label": "Rechercher un producteur",
-      "placeholder": "Rechercher un producteur"
+    "search": "Rechercher un producteur",
+    "placeholder": {
+      "search": "Rechercher un producteur",
+      "url": "https://",
+      "email": "exemple@domaine.com",
+      "phone": "01 23 45 67 89"
     },
     "table": {
       "id": "Identifiant",
@@ -187,6 +190,7 @@
       "description": "Description",
       "address": "Adresse postale",
       "image": "Image",
+      "logoOf": "Logo de {{name}}",
       "url": "URL d'accès",
       "email": "Adresse e-mail",
       "phone": "Numéro de téléphone",
