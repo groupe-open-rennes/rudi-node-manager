@@ -101,8 +101,8 @@ export function getDownloadById(req, reply, next) {
     })
 }
 
-const ORGANIZATION_IMAGE_TYPES = ['image/jpeg', 'image/png']
-const ORGANIZATION_IMAGE_MAX_SIZE = 10 * 1024 * 1024
+export const ORGANIZATION_IMAGE_TYPES = ['image/jpeg', 'image/png']
+export const ORGANIZATION_IMAGE_MAX_SIZE = 10 * 1024 * 1024
 
 export async function uploadOrganizationImage(req, reply) {
   const fun = 'uploadOrganizationImage'

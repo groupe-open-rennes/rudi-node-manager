@@ -25,7 +25,8 @@
       "required": "{{label}} est requis",
       "imageUpload": "Ajouter une image",
       "imageRemove": "Supprimer l'image",
-      "imageInvalidType": "Format d'image non accepté (formats acceptés : JPEG, PNG)",
+      "imageInvalidType": "Format d'image non accepté (formats acceptés : {{types}})",
+      "imageTooLarge": "Image trop volumineuse (max : {{max}})",
       "errorUrlPattern": "Veuillez saisir une URL commençant par http:// ou https://",
       "errorEmailPattern": "Veuillez respecter le format : example@domaine.com",
       "errorPhonePattern": "Veuillez respecter le format : 01 23 45 67 89"

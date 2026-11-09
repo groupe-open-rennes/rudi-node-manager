@@ -14,13 +14,15 @@
       </div>
     </div>
     } @else {
+    @if (confService.currentConf; as config) {
     <div class="field-item-file">
-      <input type="file" id="image-upload" accept="image/jpeg,image/png" (change)="onFileChange($event)" />
+      <input type="file" id="image-upload" [accept]="config.organizationImage.types.join(',')" (change)="onFileChange($event, config.organizationImage)" />
       <div class="upload">
         <mat-icon aria-hidden="true">image</mat-icon>
         <p>{{ 'common.form.imageUpload' | translate }}</p>
       </div>
     </div>
+    }
     }
   </div>
 </div>

@@ -4,8 +4,8 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core'
 import { ButtonComponent } from '@/app/shared/components/button/button.component'
 import { FileSizePipe } from '@/app/shared/pipes/file-size.pipe'
 import { SnackBarService } from '@/app/core/services/snackbar.service'
-
-const MAX_IMAGE_SIZE = 10 * 1024 * 1024
+import { ConfService } from '@/app/core/services/conf.service'
+import { AppConf } from '@/app/core/models/app-conf.type'
 
 @Component({
   selector: 'app-image-upload',
@@ -17,6 +17,7 @@ const MAX_IMAGE_SIZE = 10 * 1024 * 1024
 export class ImageUploadComponent implements OnDestroy {
   private readonly snackBarService = inject(SnackBarService)
   private readonly translateService = inject(TranslateService)
+  protected readonly confService = inject(ConfService)
 
   @Input() label: string | null = null
   @Input() set file(value: File | null) {
@@ -33,19 +34,23 @@ export class ImageUploadComponent implements OnDestroy {
     return this.currentFile
   }
 
-  onFileChange(event: Event): void {
+  onFileChange(event: Event, imageConfig: AppConf['organizationImage']): void {
     const input = event.target as HTMLInputElement
     const selected = input.files?.[0]
     input.value = ''
     if (!selected) return
-    if (!input.accept.split(',').includes(selected.type)) {
-      this.snackBarService.add(this.translateService.instant('common.form.imageInvalidType'))
+    if (!imageConfig.types.includes(selected.type)) {
+      this.snackBarService.add(
+        this.translateService.instant('common.form.imageInvalidType', {
+          types: imageConfig.types.map((type) => type.replace(/^image\//, '').toUpperCase()).join(', '),
+        })
+      )
       return
     }
-    if (selected.size > MAX_IMAGE_SIZE) {
+    if (selected.size > imageConfig.maxSize) {
       this.snackBarService.add(
-        this.translateService.instant('dynamicForm.validator.fileTooLarge', {
-          max: new FileSizePipe().transform(MAX_IMAGE_SIZE),
+        this.translateService.instant('common.form.imageTooLarge', {
+          max: new FileSizePipe().transform(imageConfig.maxSize),
         })
       )
       return
