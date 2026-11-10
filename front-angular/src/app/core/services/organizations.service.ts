@@ -16,6 +16,10 @@ export class OrganizationsService {
     return this.http.get<Organization[]>(API_ENDPOINTS.catalog.organizations, { withCredentials: true })
   }
 
+  getOrganization(organizationId: string): Observable<Organization> {
+    return this.http.get<Organization>(API_ENDPOINTS.catalog.organizationById(organizationId), { withCredentials: true })
+  }
+
   getImageUrl(organization: Organization): string | null {
     const storageUrl = this.confService.currentConf?.storagePubUrl
     if (!storageUrl || !organization.organization_image) return null

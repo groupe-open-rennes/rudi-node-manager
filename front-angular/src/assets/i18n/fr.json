@@ -202,6 +202,7 @@
     },
     "actions": {
       "view": "Voir {{ organizationName }}",
+      "refresh": "Rafraîchir les informations de {{ organizationName }}",
       "edit": "Modifier {{ organizationName }}",
       "delete": "Supprimer {{ organizationName }}"
     },
@@ -225,6 +226,7 @@
     },
     "feedback": {
       "loadError": "Erreur lors du chargement des producteurs",
+      "refreshError": "Erreur lors du rafraîchissement.",
       "deleteSuccess": "Producteur \"{{ organizationName }}\" supprimé.",
       "deleteError": "Erreur lors de la suppression.",
       "attachSuccess": "Producteur \"{{ organizationName }}\" rattaché au portail.",

@@ -2,7 +2,8 @@ import { LinkedProducerStatus, OrganizationStatus, Organization } from '@/app/co
 import { OrganizationsStore } from '@/app/core/stores/organizations.store'
 import { SnackBarService } from '@/app/core/services/snackbar.service'
 import { Level } from '@/app/shared/components/notification-template/notification-template.component'
-import { Component, inject, OnInit } from '@angular/core'
+import { Component, inject, OnInit, signal } from '@angular/core'
+import { finalize } from 'rxjs'
 import { MatDialog } from '@angular/material/dialog'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
 import { MatIconModule } from '@angular/material/icon'
@@ -27,6 +28,7 @@ export class ProducersComponent implements OnInit {
   readonly OrganizationStatus = OrganizationStatus
   readonly LinkedProducerStatus = LinkedProducerStatus
   protected readonly store = inject(OrganizationsStore)
+  readonly refreshingOrganizationId = signal<string | null>(null)
 
   sortField: 'organization_id' | 'organization_name' = 'organization_id'
   sortDirection: 'asc' | 'desc' = 'asc'
@@ -41,6 +43,23 @@ export class ProducersComponent implements OnInit {
 
   ngOnInit(): void {
     this.store.fetchOrganizations()
+  }
+
+  refreshOrganization(organisationId: string): void {
+    if (this.refreshingOrganizationId() !== null) return
+
+    this.refreshingOrganizationId.set(organisationId)
+    this.store.refreshOrganization(organisationId).pipe(
+      finalize(() => this.refreshingOrganizationId.set(null))
+    ).subscribe({
+      error: (err) => {
+        console.error(err)
+        this.snackbar(
+          this.translate.instant('organizations.feedback.refreshError'),
+          Level.ERROR
+        )
+      },
+    })
   }
 
   snackbar(message: string, level: Level): void {

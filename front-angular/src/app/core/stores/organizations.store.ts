@@ -2,7 +2,7 @@ import { inject } from '@angular/core'
 import { patchState, signalStore, withMethods, withState } from '@ngrx/signals'
 import { rxMethod } from '@ngrx/signals/rxjs-interop'
 import { tapResponse } from '@ngrx/operators'
-import { pipe, switchMap } from 'rxjs'
+import { map, pipe, switchMap } from 'rxjs'
 import { Organization } from '@/app/core/models/organization.type'
 import { OrganizationsService } from '@/app/core/services/organizations.service'
 
@@ -33,6 +33,19 @@ export const OrganizationsStore = signalStore(
         })
       )
     ),
+
+    refreshOrganization(organizationId: string): ReturnType<OrganizationsService['getOrganization']> {
+      return organizationsService.getOrganization(organizationId).pipe(
+        map((organization) => {
+          patchState(store, {
+            organizations: store.organizations().map((current) =>
+              current.organization_id === organizationId ? organization : current
+            ),
+          })
+          return organization
+        })
+      )
+    },
 
     getImageUrl(organization: Organization): string | null {
       return organizationsService.getImageUrl(organization)
