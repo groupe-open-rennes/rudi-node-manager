@@ -204,7 +204,9 @@
       "view": "Voir {{ organizationName }}",
       "refresh": "Rafraîchir les informations de {{ organizationName }}",
       "edit": "Modifier {{ organizationName }}",
-      "delete": "Supprimer {{ organizationName }}"
+      "delete": "Supprimer {{ organizationName }}",
+      "attach": "Rattacher",
+      "detach": "Détacher"
     },
     "dialog": {
       "delete": {
