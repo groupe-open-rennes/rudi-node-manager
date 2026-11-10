@@ -385,6 +385,7 @@
     },
     "detail": {
       "comment": "Commentaire",
+      "error": "Erreur d'intégration",
       "errors": "Erreurs d'intégration",
       "noErrors": "Aucune erreur"
     },
