@@ -89,12 +89,12 @@ async function loadJwksFromIdp(jwksUri) {
   return keys
 }
 
-function verifyWithJwk(token, jwk, header, issuer) {
+function verifyWithJwk(token, key, header, issuer) {
   // Try one JWK; return decoded claims only when cryptographic verification succeeds.
   try {
-    const key = createPublicKey({ key: jwk, format: 'jwk' })
+    const publicKey = createPublicKey({ key: key, format: 'jwk' })
     const normalizedIssuer = normalizeForComparison(issuer)
-    return jwt.verify(token, key, {
+    return jwt.verify(token, publicKey, {
       algorithms: [header.alg],
       issuer: normalizedIssuer ? [normalizedIssuer, `${normalizedIssuer}/`] : undefined,
     })

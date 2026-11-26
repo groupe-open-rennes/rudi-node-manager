@@ -53,6 +53,8 @@ export const USERNAME_RULE =
 const OFFSET_USR_ID = 5000
 const DEFAULT_EXP = getConf('auth', 'exp_time_s', 600)
 
+const JWT_ALGORITHM = 'HS256'
+
 export const CONSOLE_TOKEN_NAME = 'consoleToken'
 export const PM_FRONT_TOKEN_NAME = 'pmFrontToken'
 export const REFRESH_TOKEN_NAME = 'xToken'
@@ -132,7 +134,7 @@ export function createFrontUserTokens(userInfo) {
       [CONSOLE_TOKEN_NAME]: sign({ user: userInfo, roles, exp, iss: issuer }, JWT_SECRET),
       [PM_FRONT_TOKEN_NAME]: sign({ username, roles, exp, iss: issuer }, JWT_SECRET),
       [REFRESH_TOKEN_NAME]: sign({ tokenUse: 'refresh', exp: refreshTokenExpiration, iss: issuer }, JWT_SECRET, {
-        algorithm: 'HS256',
+        algorithm: JWT_ALGORITHM,
         subject: username,
       }),
       exp,
@@ -161,7 +163,7 @@ export async function refreshTokens(req) {
     }
 
     const payload = verify(refreshToken, JWT_SECRET, {
-      algorithms: ['HS256'],
+      algorithms: [JWT_ALGORITHM],
       issuer: getManagerJwtIssuer(),
     })
     if (typeof payload !== 'object' || payload.tokenUse !== 'refresh') {
