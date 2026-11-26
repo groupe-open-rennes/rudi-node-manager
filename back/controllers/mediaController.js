@@ -21,7 +21,7 @@ import {
   getTokenFromStorageForUser,
   readJwtBody,
 } from '../utils/secu.js'
-import { beautify, cleanErrMsg, uuidv4 } from '../utils/utils.js'
+import { beautify, cleanErrMsg } from '../utils/utils.js'
 import { handleError, treatAxiosError } from './errorHandler.js'
 
 // -------------------------------------------------------------------------------------------------
@@ -104,9 +104,44 @@ export function getDownloadById(req, reply, next) {
 export const ORGANIZATION_IMAGE_TYPES = ['image/jpeg', 'image/png']
 export const ORGANIZATION_IMAGE_MAX_SIZE = 10 * 1024 * 1024
 
+const readRequestBody = (req, maxSize) =>
+  new Promise((resolve, reject) => {
+    const chunks = []
+    let size = 0
+    req.on('data', (chunk) => {
+      size += chunk.length
+      if (size > maxSize) {
+        req.destroy()
+        return reject(RudiError.createRudiHttpError(413, `Image too large (max ${maxSize} bytes)`))
+      }
+      chunks.push(chunk)
+    })
+    req.on('end', () => resolve(Buffer.concat(chunks)))
+    req.on('error', reject)
+  })
+
+const isPortalConnected = async () => {
+  const res = await axios.get(getCatalogAdminUrl('check', 'portal', 'url'), getCatalogHeaders())
+  return typeof res.data === 'string' && res.data.startsWith('http')
+}
+
 export async function uploadOrganizationImage(req, reply) {
   const fun = 'uploadOrganizationImage'
   try {
+    // The organization image is only stored on the Portal: no need to go further without one
+    let portalConnected
+    try {
+      portalConnected = await isPortalConnected()
+    } catch (err) {
+      logE(mod, fun, cleanErrMsg(err.response?.data ?? err))
+      return treatAxiosError(err, CATALOG, req, reply)
+    }
+    if (!portalConnected)
+      return reply.status(400).json({
+        statusCode: 400,
+        message: `No portal connected to this node: an organization image can only be stored on the Portal`,
+      })
+
     const fileType = req.headers['content-type']
     if (!ORGANIZATION_IMAGE_TYPES.includes(fileType))
       return reply
@@ -118,22 +153,43 @@ export async function uploadOrganizationImage(req, reply) {
     if (fileSize > ORGANIZATION_IMAGE_MAX_SIZE)
       return reply.status(413).json({ statusCode: 413, message: `Image too large (max ${ORGANIZATION_IMAGE_MAX_SIZE} bytes)` })
 
-    const mediaId = uuidv4()
-    const fileName = decodeURIComponent(req.headers['x-file-name'] ?? mediaId)
+    const imageContent = await readRequestBody(req, ORGANIZATION_IMAGE_MAX_SIZE)
+    const encodedFileName = req.headers['x-file-name']
+
+    // The Portal needs the image as an attachment uploaded with the Node's Portal token (held by
+    // Catalog): the UUID returned by the Portal is the one to send in 'organization_image'
+    let mediaId
+    try {
+      const portalRes = await axios.post(getCatalogAdminUrl('portal', 'attachments'), imageContent, {
+        ...getCatalogHeaders({
+          'Content-Type': fileType,
+          ...(encodedFileName ? { 'X-File-Name': encodedFileName } : {}),
+        }),
+        maxBodyLength: ORGANIZATION_IMAGE_MAX_SIZE,
+      })
+      mediaId = portalRes.data?.attachment_id
+      if (!mediaId) throw RudiError.createRudiHttpError(502, `No attachment UUID returned: ${beautify(portalRes.data)}`)
+    } catch (err) {
+      logE(mod, fun, cleanErrMsg(err.response?.data ?? err))
+      return treatAxiosError(err, CATALOG, req, reply)
+    }
+
+    // A local copy is stored in Storage with the same UUID, so that the Node can display the image
+    const fileName = decodeURIComponent(encodedFileName ?? mediaId)
     const fileMetadata = {
       media_id: mediaId,
       media_type: 'FILE',
       media_name: encodeURIComponent(fileName),
       file_type: fileType,
-      file_size: fileSize,
+      file_size: imageContent.length,
     }
 
-    const posted = await axios.post(getStorageUrl('post'), req, {
+    const posted = await axios.post(getStorageUrl('post'), imageContent, {
       headers: {
         Authorization: `Bearer ${await getStorageTokenForRequest(req)}`,
         Accept: 'application/json, text/plain, */*',
         'Content-Type': 'application/octet-stream',
-        'Content-Length': fileSize,
+        'Content-Length': imageContent.length,
         file_metadata: JSON.stringify(fileMetadata),
       },
       maxBodyLength: ORGANIZATION_IMAGE_MAX_SIZE,

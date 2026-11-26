@@ -3,12 +3,13 @@ import { ConfirmDialogData, DialogComponent } from '@/app/shared/components/dial
 import { FormInputComponent } from '@/app/shared/components/form/input/input.component'
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog'
 import { Organization } from '@/app/core/models/organization.type'
-import { OrganizationsStore } from '@/app/core/stores/organizations.store'
+import { OrganizationImageUploadError, OrganizationsStore } from '@/app/core/stores/organizations.store'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
 import { SnackBarService } from '@/app/core/services/snackbar.service'
 import { Level } from '@/app/shared/components/notification-template/notification-template.component'
 import { TextareaComponent } from '@/app/shared/components/form/textarea/textarea.component'
 import { FormsModule, NgForm } from '@angular/forms'
+import { HttpErrorResponse } from '@angular/common/http'
 import { v4 as uuidv4 } from 'uuid'
 import { ConfService } from '@/app/core/services/conf.service'
 import { ImageUploadComponent } from '@/app/shared/components/form/image-upload/image-upload.component'
@@ -127,9 +128,23 @@ export class DialogManageOrganizationComponent implements OnInit {
       },
       error: (err) => {
         console.error(err)
-        this.snackbar(this.translate.instant('organizations.feedback.saveError'), Level.ERROR)
+        this.snackbar(this.getErrorMessage(err), Level.ERROR)
       },
     })
+  }
+
+  private getErrorMessage(err: unknown): string {
+    if (err instanceof OrganizationImageUploadError) {
+      const reason = (err.cause as HttpErrorResponse)?.error?.message
+      return reason
+        ? this.translate.instant('organizations.feedback.imageUploadErrorWithReason', { reason })
+        : this.translate.instant('organizations.feedback.imageUploadError')
+    }
+    return this.translate.instant(this.getErrorKey(err))
+  }
+
+  private getErrorKey(err: unknown): string {
+    return 'organizations.feedback.saveError'
   }
 
   handleCancel() {

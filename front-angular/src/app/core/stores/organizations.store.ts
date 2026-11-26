@@ -2,9 +2,15 @@ import { inject } from '@angular/core'
 import { patchState, signalStore, withMethods, withState } from '@ngrx/signals'
 import { rxMethod } from '@ngrx/signals/rxjs-interop'
 import { tapResponse } from '@ngrx/operators'
-import { map, pipe, switchMap } from 'rxjs'
+import { catchError, map, pipe, switchMap, throwError } from 'rxjs'
 import { Organization } from '@/app/core/models/organization.type'
 import { OrganizationsService } from '@/app/core/services/organizations.service'
+
+export class OrganizationImageUploadError extends Error {
+  constructor(override readonly cause: unknown) {
+    super('Organization image upload failed')
+  }
+}
 
 interface OrganizationsState {
   organizations: Organization[]
@@ -58,6 +64,7 @@ export const OrganizationsStore = signalStore(
         return organizationsService
           .uploadOrganizationImage(image)
           .pipe(
+            catchError((err) => throwError(() => new OrganizationImageUploadError(err))),
             switchMap(({ media_id }) =>
               organizationsService.createOrganization({ ...organization, organization_image: media_id })
             )

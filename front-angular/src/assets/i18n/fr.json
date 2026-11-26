@@ -237,6 +237,8 @@
       "detachError": "Erreur lors du détachement de \"{{ organizationName }}\".",
       "saveSuccessCreated": "Producteur \"{{ organizationName }}\" créé.",
       "saveSuccessEdited": "Producteur \"{{ organizationName }}\" modifié.",
+      "imageUploadError": "L'envoi de l'image vers le portail a échoué : le producteur n'a pas été créé.",
+      "imageUploadErrorWithReason": "L'envoi de l'image vers le portail a échoué, le producteur n'a pas été créé : {{ reason }}",
       "saveError": "Erreur lors de l'opération."
     },
     "statusOrganization": {
