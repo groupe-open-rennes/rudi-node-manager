@@ -1,5 +1,6 @@
 import * as openidClient from 'openid-client'
 import { areInsecureRequestsAllowed, getBackendListeningPort, getPublicBack } from '../../config/config.js'
+import { getOptBackPath } from '../../config/backOptions.js'
 import { pathJoin } from '../../utils/utils.js'
 import { BadRequestError } from '../../utils/errors.js'
 
@@ -8,7 +9,9 @@ const TOKEN_PARAMETER_NAME = 'token'
 
 function resolveServerTemplate(value, serverUrl, parameters = {}) {
   if (!value) return value
-  let result = `${value}`.replaceAll('${serverUrl}', `${serverUrl}`)
+  // Avoid '//' in the resolved URLs when serverUrl ends with a slash
+  const baseUrl = `${serverUrl ?? ''}`.replace(/\/+$/, '')
+  let result = `${value}`.replaceAll('${serverUrl}', baseUrl)
   Object.entries(parameters).forEach(([key, val]) => {
     result = result.replaceAll(`\${${key}}`, `${val}`)
   })
@@ -85,21 +88,25 @@ function buildOAuth2ClientMetadata(authenticator) {
   return metadata
 }
 
+/**
+ * Public base URL of the Manager, as seen by the browser (CLI option --url / MANAGER_PUBLIC_URL).
+ * Falls back to the local listening port, for development only.
+ */
+function getManagerPublicBaseUrl() {
+  return getOptBackPath() || `http://localhost:${getBackendListeningPort()}`
+}
+
 function applyManagerPrefixesToRedirectUrl(redirectUrl) {
   const fun = 'applyManagerPrefixesToRedirectUrl'
   if (!redirectUrl) return redirectUrl
 
   let parsedUrl
   try {
-    parsedUrl = new URL(redirectUrl)
+    // An absolute redirectUrl is used as is (its host and port are authoritative),
+    // a relative one (e.g. '/login/oauth2/code/') is resolved against the Manager public URL
+    parsedUrl = new URL(redirectUrl, getManagerPublicBaseUrl())
   } catch {
     throw new BadRequestError(`Invalid OAuth2 redirectUrl: ${redirectUrl}`, mod, fun)
-  }
-
-  // Ensure callback URL targets the configured backend port when not provided.
-  if (!parsedUrl.port) {
-    const backendPort = getBackendListeningPort()
-    if (backendPort) parsedUrl.port = `${backendPort}`
   }
 
   const managerPrefixes = pathJoin('/', getPublicBack())

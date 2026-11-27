@@ -12,6 +12,7 @@ const SERVER_URL = '${serverUrl}'
 const DEFAULT_USERNAME_ATTRIBUTE = 'sub'
 const DEFAULT_ROLES_ATTRIBUTE = 'profile'
 const DEFAULT_ROLE_CONVERT_EXPRESSION = '^rudi_rm_(.+)$' // Default expression to convert roles if not specified
+const DEFAULT_ROLE_REDIRECT_URL = '/login/oauth2/code/'
 /**
  * Load OAuth2 authenticators from configured JSON file.
  *
@@ -59,7 +60,8 @@ function fillDefaultValues(authenticators) {
 function fillAuthenticatorDefaultValues(authenticator) {
   authenticator.authorizationGrantType =
     authenticator.authorizationGrantType ?? AuthorizationGrantType.AUTHORIZATION_CODE
-  authenticator.redirectUrl = authenticator.redirectUrl ?? `${SERVER_URL}/login/oauth2/code/`
+  // Relative: resolved against the Manager public URL (not the authorization server URL)
+  authenticator.redirectUrl = authenticator.redirectUrl ?? DEFAULT_ROLE_REDIRECT_URL
 }
 
 function fillProviderDefaultValues(authenticator) {
