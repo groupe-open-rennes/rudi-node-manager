@@ -6,14 +6,12 @@
       </a>
       <div>
         <div class="tags">
-          <div class="tag">
-            <div [class]="'light' + (confService.isPortalConnected() ? ' light-on' : ' light-off')"></div>
-            <p>{{ 'footer.portal' | translate }}</p>
-          </div>
           @if (confService.getAppTag()) {
           <div class="tag">
             <div class="light light-on"></div>
-            <p>{{ confService.getAppTag() }}</p>
+            <p>
+              <a href="https://github.com/rudi-platform/rudi-node-manager" target="_blank" rel="noopener noreferrer">{{ confService.getAppTag() }}</a>
+            </p>
           </div>
           }
           @if (confService.getGitHash()) {
@@ -22,9 +20,13 @@
             <p>{{ confService.getGitHash() }}</p>
           </div>
           }
+          <div class="tag">
+            <div [class]="'light' + (confService.isPortalConnected() ? ' light-on' : ' light-off')"></div>
+            <p>{{ 'footer.portal' | translate }}</p>
+          </div>
         </div>
         <p>
-          {{ 'footer.version' | translate }} • {{ 'footer.licence' | translate }}
+          {{ 'footer.version' | translate }}
         </p>
       </div>
     </div>
