@@ -3,6 +3,7 @@
     "actions": {
       "cancel": "Annuler",
       "save": "Enregistrer",
+      "submit": "Soumettre",
       "confirm": "Confirmer",
       "edit": "Modifier",
       "delete": "Supprimer",

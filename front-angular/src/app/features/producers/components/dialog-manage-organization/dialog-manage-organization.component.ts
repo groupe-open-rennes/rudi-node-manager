@@ -46,6 +46,7 @@ export class DialogManageOrganizationComponent implements OnInit {
   organization_update_message: string = ''
   currentImageUrl: string | null = null
   dialogData!: ConfirmDialogData
+  isSubmitting = false
 
   ngOnInit() {
     if (this.data.mode === 'add' && !this.organization_id) {
@@ -77,7 +78,7 @@ export class DialogManageOrganizationComponent implements OnInit {
         this.data.mode === 'edit' ? 'organizations.dialog.manage.titleEdit' : 'organizations.dialog.manage.titleAdd'
       ),
       confirmText: this.translate.instant(
-        this.isPortalUpdate ? 'organizations.dialog.manage.confirmUpdateRequest' : 'common.actions.save'
+        this.isPortalUpdate ? 'organizations.dialog.manage.confirmUpdateRequest' : 'common.actions.submit'
       ),
       cancelText: this.translate.instant('common.actions.cancel'),
       isDanger: false,
@@ -93,6 +94,7 @@ export class DialogManageOrganizationComponent implements OnInit {
   }
 
   handleConfirm() {
+    if (this.isSubmitting) return
     if (this.organizationForm.invalid) {
       this.organizationForm.form.markAllAsTouched()
       return
@@ -124,6 +126,7 @@ export class DialogManageOrganizationComponent implements OnInit {
       ? this.store.updateOrganization(newOrganization, image)
       : this.store.createOrganization(newOrganization, image)
 
+    this.isSubmitting = true
     request.subscribe({
       next: () => {
         const key = !isEdit
@@ -139,6 +142,7 @@ export class DialogManageOrganizationComponent implements OnInit {
       },
       error: (err) => {
         console.error(err)
+        this.isSubmitting = false
         this.snackbar(this.getErrorMessage(err), Level.ERROR)
       },
     })

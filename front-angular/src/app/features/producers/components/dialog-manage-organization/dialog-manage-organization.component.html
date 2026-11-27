@@ -1,4 +1,4 @@
-<app-dialog [data]="dialogData" [onConfirm]="handleConfirm.bind(this)" [onCancel]="handleCancel.bind(this)">
+<app-dialog [data]="dialogData" [loading]="isSubmitting" [onConfirm]="handleConfirm.bind(this)" [onCancel]="handleCancel.bind(this)">
   <form #organizationForm="ngForm" class="form">
     @if (isPortalUpdate) {
     <p class="info-message">{{ 'organizations.dialog.manage.updateRequestInfo' | translate }}</p>

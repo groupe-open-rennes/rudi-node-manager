@@ -23,6 +23,7 @@ export class DialogComponent {
   @Input() data!: ConfirmDialogData
   @Input() onConfirm?: () => void
   @Input() onCancel?: () => void
+  @Input() loading = false
 
   constructor(
     @Optional() private dialogRef: MatDialogRef<DialogComponent, boolean>,

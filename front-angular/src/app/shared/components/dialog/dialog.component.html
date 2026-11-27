@@ -17,6 +17,7 @@
 <mat-dialog-actions>
   <app-button [text]="data.cancelText" variant="outline" (clicked)="cancel()" />
   @if (data.confirmText) {
-  <app-button [text]="data.confirmText" [variant]="data.isDanger ? 'danger' : 'secondary'" (clicked)="confirm()" />
+  <app-button [text]="data.confirmText" [variant]="data.isDanger ? 'danger' : 'secondary'" [loading]="loading"
+    (clicked)="confirm()" />
   }
 </mat-dialog-actions>
