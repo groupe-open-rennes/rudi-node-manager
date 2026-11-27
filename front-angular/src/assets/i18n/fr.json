@@ -83,6 +83,8 @@
     "login": {
       "nativeAuthTitle": "Renseignez vos informations de connexion",
       "title": "Se connecter",
+      "username": "Identifiant de connexion",
+      "usernamePlaceholder": "Votre identifiant de connexion",
       "noAccount": "Vous n'avez pas encore de compte ?",
       "registerLink": "S'inscrire",
       "submit": "Se connecter",
