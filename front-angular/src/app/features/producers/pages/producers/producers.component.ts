@@ -204,11 +204,7 @@ export class ProducersComponent implements OnInit {
       data: { attachedOrganizationIds } as AttachOrganizationDialogData,
     })
 
-    dialogRef.afterClosed().subscribe((runAction: boolean) => {
-      if (runAction) {
-        this.store.fetchOrganizations()
-      }
-    })
+    dialogRef.afterClosed().subscribe(() => this.store.fetchOrganizations())
   }
 
   // Detach Organization

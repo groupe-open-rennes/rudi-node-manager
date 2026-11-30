@@ -126,27 +126,24 @@ export const searchPortalOrganizationsCatalog = (req, reply) => {
   }
 }
 
-export const attachCatalogOrganization = (req, reply) => {
-  const id = req?.params?.id
-  if (!!id) {
-    try {
-      callCatalog(getCatalogAdminPath('/portal/attach/organizations', id), req, reply)
-    } catch (err) {
-      return treatAxiosError(err, CATALOG, req, reply)
-    }
+const callCatalogAction = async (path, req, reply) => {
+  try {
+    const res = await axios.get(getCatalogUrlAndParams(path), getCatalogHeaders())
+    return reply.status(200).send(res.data ?? {})
+  } catch (err) {
+    return treatAxiosError(err, CATALOG, req, reply)
   }
 }
 
-export const detachCatalogOrganization = (req, reply) => {
+const portalOrganizationAction = (action) => (req, reply) => {
   const id = req?.params?.id
-  if (!!id) {
-    try {
-      callCatalog(getCatalogAdminPath('/portal/detach/organizations', id), req, reply)
-    } catch (err) {
-      return treatAxiosError(err, CATALOG, req, reply)
-    }
-  }
+  if (!id || !isUUID(id)) throw new BadRequestError(`Not a valid UUID: '${id}'`)
+  return callCatalogAction(getCatalogAdminPath('/portal/organizations', id, action), req, reply)
 }
+
+export const attachCatalogOrganization = portalOrganizationAction('attach')
+
+export const detachCatalogOrganization = portalOrganizationAction('detach')
 
 export const linkedProducerHasTask = (req, reply) => {
   const id = req?.params?.id

@@ -8,6 +8,8 @@ import express from 'express'
 // -------------------------------------------------------------------------------------------------
 
 import {
+  attachCatalogOrganization,
+  detachCatalogOrganization,
   getCatalogVersion,
   getEnum,
   getLicences,
@@ -56,6 +58,8 @@ catalogApi.post(`/portal/organizations/logos`, syncPortalOrgLogos)
 catalogApi.get(`/portal/organizations/:id/:act`, getPortalOrg)
 catalogApi.get(`/portal/organizations/:id`, refreshPortalOrg)
 catalogApi.get(`/portal/organizations`, searchPortalOrganizationsCatalog)
+catalogApi.post(`/portal/attach/organizations/:id`, checkRolePerm([ROLE_EDIT, ROLE_ADMIN]), attachCatalogOrganization)
+catalogApi.post(`/portal/detach/organizations/:id`, checkRolePerm([ROLE_EDIT, ROLE_ADMIN]), detachCatalogOrganization)
 
 // TODO : propagate res.status
 catalogApi.get(`/counts`, getCounts)

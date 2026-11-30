@@ -91,10 +91,14 @@ export class OrganizationsService {
   }
 
   attachOrganization(organizationId: string): Observable<void> {
-    return this.http.post<void>(API_ENDPOINTS.catalog.attachOrganization(organizationId), {}, { withCredentials: true })
+    return this.http
+      .post(API_ENDPOINTS.catalog.attachOrganization(organizationId), {}, { withCredentials: true, responseType: 'text' })
+      .pipe(map(() => undefined))
   }
 
   detachOrganization(organizationId: string): Observable<void> {
-    return this.http.post<void>(API_ENDPOINTS.catalog.detachOrganization(organizationId), {}, { withCredentials: true })
+    return this.http
+      .post(API_ENDPOINTS.catalog.detachOrganization(organizationId), {}, { withCredentials: true, responseType: 'text' })
+      .pipe(map(() => undefined))
   }
 }
