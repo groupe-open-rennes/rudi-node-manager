@@ -11,11 +11,6 @@
         }
         @if(data.organization.linked_producer_status === LinkedProducerStatus.VALIDATED) {
         <app-button icon="local_offer" [text]="'organizations.actions.detach' | translate" variant="secondary" (clicked)="handleDetach()" />
-        } @else if (data.organization.linked_producer_status === LinkedProducerStatus.CANCELLED ||
-        data.organization.linked_producer_status === LinkedProducerStatus.DRAFT ||
-        data.organization.linked_producer_status === LinkedProducerStatus.NULL ||
-        !data.organization.linked_producer_status) {
-        <app-button icon="local_offer" [text]="'organizations.actions.attach' | translate" variant="secondary" (clicked)="handleAttach()" />
         }
         } @else {
         <app-button icon="edit" variant="secondary"

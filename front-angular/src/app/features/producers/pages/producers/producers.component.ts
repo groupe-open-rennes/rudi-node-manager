@@ -19,6 +19,10 @@ import {
   DialogManageOrganizationComponent,
   ManageOrganizationDialogData,
 } from '../../components/dialog-manage-organization/dialog-manage-organization.component'
+import {
+  AttachOrganizationDialogData,
+  DialogAttachOrganizationComponent,
+} from '../../components/dialog-attach-organization/dialog-attach-organization.component'
 import { DialogShowOrganizationComponent } from '../../components/dialog-show-organization/dialog-show-organization.component'
 import { ConfService } from '@/app/core/services/conf.service'
 
@@ -152,7 +156,6 @@ export class ProducersComponent implements OnInit {
         organization,
         edit: this.openEditOrganizationDialog.bind(this),
         delete: this.openDeleteDialog.bind(this),
-        attach: this.openAttachDialog.bind(this),
         detach: this.openDetachDialog.bind(this),
       },
     })
@@ -185,45 +188,25 @@ export class ProducersComponent implements OnInit {
   }
 
   // Attach Organization
-  attachOrganization(organization: Organization): void {
-    this.store.attachOrganization(organization).subscribe({
-      next: () => {
-        this.store.fetchOrganizations()
-        this.snackbar(
-          this.translate.instant('organizations.feedback.attachSuccess', {
-            organizationName: organization.organization_name,
-          }),
-          Level.SUCCESS
-        )
-      },
-      error: (err) => {
-        console.error(err)
-        this.snackbar(
-          this.translate.instant('organizations.feedback.attachError', {
-            organizationName: organization.organization_name,
-          }),
-          Level.ERROR
-        )
-      },
-    })
-  }
+  openAttachDialog() {
+    const attachedOrganizationIds = this.store
+      .organizations()
+      .filter(
+        (org) =>
+          !!org.linked_producer_status &&
+          [LinkedProducerStatus.DRAFT, LinkedProducerStatus.IN_PROGRESS, LinkedProducerStatus.VALIDATED, LinkedProducerStatus.DETACH_IN_PROGRESS].includes(
+            org.linked_producer_status
+          )
+      )
+      .map((org) => org.organization_id)
 
-  openAttachDialog(organization: Organization) {
-    const dialogRef = this.dialog.open(DialogComponent, {
-      data: {
-        title: this.translate.instant('organizations.dialog.attach.title'),
-        message: this.translate.instant('organizations.dialog.attach.message', {
-          organizationName: organization.organization_name,
-        }),
-        confirmText: this.translate.instant('common.actions.confirm'),
-        cancelText: this.translate.instant('common.actions.cancel'),
-        isDanger: false,
-      },
+    const dialogRef = this.dialog.open(DialogAttachOrganizationComponent, {
+      data: { attachedOrganizationIds } as AttachOrganizationDialogData,
     })
 
     dialogRef.afterClosed().subscribe((runAction: boolean) => {
       if (runAction) {
-        this.attachOrganization(organization)
+        this.store.fetchOrganizations()
       }
     })
   }

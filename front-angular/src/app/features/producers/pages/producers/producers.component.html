@@ -7,7 +7,13 @@
         <input id="searchUser" type="text" [placeholder]="'organizations.placeholder.search' | translate"
           [(ngModel)]="search" />
       </div>
-      <app-button icon="add" [text]="'organizations.add' | translate" (clicked)="openAddOrganizationDialog()" />
+      <div class="actions">
+        @if (confService.isPortalConnected()) {
+        <app-button icon="local_offer" [text]="'organizations.attachProducer' | translate"
+          (clicked)="openAttachDialog()" />
+        }
+        <app-button icon="add" [text]="'organizations.add' | translate" (clicked)="openAddOrganizationDialog()" />
+      </div>
     </div>
   </div>
 

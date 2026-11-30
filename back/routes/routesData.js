@@ -13,6 +13,8 @@ import {
   getLicences,
   getPortalOrg,
   getThemeByLang,
+  searchPortalOrganizationsCatalog,
+  getThemeByLang,
   refreshPortalOrg,
   syncPortalOrgLogos,
   testPortalConnection,
@@ -53,7 +55,7 @@ catalogApi.get('/portal/test', testPortalConnection)
 catalogApi.post(`/portal/organizations/logos`, syncPortalOrgLogos)
 catalogApi.get(`/portal/organizations/:id/:act`, getPortalOrg)
 catalogApi.get(`/portal/organizations/:id`, refreshPortalOrg)
-catalogApi.get(`/portal/organizations`, getPortalOrg)
+catalogApi.get(`/portal/organizations`, searchPortalOrganizationsCatalog)
 
 // TODO : propagate res.status
 catalogApi.get(`/counts`, getCounts)

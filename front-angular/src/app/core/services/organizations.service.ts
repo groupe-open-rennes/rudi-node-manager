@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core'
 import { HttpClient } from '@angular/common/http'
-import { Observable, of } from 'rxjs'
+import { map, Observable, of } from 'rxjs'
 import { API_ENDPOINTS } from '@/app/core/constantes/API_ENDPOINTS'
 import { Organization } from '../models/organization.type'
 import { ConfService } from '@/app/core/services/conf.service'
@@ -63,6 +63,31 @@ export class OrganizationsService {
 
   deleteOrganization(organizationId: string): Observable<void> {
     return this.http.delete<void>(API_ENDPOINTS.catalog.organizationById(organizationId), { withCredentials: true })
+  }
+
+  searchPortalOrganizations(criteria: { id?: string; name?: string }): Observable<Organization[]> {
+    const params: Record<string, string> = {}
+    if (criteria.id) params['uuid'] = criteria.id
+    if (criteria.name) params['name'] = criteria.name
+    return this.http
+      .get<unknown>(API_ENDPOINTS.catalog.portalOrganizations, { params, withCredentials: true })
+      .pipe(map((res) => this.extractOrganizations(res)))
+  }
+
+  private extractOrganizations(res: unknown): Organization[] {
+    const body = res as Record<string, unknown> | null
+    const list = Array.isArray(res)
+      ? res
+      : ((['elements', 'content', 'items', 'results', 'data', 'organizations'] as const)
+          .map((key) => body?.[key])
+          .find(Array.isArray) as unknown[] | undefined) ?? (body && (body['uuid'] || body['organization_id']) ? [body] : [])
+    return (list as Record<string, any>[]).map((org) => ({
+      ...org,
+      organization_id: org['organization_id'] ?? org['uuid'] ?? org['id'],
+      organization_name: org['organization_name'] ?? org['name'],
+      organization_summary: org['organization_summary'] ?? org['description'],
+      organization_address: org['organization_address'] ?? org['address'],
+    })) as Organization[]
   }
 
   attachOrganization(organizationId: string): Observable<void> {

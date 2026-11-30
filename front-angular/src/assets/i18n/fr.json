@@ -177,6 +177,19 @@
   "organizations": {
     "title": "Liste des producteurs",
     "add": "Ajouter un producteur",
+    "attachProducer": "Rattacher un producteur",
+    "attach": {
+      "idLabel": "Identifiant de l'organisation à rattacher",
+      "idPlaceholder": "Identifiant de l'organisation à rattacher",
+      "idHint": "Identifiant de l'organisation publiée sur le portail Rudi et à rattacher.",
+      "nameLabel": "Nom de l'organisation à rattacher",
+      "namePlaceholder": "Nom de l'organisation à rattacher",
+      "nameHint": "Nom de l'organisation publiée sur le portail Rudi et à rattacher.",
+      "results": "Résultats",
+      "idLabelShort": "Identifiant de l'organisation",
+      "request": "Demander le rattachement",
+      "empty": "Aucune organisation trouvée."
+    },
     "search": "Rechercher un producteur",
     "placeholder": {
       "search": "Rechercher un producteur",
@@ -238,6 +251,7 @@
       "deleteSuccess": "Producteur \"{{ organizationName }}\" supprimé.",
       "deleteError": "Erreur lors de la suppression.",
       "attachSuccess": "Producteur \"{{ organizationName }}\" rattaché au portail.",
+      "searchError": "Erreur lors de la recherche des organisations.",
       "attachError": "Erreur lors du rattachement de \"{{ organizationName }}\".",
       "detachSuccess": "Producteur \"{{ organizationName }}\" détaché du portail.",
       "detachError": "Erreur lors du détachement de \"{{ organizationName }}\".",

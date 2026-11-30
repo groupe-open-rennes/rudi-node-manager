@@ -3,4 +3,11 @@
 
 .container {
   min-height: calc(100vh - $header-height - $footer-height - 62px);
+
+  .settings-top .actions {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+  }
 }

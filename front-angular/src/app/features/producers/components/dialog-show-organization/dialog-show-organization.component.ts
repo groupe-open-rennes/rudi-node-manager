@@ -31,7 +31,6 @@ export class DialogShowOrganizationComponent {
       organization: Organization
       edit: (organization: Organization) => void
       delete: (organization: Organization) => void
-      attach: (organization: Organization) => void
       detach: (organization: Organization) => void
     },
     private readonly translate: TranslateService,
@@ -52,11 +51,6 @@ export class DialogShowOrganizationComponent {
   handleDelete() {
     this.handleCancel()
     this.data.delete(this.data.organization)
-  }
-
-  handleAttach() {
-    this.handleCancel()
-    this.data.attach(this.data.organization)
   }
 
   handleDetach() {
