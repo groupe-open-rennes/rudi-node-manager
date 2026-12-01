@@ -29,7 +29,9 @@ export class ButtonComponent {
   @Output() clicked = new EventEmitter<void>()
 
   onClick() {
-    if (this.disabled) return
+    if (this.disabled) {
+      return
+    }
     if (this.route) {
       this.router.navigate([this.route])
     } else {
