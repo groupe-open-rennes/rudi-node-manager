@@ -1,6 +1,6 @@
 import { Component, Inject, inject } from '@angular/core'
 import { FormsModule } from '@angular/forms'
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog'
+import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
 import { ConfirmDialogData, DialogComponent } from '@/app/shared/components/dialog/dialog.component'
 import { ButtonComponent } from '@/app/shared/components/button/button.component'
@@ -22,6 +22,7 @@ export interface AttachOrganizationDialogData {
 })
 export class DialogAttachOrganizationComponent {
   private readonly organizationsService = inject(OrganizationsService)
+  private readonly dialog = inject(MatDialog)
 
   dialogData: ConfirmDialogData
   searchId = ''
@@ -61,7 +62,25 @@ export class DialogAttachOrganizationComponent {
     })
   }
 
-  attach(organization: Organization): void {
+  confirmAttach(organization: Organization): void {
+    if (this.attachingId) return
+    this.dialog
+      .open(DialogComponent, {
+        data: {
+          title: this.translate.instant('organizations.dialog.attach.title'),
+          message: this.translate.instant('organizations.dialog.attach.message'),
+          confirmText: this.translate.instant('common.actions.confirm'),
+          cancelText: this.translate.instant('common.actions.cancel'),
+          isDanger: false,
+        },
+      })
+      .afterClosed()
+      .subscribe((confirmed: boolean) => {
+        if (confirmed) this.attach(organization)
+      })
+  }
+
+  private attach(organization: Organization): void {
     if (this.attachingId) return
     this.attachingId = organization.organization_id
     this.organizationsService.attachOrganization(organization.organization_id).subscribe({

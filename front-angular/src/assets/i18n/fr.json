@@ -179,11 +179,11 @@
     "add": "Ajouter un producteur",
     "attachProducer": "Rattacher un producteur",
     "attach": {
-      "idLabel": "Identifiant de l'organisation à rattacher",
-      "idPlaceholder": "Identifiant de l'organisation à rattacher",
+      "idLabel": "Identifiant du producteur à rattacher",
+      "idPlaceholder": "Identifiant du producteur à rattacher",
       "idHint": "Identifiant de l'organisation publiée sur le portail Rudi et à rattacher.",
-      "nameLabel": "Nom de l'organisation à rattacher",
-      "namePlaceholder": "Nom de l'organisation à rattacher",
+      "nameLabel": "Nom du producteur à rattacher",
+      "namePlaceholder": "Nom du producteur à rattacher",
       "nameHint": "Nom de l'organisation publiée sur le portail Rudi et à rattacher.",
       "results": "Résultats",
       "idLabelShort": "Identifiant de l'organisation",
@@ -230,12 +230,12 @@
         "message": "Voulez-vous vraiment supprimer le producteur \"{{ organizationName }}\" ?"
       },
       "attach": {
-        "title": "Rattacher au portail",
-        "message": "Voulez-vous vraiment rattacher \"{{ organizationName }}\" au portail ?"
+        "title": "Soumettre la demande",
+        "message": "Vous vous apprêtez à confirmer une demande de rattachement d’une organisation à votre nœud. Celle-ci est soumise à modération auprès des équipes administratives du portail."
       },
       "detach": {
         "title": "Détacher du portail",
-        "message": "Voulez-vous vraiment détacher \"{{ organizationName }}\" du portail ?"
+        "message": "Vous vous apprêtez à confirmer une demande de détachement d’une organisation à votre nœud. Celle-ci est soumise à modération auprès des équipes administratives du portail."
       },
       "manage": {
         "titleAdd": "Ajouter un producteur",
@@ -250,10 +250,10 @@
       "refreshError": "Erreur lors du rafraîchissement.",
       "deleteSuccess": "Producteur \"{{ organizationName }}\" supprimé.",
       "deleteError": "Erreur lors de la suppression.",
-      "attachSuccess": "Producteur \"{{ organizationName }}\" rattaché au portail.",
+      "attachSuccess": "Votre demande a bien été soumise à l’équipe administrative du portail.",
       "searchError": "Erreur lors de la recherche des organisations.",
       "attachError": "Erreur lors du rattachement de \"{{ organizationName }}\".",
-      "detachSuccess": "Producteur \"{{ organizationName }}\" détaché du portail.",
+      "detachSuccess": "Votre demande a bien été soumise à l’équipe administrative du portail.",
       "detachError": "Erreur lors du détachement de \"{{ organizationName }}\".",
       "saveSuccessCreated": "Producteur \"{{ organizationName }}\" créé.",
       "saveSuccessEdited": "Producteur \"{{ organizationName }}\" modifié.",

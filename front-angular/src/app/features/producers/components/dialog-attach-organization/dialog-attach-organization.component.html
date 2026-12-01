@@ -35,7 +35,7 @@
           <span class="badge">{{ 'organizations.statusOrganization.' + organization.organization_status.toLowerCase() | translate }}</span>
           }
           <app-button icon="add" [text]="'organizations.attach.request' | translate" variant="secondary" size="s"
-            (clicked)="attach(organization)" />
+            (clicked)="confirmAttach(organization)" />
         </div>
       </div>
       <div class="result-body">
