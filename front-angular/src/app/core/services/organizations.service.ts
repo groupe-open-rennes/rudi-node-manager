@@ -67,8 +67,9 @@ export class OrganizationsService {
 
   searchPortalOrganizations(criteria: { id?: string; name?: string }): Observable<Organization[]> {
     const params: Record<string, string> = {}
-    if (criteria.id) params['uuid'] = criteria.id
-    if (criteria.name) params['name'] = criteria.name
+    const withWildcard = (value: string) => (value.endsWith('*') ? value : `${value}*`)
+    if (criteria.id) params['uuid'] = withWildcard(criteria.id)
+    if (criteria.name) params['name'] = withWildcard(criteria.name)
     return this.http
       .get<unknown>(API_ENDPOINTS.catalog.portalOrganizations, { params, withCredentials: true })
       .pipe(map((res) => this.extractOrganizations(res)))

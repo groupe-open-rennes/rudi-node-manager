@@ -1,4 +1,4 @@
-import { Component, Inject, inject } from '@angular/core'
+import { Component, ElementRef, Inject, inject } from '@angular/core'
 import { FormsModule } from '@angular/forms'
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
@@ -23,6 +23,7 @@ export interface AttachOrganizationDialogData {
 export class DialogAttachOrganizationComponent {
   private readonly organizationsService = inject(OrganizationsService)
   private readonly dialog = inject(MatDialog)
+  private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef)
 
   dialogData: ConfirmDialogData
   searchId = ''
@@ -47,23 +48,31 @@ export class DialogAttachOrganizationComponent {
 
   search(): void {
     this.loading = true
-    this.organizationsService.searchPortalOrganizations({ id: this.searchId.trim(), name: this.searchName.trim() }).subscribe({
-      next: (organizations) => {
-        const attached = new Set(this.data.attachedOrganizationIds)
-        this.results = organizations.filter((org) => !attached.has(org.organization_id))
-        this.searched = true
-        this.loading = false
-      },
-      error: (err) => {
-        console.error(err)
-        this.loading = false
-        this.snackbar(this.translate.instant('organizations.feedback.searchError'), Level.ERROR)
-      },
-    })
+    this.organizationsService
+      .searchPortalOrganizations({ id: this.searchId.trim(), name: this.searchName.trim() })
+      .subscribe({
+        next: (organizations) => {
+          const attached = new Set(this.data.attachedOrganizationIds)
+          this.results = organizations.filter((org) => !attached.has(org.organization_id))
+          this.searched = true
+          this.loading = false
+        },
+        error: (err) => {
+          console.error(err)
+          this.loading = false
+          this.snackbar(this.translate.instant('organizations.feedback.searchError'), Level.ERROR)
+        },
+      })
   }
 
   confirmAttach(organization: Organization): void {
-    if (this.attachingId) return
+    if (this.attachingId) {
+      return
+    }
+    const pane = this.elementRef.nativeElement.closest('.cdk-overlay-pane') as HTMLElement | null
+    if (pane) {
+      pane.style.display = 'none'
+    }
     this.dialog
       .open(DialogComponent, {
         data: {
@@ -76,12 +85,19 @@ export class DialogAttachOrganizationComponent {
       })
       .afterClosed()
       .subscribe((confirmed: boolean) => {
-        if (confirmed) this.attach(organization)
+        if (pane) {
+          pane.style.display = ''
+        }
+        if (confirmed) {
+          this.attach(organization)
+        }
       })
   }
 
   private attach(organization: Organization): void {
-    if (this.attachingId) return
+    if (this.attachingId) {
+      return
+    }
     this.attachingId = organization.organization_id
     this.organizationsService.attachOrganization(organization.organization_id).subscribe({
       next: () => {
