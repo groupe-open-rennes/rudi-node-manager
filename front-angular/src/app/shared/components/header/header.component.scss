@@ -1,5 +1,12 @@
 @use "assets/styles/constantes" as *;
 
+:host {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
 .app-header-container {
   height: $header-height;
   padding: 0 24px;
