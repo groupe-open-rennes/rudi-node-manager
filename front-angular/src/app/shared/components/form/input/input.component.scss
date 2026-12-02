@@ -42,6 +42,16 @@ input {
     outline: none;
     border-color: $secondary-color;
   }
+
+  &[readonly] {
+    color: #777;
+    cursor: default;
+
+    &:hover,
+    &:focus {
+      border-color: $border-color;
+    }
+  }
 }
 
 .error-message {

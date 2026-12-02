@@ -5,6 +5,7 @@ const mod = 'mediaCtrl'
 // -------------------------------------------------------------------------------------------------
 import { extractJwt } from '@aqmo.org/jwt-lib'
 import axios from 'axios'
+import { randomUUID } from 'node:crypto'
 
 // -------------------------------------------------------------------------------------------------
 // Internal dependencies
@@ -103,6 +104,7 @@ export function getDownloadById(req, reply, next) {
 
 export const ORGANIZATION_IMAGE_TYPES = ['image/jpeg', 'image/png']
 export const ORGANIZATION_IMAGE_MAX_SIZE = 10 * 1024 * 1024
+const LOGO_VERSION_HEADER = 'x-rudi-logo-version'
 
 const readRequestBody = (req, maxSize) =>
   new Promise((resolve, reject) => {
@@ -176,31 +178,89 @@ export async function uploadOrganizationImage(req, reply) {
 
     // A local copy is stored in Storage with the same UUID, so that the Node can display the image
     const fileName = decodeURIComponent(encodedFileName ?? mediaId)
-    const fileMetadata = {
-      media_id: mediaId,
-      media_type: 'FILE',
-      media_name: encodeURIComponent(fileName),
-      file_type: fileType,
-      file_size: imageContent.length,
-    }
-
-    const posted = await axios.post(getStorageUrl('post'), imageContent, {
-      headers: {
-        Authorization: `Bearer ${await getStorageTokenForRequest(req)}`,
-        Accept: 'application/json, text/plain, */*',
-        'Content-Type': 'application/octet-stream',
-        'Content-Length': imageContent.length,
-        file_metadata: JSON.stringify(fileMetadata),
-      },
-      maxBodyLength: ORGANIZATION_IMAGE_MAX_SIZE,
-    })
-    const commitInfo = Array.isArray(posted.data) ? posted.data.find((s) => s.status === 'commit_ready') : null
-    if (!commitInfo) throw RudiError.createRudiHttpError(502, `Image not staged by ${STORAGE}: ${beautify(posted.data)}`)
-    await commitOnStorage(mediaId, commitInfo.commit_uuid, commitInfo.zone_name)
+    await storeOrganizationImage(req, mediaId, fileName, fileType, imageContent)
     return reply.status(200).json({ media_id: mediaId })
   } catch (err) {
     logE(mod, fun, cleanErrMsg(err.response?.data ?? err))
     return treatAxiosError(err, STORAGE, req, reply)
+  }
+}
+
+const storeOrganizationImage = async (req, mediaId, fileName, fileType, imageContent) => {
+  const fileMetadata = {
+    media_id: mediaId,
+    media_type: 'FILE',
+    media_name: encodeURIComponent(fileName),
+    file_type: fileType,
+    file_size: imageContent.length,
+  }
+
+  const posted = await axios.post(getStorageUrl('post'), imageContent, {
+    headers: {
+      Authorization: `Bearer ${await getStorageTokenForRequest(req)}`,
+      Accept: 'application/json, text/plain, */*',
+      'Content-Type': 'application/octet-stream',
+      'Content-Length': imageContent.length,
+      file_metadata: JSON.stringify(fileMetadata),
+    },
+    maxBodyLength: ORGANIZATION_IMAGE_MAX_SIZE,
+  })
+  const commitInfo = Array.isArray(posted.data) ? posted.data.find((s) => s.status === 'commit_ready') : null
+  if (!commitInfo) throw RudiError.createRudiHttpError(502, `Image not staged by ${STORAGE}: ${beautify(posted.data)}`)
+  await commitOnStorage(mediaId, commitInfo.commit_uuid, commitInfo.zone_name)
+}
+
+const getFileNameFromContentDisposition = (contentDisposition) => {
+  const value = `${contentDisposition ?? ''}`
+  const encodedName = /filename\*\s*=\s*(?:UTF-8'[^']*')?"?([^";]+)"?/i.exec(value)?.[1]
+  if (encodedName)
+    try {
+      return decodeURIComponent(encodedName.trim())
+    } catch {
+      return encodedName.trim()
+    }
+  return /filename\s*=\s*"?([^";]+)"?/i.exec(value)?.[1]?.trim()
+}
+
+export async function syncOrganizationLogo(req, organizationId) {
+  const fun = 'syncOrganizationLogo'
+  const logoUrl = getCatalogAdminUrl('portal', 'organizations', organizationId, 'logo')
+  try {
+    const logoRes = await axios.get(logoUrl, {
+      ...getCatalogHeaders(),
+      responseType: 'arraybuffer',
+      maxContentLength: ORGANIZATION_IMAGE_MAX_SIZE,
+      validateStatus: (status) => [200, 204, 304].includes(status),
+    })
+    if (logoRes.status === 304) return null
+
+    let mediaId
+    if (logoRes.status === 200) {
+      const fileType = `${logoRes.headers['content-type'] ?? ''}`.split(';')[0].trim()
+      if (!ORGANIZATION_IMAGE_TYPES.includes(fileType)) throw new Error(`Unexpected logo type: ${fileType}`)
+      const logo = Buffer.from(logoRes.data ?? '')
+      if (logo.length === 0) throw new Error('Empty logo')
+
+      mediaId = randomUUID()
+      const fileName = getFileNameFromContentDisposition(logoRes.headers['content-disposition']) || mediaId
+      await storeOrganizationImage(req, mediaId, fileName, fileType, logo)
+    }
+
+    const res = await axios.put(
+      logoUrl,
+      { organization_image: mediaId, logo_version: logoRes.headers[LOGO_VERSION_HEADER] },
+      getCatalogHeaders()
+    )
+    logD(mod, fun, `Logo ${mediaId ? 'updated' : 'removed'} for organization '${organizationId}'`)
+    return res.data
+  } catch (err) {
+    const status = err.response?.status ?? err.statusCode
+    logW(
+      mod,
+      fun,
+      `Logo not refreshed for organization '${organizationId}': ${status ? `${status} ` : ''}${err.message}`
+    )
+    return null
   }
 }
 

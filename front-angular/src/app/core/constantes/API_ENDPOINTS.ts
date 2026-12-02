@@ -23,6 +23,8 @@ export const API_ENDPOINTS = {
     reports: `${BASE}/catalog/reports`,
     organizations: `${BASE}/catalog/organizations`,
     organizationById: (id: string) => `${BASE}/catalog/organizations/${id}`,
+    portalOrganizationById: (id: string) => `${BASE}/catalog/portal/organizations/${id}`,
+    portalOrganizationLogos: `${BASE}/catalog/portal/organizations/logos`,
     attachOrganization: (id: string) => `${BASE}/catalog/portal/attach/organizations/${id}`,
     detachOrganization: (id: string) => `${BASE}/catalog/portal/detach/organizations/${id}`,
     objectList: (objectType: string) => `${BASE}/catalog/${objectType}`,

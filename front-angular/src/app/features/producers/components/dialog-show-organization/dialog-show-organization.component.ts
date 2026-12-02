@@ -1,6 +1,11 @@
 import { Component, Inject } from '@angular/core'
 import { ConfirmDialogData, DialogComponent } from '@/app/shared/components/dialog/dialog.component'
-import { LinkedProducerStatus, Organization, OrganizationStatus } from '@/app/core/models/organization.type'
+import {
+  isOrganizationEditableOnPortal,
+  LinkedProducerStatus,
+  Organization,
+  OrganizationStatus,
+} from '@/app/core/models/organization.type'
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
 import { ButtonComponent } from '@/app/shared/components/button/button.component'
@@ -16,6 +21,7 @@ import { OrganizationsService } from '@/app/core/services/organizations.service'
 export class DialogShowOrganizationComponent {
   readonly OrganizationStatus = OrganizationStatus
   readonly LinkedProducerStatus = LinkedProducerStatus
+  readonly isOrganizationEditableOnPortal = isOrganizationEditableOnPortal
   dialogData: ConfirmDialogData
 
   constructor(

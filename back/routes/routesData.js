@@ -13,6 +13,8 @@ import {
   getLicences,
   getPortalOrg,
   getThemeByLang,
+  refreshPortalOrg,
+  syncPortalOrgLogos,
   testPortalConnection,
 } from '../controllers/dataController.js'
 import { expressErrorHandler } from '../controllers/errorHandler.js'
@@ -48,8 +50,9 @@ catalogApi.get(`/logs`, getCatalogLogs)
 
 catalogApi.get('/portal/test', testPortalConnection)
 
+catalogApi.post(`/portal/organizations/logos`, syncPortalOrgLogos)
 catalogApi.get(`/portal/organizations/:id/:act`, getPortalOrg)
-catalogApi.get(`/portal/organizations/:id`, getPortalOrg)
+catalogApi.get(`/portal/organizations/:id`, refreshPortalOrg)
 catalogApi.get(`/portal/organizations`, getPortalOrg)
 
 // TODO : propagate res.status

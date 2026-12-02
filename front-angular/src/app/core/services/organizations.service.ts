@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core'
 import { HttpClient } from '@angular/common/http'
-import { Observable } from 'rxjs'
+import { Observable, of } from 'rxjs'
 import { API_ENDPOINTS } from '@/app/core/constantes/API_ENDPOINTS'
 import { Organization } from '../models/organization.type'
 import { ConfService } from '@/app/core/services/conf.service'
@@ -18,6 +18,26 @@ export class OrganizationsService {
 
   getOrganization(organizationId: string): Observable<Organization> {
     return this.http.get<Organization>(API_ENDPOINTS.catalog.organizationById(organizationId), { withCredentials: true })
+  }
+
+  /**
+   * When a Portal is connected, fresh data are fetched from the Portal and saved locally before
+   * being returned. Otherwise, the local organization is returned.
+   */
+  refreshOrganization(organizationId: string): Observable<Organization> {
+    if (!this.confService.isPortalConnected()) return this.getOrganization(organizationId)
+    return this.http.get<Organization>(API_ENDPOINTS.catalog.portalOrganizationById(organizationId), {
+      withCredentials: true,
+    })
+  }
+
+  syncOrganizationLogos(organizationIds: string[]): Observable<Organization[]> {
+    if (!this.confService.isPortalConnected() || organizationIds.length === 0) return of([])
+    return this.http.post<Organization[]>(
+      API_ENDPOINTS.catalog.portalOrganizationLogos,
+      { organization_ids: organizationIds },
+      { withCredentials: true }
+    )
   }
 
   getImageUrl(organization: Organization): string | null {

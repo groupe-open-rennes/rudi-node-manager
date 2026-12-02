@@ -28,7 +28,12 @@ import { BadRequestError, NotFoundError } from '../utils/errors.js'
 import { getCatalogHeaders } from '../utils/secu.js'
 import { isUUID } from '../utils/utils.js'
 import { handleError, treatAxiosError } from './errorHandler.js'
-import { getStoragePublicUrl } from './mediaController.js'
+import {
+  getStoragePublicUrl,
+  ORGANIZATION_IMAGE_MAX_SIZE,
+  ORGANIZATION_IMAGE_TYPES,
+  syncOrganizationLogo,
+} from './mediaController.js'
 import { cleanErrMsg } from '../utils/utils.js'
 
 let cache = {}
@@ -172,6 +177,10 @@ export async function getInitData(req, reply) {
       portalConnected: typeof data[3] === 'string' && data[3].startsWith('http'),
       themeLabels: data[0],
       isNativeAuthEnabled: isNativeAuthEnabled(),
+      organizationImage: {
+        types: ORGANIZATION_IMAGE_TYPES,
+        maxSize: ORGANIZATION_IMAGE_MAX_SIZE,
+      },
     }
     return reply ? reply.status(200).json(initData) : initData
   } catch (e) {
@@ -212,4 +221,29 @@ export const getPortalOrg = (req, reply) => {
   } catch (err) {
     return treatAxiosError(err, CATALOG, req, reply)
   }
+}
+
+export const refreshPortalOrg = async (req, reply) => {
+  const id = req?.params?.id
+  if (!isUUID(id)) throw new BadRequestError(`Not a valid UUID: '${id}'`)
+
+  let organization
+  try {
+    const res = await axios.get(getCatalogAdminApiUrl('portal', 'organizations', id), getCatalogHeaders())
+    organization = res.data
+  } catch (err) {
+    return treatAxiosError(err, CATALOG, req, reply)
+  }
+  if (organization && typeof organization === 'object')
+    organization = (await syncOrganizationLogo(req, id)) ?? organization
+  return reply.status(200).send(organization)
+}
+
+export const syncPortalOrgLogos = async (req, reply) => {
+  const ids = req.body?.organization_ids
+  if (!Array.isArray(ids) || ids.some((id) => !isUUID(id)))
+    throw new BadRequestError(`'organization_ids' should be an array of UUIDs`)
+
+  const organizations = await Promise.all([...new Set(ids)].map((id) => syncOrganizationLogo(req, id)))
+  return reply.status(200).send(organizations.filter(Boolean))
 }

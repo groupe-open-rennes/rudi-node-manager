@@ -34,8 +34,9 @@
 | jwt      | data  | GET    | /api/data/logs                     | Get RUDI node Catalog logs                                                         |
 | jwt      | data  | GET    | /api/data/portal/test              | Test the connection from the RUDI node Catalog to the RUDI Portal                  |
 | jwt      | data  | GET    | /api/data/portal/organizations     | Get the organizations from the RUDI Portal                                         |
-| jwt      | data  | GET    | /api/data/portal/organizations/:id | Get an identified organization from the RUDI Portal                                |
+| jwt      | data  | GET    | /api/data/portal/organizations/:id | Refresh an identified organization (and its logo) with the RUDI Portal data        |
 | jwt      | data  | GET    | /api/data/portal/organizations/:id/:act | Run an action on an identified organization on the RUDI Portal                |
+| jwt      | data  | POST   | /api/data/portal/organizations/logos | Sync the logos of the given organizations (body: `organization_ids`) with the RUDI Portal, returns the updated organizations |
 | jwt      | data  | GET    | /api/data/:objectType/search       | Search objects on RUDI node Catalog                                                |
 | jwt      | data  | GET    | /api/data/counts                   | Get metadata counts by status, theme, keyword & producer from RUDI node Catalog    |
 | jwt      | data  | GET    | /api/data/:objectType              | Get a list of objects from RUDI node Catalog                                       |

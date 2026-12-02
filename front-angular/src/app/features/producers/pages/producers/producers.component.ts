@@ -1,4 +1,9 @@
-import { LinkedProducerStatus, OrganizationStatus, Organization } from '@/app/core/models/organization.type'
+import {
+  isOrganizationEditableOnPortal,
+  LinkedProducerStatus,
+  OrganizationStatus,
+  Organization,
+} from '@/app/core/models/organization.type'
 import { OrganizationsStore } from '@/app/core/stores/organizations.store'
 import { SnackBarService } from '@/app/core/services/snackbar.service'
 import { Level } from '@/app/shared/components/notification-template/notification-template.component'
@@ -27,6 +32,7 @@ import { ConfService } from '@/app/core/services/conf.service'
 export class ProducersComponent implements OnInit {
   readonly OrganizationStatus = OrganizationStatus
   readonly LinkedProducerStatus = LinkedProducerStatus
+  readonly isOrganizationEditableOnPortal = isOrganizationEditableOnPortal
   protected readonly store = inject(OrganizationsStore)
   readonly refreshingOrganizationId = signal<string | null>(null)
 

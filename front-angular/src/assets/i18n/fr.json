@@ -9,6 +9,7 @@
       "add": "Ajouter",
       "reset": "Réinitialiser",
       "display": "Afficher",
+      "refresh": "Rafraîchir",
       "close": "Fermer",
       "download": "Télécharger",
       "loadMore": "Charger plus"
@@ -181,7 +182,8 @@
       "search": "Rechercher un producteur",
       "url": "https://",
       "email": "exemple@domaine.com",
-      "phone": "01 23 45 67 89"
+      "phone": "01 23 45 67 89",
+      "updateMessage": "Précisez si besoin le contexte de votre demande de modification"
     },
     "table": {
       "id": "Identifiant",
@@ -195,13 +197,14 @@
       "url": "URL d'accès",
       "email": "Adresse e-mail",
       "phone": "Numéro de téléphone",
+      "updateMessage": "Message à destination des équipes RUDI",
       "status": "Statut organisation",
       "producerStatus": "Statut producteur",
       "actions": "Actions",
       "empty": "Aucun producteur trouvé."
     },
     "actions": {
-      "view": "Voir {{ organizationName }}",
+      "view": "Afficher {{ organizationName }}",
       "refresh": "Rafraîchir les informations de {{ organizationName }}",
       "edit": "Modifier {{ organizationName }}",
       "delete": "Supprimer {{ organizationName }}",
@@ -223,7 +226,10 @@
       },
       "manage": {
         "titleAdd": "Ajouter un producteur",
-        "titleEdit": "Modifier le producteur"
+        "titleEdit": "Modifier le producteur",
+        "confirmUpdateRequest": "Envoyer la demande",
+        "updateRequestInfo": "Les modifications seront soumises au portail pour validation.",
+        "currentImage": "Image actuelle (choisissez une nouvelle image pour la remplacer)"
       }
     },
     "feedback": {
@@ -237,8 +243,13 @@
       "detachError": "Erreur lors du détachement de \"{{ organizationName }}\".",
       "saveSuccessCreated": "Producteur \"{{ organizationName }}\" créé.",
       "saveSuccessEdited": "Producteur \"{{ organizationName }}\" modifié.",
+      "updateRequestSuccess": "Demande de modification de \"{{ organizationName }}\" envoyée au portail.",
+      "updateConflictError": "Ce producteur ne peut pas être modifié dans son état actuel.",
+      "updateForbiddenError": "Ce producteur doit être rattaché au nœud pour être modifié.",
       "imageUploadError": "L'envoi de l'image vers le portail a échoué : le producteur n'a pas été créé.",
       "imageUploadErrorWithReason": "L'envoi de l'image vers le portail a échoué, le producteur n'a pas été créé : {{ reason }}",
+      "imageUploadUpdateError": "L'envoi de l'image vers le portail a échoué : la demande de modification n'a pas été envoyée.",
+      "imageUploadUpdateErrorWithReason": "L'envoi de l'image vers le portail a échoué, la demande de modification n'a pas été envoyée : {{ reason }}",
       "saveError": "Erreur lors de l'opération."
     },
     "statusOrganization": {
@@ -247,7 +258,10 @@
       "in_progress": "Publication en attente de validation",
       "cancelled": "Publication refusée",
       "validated": "Publié",
-      "disengaged": "Archivé"
+      "disengaged": "Archivé",
+      "archive_in_progress": "Archivage en attente de validation",
+      "update_in_progress": "Modification en attente de validation",
+      "update_refused": "Modification refusée"
     },
     "statusProducer": {
       "null": "Non rattaché",

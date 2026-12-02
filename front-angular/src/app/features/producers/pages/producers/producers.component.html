@@ -79,20 +79,30 @@
           <td class="actions">
             <div>
               <app-button icon="autorenew" variant="secondary" size="s"
+                [tooltip]="'common.actions.refresh' | translate"
                 [ariaLabel]="'organizations.actions.refresh' | translate: { organizationName: organization.organization_name }"
                 (clicked)="refreshOrganization(organization.organization_id)" />
               @if(confService.isPortalConnected()) {
               <app-button icon="visibility" [text]="'common.actions.display' | translate" variant="secondary" size="s"
                 [ariaLabel]="'organizations.actions.view' | translate: { organizationName: organization.organization_name }"
                 (clicked)="openOrganizationDialog(organization)" />
+              @if(isOrganizationEditableOnPortal(organization)) {
+              <app-button icon="edit" variant="secondary" size="s"
+                [tooltip]="'common.actions.edit' | translate"
+                [ariaLabel]="'organizations.actions.edit' | translate: { organizationName: organization.organization_name }"
+                (clicked)="openEditOrganizationDialog(organization)" />
+              }
               } @else {
               <app-button icon="visibility" variant="secondary" size="s"
+                [tooltip]="'common.actions.display' | translate"
                 [ariaLabel]="'organizations.actions.view' | translate: { organizationName: organization.organization_name }"
                 (clicked)="openOrganizationDialog(organization)" />
               <app-button icon="edit" variant="secondary" size="s"
+                [tooltip]="'common.actions.edit' | translate"
                 [ariaLabel]="'organizations.actions.edit' | translate: { organizationName: organization.organization_name }"
                 (clicked)="openEditOrganizationDialog(organization)" />
               <app-button icon="delete" variant="secondary" size="s"
+                [tooltip]="'common.actions.delete' | translate"
                 [ariaLabel]="'organizations.actions.delete' | translate: { organizationName: organization.organization_name }"
                 (clicked)="openDeleteDialog(organization)" />
               }

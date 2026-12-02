@@ -24,14 +24,7 @@ export interface ManageOrganizationDialogData {
 @Component({
   selector: 'app-dialog-manage-organization',
   standalone: true,
-  imports: [
-    DialogComponent,
-    FormInputComponent,
-    TranslateModule,
-    TextareaComponent,
-    FormsModule,
-    ImageUploadComponent,
-  ],
+  imports: [DialogComponent, FormInputComponent, TranslateModule, TextareaComponent, FormsModule, ImageUploadComponent],
   providers: [OrganizationsStore],
   templateUrl: './dialog-manage-organization.component.html',
   styleUrl: './dialog-manage-organization.component.scss',
@@ -50,6 +43,8 @@ export class DialogManageOrganizationComponent implements OnInit {
   organization_url: string = ''
   organization_email: string = ''
   organization_phone: string = ''
+  organization_update_message: string = ''
+  currentImageUrl: string | null = null
   dialogData!: ConfirmDialogData
 
   ngOnInit() {
@@ -74,13 +69,16 @@ export class DialogManageOrganizationComponent implements OnInit {
       this.organization_url = this.data.organization.organization_url ?? ''
       this.organization_email = this.data.organization.organization_email ?? ''
       this.organization_phone = this.data.organization.organization_phone ?? ''
+      this.currentImageUrl = this.store.getImageUrl(this.data.organization)
     }
 
     this.dialogData = {
       title: this.translate.instant(
         this.data.mode === 'edit' ? 'organizations.dialog.manage.titleEdit' : 'organizations.dialog.manage.titleAdd'
       ),
-      confirmText: this.translate.instant('common.actions.save'),
+      confirmText: this.translate.instant(
+        this.isPortalUpdate ? 'organizations.dialog.manage.confirmUpdateRequest' : 'common.actions.save'
+      ),
       cancelText: this.translate.instant('common.actions.cancel'),
       isDanger: false,
     }
@@ -90,11 +88,19 @@ export class DialogManageOrganizationComponent implements OnInit {
     this.snackBarService.openSnackBar({ message, level }, 3000)
   }
 
+  get isPortalUpdate(): boolean {
+    return this.data.mode === 'edit' && this.confService.isPortalConnected()
+  }
+
   handleConfirm() {
     if (this.organizationForm.invalid) {
       this.organizationForm.form.markAllAsTouched()
       return
     }
+
+    const isPortalConnected = this.confService.isPortalConnected()
+    const isEdit = this.data.mode === 'edit'
+    const coordinates = isEdit ? this.data.organization?.organization_coordinates : undefined
 
     const newOrganization: Organization = {
       organization_id: this.organization_id,
@@ -102,24 +108,29 @@ export class DialogManageOrganizationComponent implements OnInit {
       organization_caption: this.organization_caption,
       organization_summary: this.organization_summary,
       organization_address: this.organization_address,
-      ...(this.confService.isPortalConnected() && {
+      ...(coordinates && { organization_coordinates: coordinates }),
+      ...(isPortalConnected && {
         organization_url: this.organization_url || undefined,
         organization_email: this.organization_email || undefined,
         organization_phone: this.organization_phone || undefined,
       }),
+      ...(this.isPortalUpdate && {
+        organization_update_message: this.organization_update_message || undefined,
+      }),
     }
 
-    const request =
-      this.data.mode === 'edit'
-        ? this.store.updateOrganization(newOrganization)
-        : this.store.createOrganization( newOrganization, this.confService.isPortalConnected() ? this.organizationImage : null)
+    const image = isPortalConnected ? this.organizationImage : null
+    const request = isEdit
+      ? this.store.updateOrganization(newOrganization, image)
+      : this.store.createOrganization(newOrganization, image)
 
     request.subscribe({
       next: () => {
-        const key =
-          this.data.mode === 'edit'
-            ? 'organizations.feedback.saveSuccessEdited'
-            : 'organizations.feedback.saveSuccessCreated'
+        const key = !isEdit
+          ? 'organizations.feedback.saveSuccessCreated'
+          : this.isPortalUpdate
+            ? 'organizations.feedback.updateRequestSuccess'
+            : 'organizations.feedback.saveSuccessEdited'
         this.snackbar(
           this.translate.instant(key, { organizationName: newOrganization.organization_name }),
           Level.SUCCESS
@@ -136,14 +147,20 @@ export class DialogManageOrganizationComponent implements OnInit {
   private getErrorMessage(err: unknown): string {
     if (err instanceof OrganizationImageUploadError) {
       const reason = (err.cause as HttpErrorResponse)?.error?.message
+      const prefix = this.data.mode === 'edit' ? 'organizations.feedback.imageUploadUpdateError' : 'organizations.feedback.imageUploadError'
       return reason
-        ? this.translate.instant('organizations.feedback.imageUploadErrorWithReason', { reason })
-        : this.translate.instant('organizations.feedback.imageUploadError')
+        ? this.translate.instant(`${prefix}WithReason`, { reason })
+        : this.translate.instant(prefix)
     }
     return this.translate.instant(this.getErrorKey(err))
   }
 
   private getErrorKey(err: unknown): string {
+    if (this.isPortalUpdate) {
+      const status = (err as HttpErrorResponse)?.status
+      if (status === 409) return 'organizations.feedback.updateConflictError'
+      if (status === 403) return 'organizations.feedback.updateForbiddenError'
+    }
     return 'organizations.feedback.saveError'
   }
 

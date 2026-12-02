@@ -31,6 +31,7 @@ export class FormInputComponent {
   @Input() placeholder?: string
   @Input() autocomplete?: string
   @Input() required: boolean = false
+  @Input() readonly: boolean = false
 
   onModelChange(value: string) {
     this.model = value

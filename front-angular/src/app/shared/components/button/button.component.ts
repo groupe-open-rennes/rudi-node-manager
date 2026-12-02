@@ -1,12 +1,13 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core'
 import { Router } from '@angular/router'
 import { MatIconModule } from '@angular/material/icon'
+import { MatTooltipModule } from '@angular/material/tooltip'
 import { NgClass } from '@angular/common'
 
 @Component({
   selector: 'app-button',
   standalone: true,
-  imports: [MatIconModule, NgClass],
+  imports: [MatIconModule, MatTooltipModule, NgClass],
   templateUrl: './button.component.html',
   styleUrl: './button.component.scss',
 })
@@ -16,6 +17,7 @@ export class ButtonComponent {
   @Input() text?: string
   @Input() icon?: string
   @Input() ariaLabel?: string
+  @Input() tooltip?: string
 
   @Input() variant: 'primary' | 'secondary' | 'outline' | 'header' | 'danger' = 'primary'
   @Input() type: 'button' | 'submit' = 'button'
