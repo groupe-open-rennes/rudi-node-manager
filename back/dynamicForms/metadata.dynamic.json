@@ -21,7 +21,7 @@
             {
               "type": "ENDPOINT",
               "value": {
-                "endpoint": "/manager/api/catalog/enum",
+                "endpoint": "/catalog/enum",
                 "key": "filetypes"
               }
             }
@@ -37,7 +37,7 @@
             {
               "type": "ENDPOINT",
               "value": {
-                "endpoint": "/manager/api/catalog/pub_keys",
+                "endpoint": "/catalog/pub_keys",
                 "idKey": "name",
                 "nameKey": "name"
               }
@@ -71,7 +71,7 @@
             {
               "type": "ENDPOINT",
               "value": {
-                "endpoint": "/manager/api/open/interface-contract"
+                "endpoint": "/open/interface-contract"
               }
             }
           ]
@@ -143,7 +143,7 @@
             {
               "type": "ENDPOINT",
               "value": {
-                "endpoint": "/manager/api/catalog/enum",
+                "endpoint": "/catalog/enum",
                 "key": "languages"
               }
             }
@@ -162,7 +162,7 @@
             {
               "type": "ENDPOINT",
               "value": {
-                "endpoint": "/manager/api/catalog/enum",
+                "endpoint": "/catalog/enum",
                 "key": "languages"
               }
             }
@@ -181,7 +181,7 @@
             {
               "type": "ENDPOINT",
               "value": {
-                "endpoint": "/manager/api/catalog/enum",
+                "endpoint": "/catalog/enum",
                 "key": "themes"
               }
             }
@@ -204,7 +204,7 @@
             {
               "type": "ENDPOINT",
               "value": {
-                "endpoint": "/manager/api/catalog/enum",
+                "endpoint": "/catalog/enum",
                 "key": "keywords"
               }
             }
@@ -220,7 +220,7 @@
             {
               "type": "ENDPOINT",
               "value": {
-                "endpoint": "/manager/api/catalog/enum",
+                "endpoint": "/catalog/enum",
                 "key": "updatefrequencies"
               }
             }
@@ -239,7 +239,7 @@
             {
               "type": "ENDPOINT",
               "value": {
-                "endpoint": "/manager/api/catalog/organizations",
+                "endpoint": "/catalog/organizations",
                 "idKey": "organization_id",
                 "nameKey": "organization_name"
               }
@@ -263,7 +263,7 @@
             {
               "type": "ENDPOINT",
               "value": {
-                "endpoint": "/manager/api/catalog/contacts",
+                "endpoint": "/catalog/contacts",
                 "idKey": "contact_id",
                 "nameKey": "contact_name"
               }
@@ -284,7 +284,7 @@
             {
               "type": "ENDPOINT",
               "value": {
-                "endpoint": "/manager/api/catalog/enum",
+                "endpoint": "/catalog/enum",
                 "key": "languages"
               }
             }
@@ -388,7 +388,7 @@
             {
               "type": "ENDPOINT",
               "value": {
-                "endpoint": "/manager/api/catalog/enum",
+                "endpoint": "/catalog/enum",
                 "key": "storagestatus"
               }
             }
@@ -413,7 +413,7 @@
             {
               "type": "ENDPOINT",
               "value": {
-                "endpoint": "/manager/api/catalog/enum",
+                "endpoint": "/catalog/enum",
                 "key": "licencetypes"
               }
             }
@@ -439,7 +439,7 @@
             {
               "type": "ENDPOINT",
               "value": {
-                "endpoint": "/manager/api/catalog/licences",
+                "endpoint": "/catalog/licences",
                 "idKey": "concept_code",
                 "nameKey": "concept_code"
               }
@@ -466,7 +466,7 @@
             {
               "type": "ENDPOINT",
               "value": {
-                "endpoint": "/manager/api/catalog/enum",
+                "endpoint": "/catalog/enum",
                 "key": "languages"
               }
             }
@@ -501,7 +501,7 @@
             {
               "type": "ENDPOINT",
               "value": {
-                "endpoint": "/manager/api/catalog/enum",
+                "endpoint": "/catalog/enum",
                 "key": "languages"
               }
             }
@@ -517,7 +517,7 @@
             {
               "type": "ENDPOINT",
               "value": {
-                "endpoint": "/manager/api/catalog/enum",
+                "endpoint": "/catalog/enum",
                 "key": "languages"
               }
             }
@@ -533,7 +533,7 @@
             {
               "type": "ENDPOINT",
               "value": {
-                "endpoint": "/manager/api/catalog/enum",
+                "endpoint": "/catalog/enum",
                 "key": "languages"
               }
             }
@@ -549,7 +549,7 @@
             {
               "type": "ENDPOINT",
               "value": {
-                "endpoint": "/manager/api/catalog/enum",
+                "endpoint": "/catalog/enum",
                 "key": "languages"
               }
             }
@@ -565,7 +565,7 @@
             {
               "type": "ENDPOINT",
               "value": {
-                "endpoint": "/manager/api/catalog/enum",
+                "endpoint": "/catalog/enum",
                 "key": "languages"
               }
             }
@@ -641,7 +641,7 @@
             {
               "type": "ENDPOINT",
               "value": {
-                "endpoint": "/manager/api/catalog/organizations",
+                "endpoint": "/catalog/organizations",
                 "idKey": "organization_id",
                 "nameKey": "organization_name"
               }
@@ -662,7 +662,7 @@
             {
               "type": "ENDPOINT",
               "value": {
-                "endpoint": "/manager/api/catalog/contacts",
+                "endpoint": "/catalog/contacts",
                 "idKey": "contact_id",
                 "nameKey": "contact_name"
               }

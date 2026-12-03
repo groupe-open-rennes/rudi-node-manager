@@ -6,7 +6,7 @@ const mod = 'manager.app'
 // -------------------------------------------------------------------------------------------------
 // External dependencies
 // -------------------------------------------------------------------------------------------------
-import { existsSync } from 'fs'
+import { existsSync, readFileSync } from 'fs'
 
 import cookieParser from 'cookie-parser'
 import express from 'express'
@@ -20,8 +20,11 @@ import {
   getBackendListeningPort,
   getConf,
   getDirectBack,
+  getDirectFront,
+  getPublicFront,
   getPublicManager,
   getRouterBack,
+  getRouterFront,
   getRouterPath,
 } from './config/config.js'
 
@@ -50,7 +53,7 @@ import { dbInitialize } from './database/scripts/initDatabase.js'
 import { ConnectionError } from './utils/errors.js'
 import { passportAuthenticate, passportInitialize } from './utils/passportSetup.js'
 import { checkRolePerm } from './utils/roleCheck.js'
-import { backoffDelay, getDomain, getHost, getRootDir, pathJoin, sleep } from './utils/utils.js'
+import { backoffDelay, getDomain, getHost, getRootDir, pathJoin, removeTrailingSlash, sleep } from './utils/utils.js'
 import { LRUCache } from 'lru-cache'
 
 // -------------------------------------------------------------------------------------------------
@@ -292,14 +295,27 @@ const launchManagerRouter = async ({ catalogUrl, storageUrl }) => {
     const indexHtml = pathJoin(frontDir, 'index.html')
     logI(mod, 'serve', `Serving the built Angular app from ${frontDir}`)
 
-    // Serving the static ressources
-    managerApp.use(express.static(frontDir))
+    if (existsSync(indexHtml)) {
+      // One build for any prefix: the <base href> is set from the conf (manager_prefix + frontend_prefix)
+      const frontBaseHref = `${removeTrailingSlash(getPublicFront())}/`
+      const indexContent = readFileSync(indexHtml, 'utf-8').replace(
+        /<base href="[^"]*"\s*\/?>/i,
+        `<base href="${frontBaseHref}">`
+      )
+      logI(mod, 'serve', `Angular base href: ${frontBaseHref}`)
 
-    // Redirecting everything else to the Angular front
-    managerApp.get(/.*/, (req, reply) => {
-      logD(mod, trace, `Serving Angular index.html for ${req.url}`)
-      reply.sendFile(indexHtml)
-    })
+      // Static ressources served with the prefix (kept by the reverse proxy) and without it (removed by the proxy)
+      const serveStatic = express.static(frontDir, { index: false })
+      for (const frontPath of new Set([getRouterFront(), getDirectFront()])) managerApp.use(frontPath, serveStatic)
+
+      // Redirecting everything else to the Angular front
+      managerApp.get(/.*/, (req, reply) => {
+        logD(mod, trace, `Serving Angular index.html for ${req.url}`)
+        reply.set('Cache-Control', 'no-cache').type('html').send(indexContent)
+      })
+    } else {
+      logE(mod, 'serve', `Angular app not found: ${indexHtml}`)
+    }
   }
 
   // -----------------------------------------------------------------------------------------------

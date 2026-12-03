@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core'
 import { HttpClient } from '@angular/common/http'
 import { catchError, forkJoin, map, Observable, of, tap } from 'rxjs'
+import { API_ENDPOINTS } from '@/app/core/constantes/API_ENDPOINTS'
 import {
   DynamicEndpointValue,
   DynamicFieldType,
@@ -30,7 +31,7 @@ export class DynamicEnumService {
 
     const requests: Record<string, Observable<Record<string, unknown>>> = {}
     for (const ep of uncached) {
-      requests[ep] = this.http.get<Record<string, unknown>>(ep, { withCredentials: true }).pipe(
+      requests[ep] = this.http.get<Record<string, unknown>>(API_ENDPOINTS.back(ep), { withCredentials: true }).pipe(
         tap((data) => this.cache.set(ep, data)),
         catchError(() => of({} as Record<string, unknown>))
       )

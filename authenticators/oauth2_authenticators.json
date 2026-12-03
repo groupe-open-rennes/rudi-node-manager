@@ -18,7 +18,8 @@
       "tokenUri": "${serverUrl}/oauth2/token",
       "userInfoUri": "${serverUrl}/oauth2/userinfo",
       "jwkSetUri": "${serverUrl}/oauth2/jwks",
-      "userNameAttribute": "sub"
+      "userNameAttribute": "sub",
+      "roleConvertExpression": "rudi_rm_(a-zA-Z0-9_\\-]+)"
     }
   }
 ]

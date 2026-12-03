@@ -6,7 +6,9 @@ import { AccountService } from '@/app/core/services/account.service'
 import { AuthService } from '@/app/core/auth/auth.service'
 import { API_ENDPOINTS } from '@/app/core/constantes/API_ENDPOINTS'
 
-const NO_REFRESH_URLS = [
+// Evaluated per request: the endpoints depend on the backend path loaded from the conf
+const getNoRefreshUrls = () => [
+  API_ENDPOINTS.conf,
   API_ENDPOINTS.auth.login,
   API_ENDPOINTS.auth.logout,
   API_ENDPOINTS.auth.register,
@@ -24,7 +26,7 @@ export const AuthInterceptor: HttpInterceptorFn = (req, next) => {
     withCredentials: true,
   })
 
-  if (NO_REFRESH_URLS.some((url) => request.url.startsWith(url))) {
+  if (getNoRefreshUrls().some((url) => request.url.startsWith(url))) {
     return next(request)
   }
 

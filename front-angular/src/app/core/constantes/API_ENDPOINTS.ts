@@ -1,9 +1,16 @@
-const BASE = '/manager/api'
+const DEFAULT_BASE = '/manager/api'
 const OAUTH2_ACTION_KEY = 'action'
 const OAUTH2_ACTION_LOGIN = 'login'
 
-export const API_ENDPOINTS = {
-  conf: `${BASE}/conf`,
+/**
+ * Builds the Manager backend endpoints from its public backend path.
+ * @param BASE public backend path of the Manager (e.g. `/manager/api`), given by the conf (`backPath`)
+ */
+const buildApiEndpoints = (BASE: string) => ({
+  // Relative URL resolved against the <base href> (set by the Manager): reaches the Manager whatever its prefix
+  conf: 'conf',
+  // Path relative to the Manager backend (e.g. endpoints given by the dynamic forms: `/catalog/enum`)
+  back: (path: string) => `${BASE}/${path.replace(/^\/+/, '')}`,
   auth: {
     login: `${BASE}/front/login`,
     refresh: `${BASE}/oauth2/refresh-token`,
@@ -45,4 +52,15 @@ export const API_ENDPOINTS = {
       `${BASE}/oauth2/authenticators/${authenticatorName}?${OAUTH2_ACTION_KEY}=${action}`,
     authenticatorIcon: (authenticatorName: string) => `${BASE}/oauth2/authenticators/icons/${authenticatorName}`,
   },
+})
+
+// Live binding: always read `API_ENDPOINTS.xxx` at call time (never copy it at module load)
+export let API_ENDPOINTS = buildApiEndpoints(DEFAULT_BASE)
+
+/**
+ * Rebuilds the endpoints with the backend path exposed by the Manager conf.
+ * @param backPath public backend path of the Manager (e.g. `/geo-data/api`)
+ */
+export const setApiBasePath = (backPath?: string | null): void => {
+  API_ENDPOINTS = buildApiEndpoints(backPath ? backPath.replace(/\/+$/, '') : DEFAULT_BASE)
 }
