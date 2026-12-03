@@ -16,7 +16,6 @@ import {
   getPortalOrg,
   getThemeByLang,
   searchPortalOrganizationsCatalog,
-  getThemeByLang,
   refreshPortalOrg,
   syncPortalOrgLogos,
   testPortalConnection,
