@@ -1,8 +1,8 @@
 <app-dialog [data]="dialogData" [onConfirm]="handleConfirm.bind(this)" [onCancel]="handleCancel.bind(this)">
   <form #contactForm="ngForm" class="form">
     <app-form-input [label]="'common.form.name' | translate" name="name" type="text" [(model)]="name"
-      [placeholder]="'common.form.name' | translate" [required]="true"></app-form-input>
+                    [placeholder]="'common.form.name' | translate" [required]="true"></app-form-input>
     <app-form-input [label]="'common.form.email' | translate" name="email" type="email" [(model)]="email"
-      [placeholder]="'common.form.email' | translate" [required]="true"></app-form-input>
+                    [placeholder]="'common.form.email' | translate" [required]="true"></app-form-input>
   </form>
 </app-dialog>

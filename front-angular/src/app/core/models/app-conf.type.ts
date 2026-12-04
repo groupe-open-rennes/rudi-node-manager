@@ -10,4 +10,8 @@ export interface AppConf {
   portalConnected: boolean
   themeLabels: Record<string, string>
   isNativeAuthEnabled: boolean
+  organizationImage: {
+    types: string[]
+    maxSize: number
+  }
 }

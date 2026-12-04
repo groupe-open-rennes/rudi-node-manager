@@ -23,13 +23,15 @@ export class ButtonComponent {
   @Input() type: 'button' | 'submit' = 'button'
   @Input() size: 's' | 'm' | 'l' = 'm'
   @Input() disabled: boolean = false
+  @Input() loading: boolean = false
 
   @Input() route?: string
 
   @Output() clicked = new EventEmitter<void>()
 
   onClick() {
-    if (this.disabled) {
+    if (this.disabled) return
+    if (this.disabled || this.loading) {
       return
     }
     if (this.route) {
