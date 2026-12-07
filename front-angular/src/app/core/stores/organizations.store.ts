@@ -49,11 +49,7 @@ export const OrganizationsStore = signalStore(
                 next: (organizations) => patchState(store, { organizations, loading: false }),
                 error: () => patchState(store, { loading: false }),
               }),
-              switchMap((organizations) =>
-                organizationsService
-                  .syncOrganizationLogos(organizations.map((organization) => organization.organization_id))
-                  .pipe(catchError(() => EMPTY))
-              ),
+              switchMap(() => organizationsService.syncOrganizationLogos().pipe(catchError(() => EMPTY))),
               tap((updatedOrganizations) => {
                 if (updatedOrganizations.length === 0) return
                 const updatedById = new Map(updatedOrganizations.map((org) => [org.organization_id, org]))

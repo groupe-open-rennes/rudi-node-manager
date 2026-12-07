@@ -31,13 +31,9 @@ export class OrganizationsService {
     })
   }
 
-  syncOrganizationLogos(organizationIds: string[]): Observable<Organization[]> {
-    if (!this.confService.isPortalConnected() || organizationIds.length === 0) return of([])
-    return this.http.post<Organization[]>(
-      API_ENDPOINTS.catalog.portalOrganizationLogos,
-      { organization_ids: organizationIds },
-      { withCredentials: true }
-    )
+  syncOrganizationLogos(): Observable<Organization[]> {
+    if (!this.confService.isPortalConnected()) return of([])
+    return this.http.post<Organization[]>(API_ENDPOINTS.catalog.portalOrganizationLogos, {}, { withCredentials: true })
   }
 
   getImageUrl(organization: Organization): string | null {

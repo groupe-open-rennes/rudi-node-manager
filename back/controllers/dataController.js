@@ -237,10 +237,14 @@ export const refreshPortalOrg = async (req, reply) => {
 }
 
 export const syncPortalOrgLogos = async (req, reply) => {
-  const ids = req.body?.organization_ids
-  if (!Array.isArray(ids) || ids.some((id) => !isUUID(id)))
-    throw new BadRequestError(`'organization_ids' should be an array of UUIDs`)
+  let ids
+  try {
+    const res = await axios.get(getCatalogAdminApiUrl('portal', 'organizations', 'logos'), getCatalogHeaders())
+    ids = Array.isArray(res.data) ? res.data.filter((id) => isUUID(id)) : []
+  } catch (err) {
+    return treatAxiosError(err, CATALOG, req, reply)
+  }
 
-  const organizations = await Promise.all([...new Set(ids)].map((id) => syncOrganizationLogo(req, id)))
+  const organizations = await Promise.all(ids.map((id) => syncOrganizationLogo(req, id)))
   return reply.status(200).send(organizations.filter(Boolean))
 }
