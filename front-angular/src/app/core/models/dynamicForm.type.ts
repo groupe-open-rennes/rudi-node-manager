@@ -73,6 +73,12 @@ export interface MediaChecksum {
   hash: string
 }
 
+export interface MediaConnectorParameter {
+  key: string
+  value: unknown
+  type?: string
+}
+
 export interface MediaValue {
   media_type: string
   media_id: string
@@ -81,10 +87,22 @@ export interface MediaValue {
   connector: {
     url: string
     interface_contract: string
+    connector_parameters?: MediaConnectorParameter[]
   }
   connector_parameters?: { key: string; value: string }[]
   file_type?: string
   file_size?: number
+  file_storage_status?: string
+  checksum: MediaChecksum
+}
+
+/** Reply of the Manager once a media file is uploaded and committed */
+export interface MediaUploadResult {
+  status: string
+  media_id: string
+  commit_id?: string
+  metadata_list?: string[]
+  file_size: number
   checksum: MediaChecksum
 }
 

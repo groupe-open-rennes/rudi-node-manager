@@ -52,6 +52,7 @@
 | jwt      | media | POST   | /api/media/catalog-commit          | Alias of /api/media/api-commit                                                     |
 | jwt      | media | POST   | /api/media/api-commit              | Confirm a successful media upload to the RUDI node Catalog                         |
 | jwt      | media | POST   | /api/media/commit                  | Confirm a successful media upload to both RUDI node Catalog & Storage              |
+| jwt      | media | POST   | /api/media/upload/:id              | Upload (raw body, optional `?pub_key_name=` encryption) & commit a media file      |
 | jwt      | media | GET    | /api/media/:id                     | Get the metadata for an identified media from RUDI node Catalog                    |
 | jwt      | media | GET    | /api/media/download/:id            | Get the file for an identified media from RUDI node Storage                        |
 |          |       |        |                                    |                                                                                    |

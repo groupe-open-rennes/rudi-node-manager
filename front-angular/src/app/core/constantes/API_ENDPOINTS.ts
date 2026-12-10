@@ -41,6 +41,7 @@ const buildApiEndpoints = (BASE: string) => ({
   },
   storage: {
     organizationImage: `${BASE}/storage/organization-image`,
+    mediaUpload: (mediaId: string) => `${BASE}/storage/upload/${mediaId}`,
   },
   open: {
     dynamicMetadata: `${BASE}/open/dynamic-metadata`,

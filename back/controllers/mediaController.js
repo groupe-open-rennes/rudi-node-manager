@@ -6,6 +6,7 @@ const mod = 'mediaCtrl'
 import { extractJwt } from '@aqmo.org/jwt-lib'
 import axios from 'axios'
 import { randomUUID } from 'node:crypto'
+import { pipeline } from 'node:stream'
 
 // -------------------------------------------------------------------------------------------------
 // Internal dependencies
@@ -14,6 +15,13 @@ import { CATALOG, getCatalogAdminUrl, getStorageDwnlUrl, getStorageUrl, MANAGER,
 import { dbGetUserByUsername } from '../database/database.js'
 import { NotFoundError, RudiError, UnauthorizedError } from '../utils/errors.js'
 import { logD, logE, logW } from '../utils/logger.js'
+import {
+  createChecksumPassThrough,
+  createRsaOaepAesGcmEncryptor,
+  CRYPT_SUFFIX,
+  getEncryptedFileSize,
+  getPubKeyCut,
+} from '../utils/mediaCrypto.js'
 import {
   CONSOLE_TOKEN_NAME,
   extractCookieFromReq,
@@ -146,14 +154,17 @@ export async function uploadOrganizationImage(req, reply) {
 
     const fileType = req.headers['content-type']
     if (!ORGANIZATION_IMAGE_TYPES.includes(fileType))
-      return reply
-        .status(400)
-        .json({ statusCode: 400, message: `Image type not accepted: ${fileType} (accepted: ${ORGANIZATION_IMAGE_TYPES.join(', ')})` })
+      return reply.status(400).json({
+        statusCode: 400,
+        message: `Image type not accepted: ${fileType} (accepted: ${ORGANIZATION_IMAGE_TYPES.join(', ')})`,
+      })
 
     const fileSize = Number(req.headers['content-length'])
     if (!fileSize) return reply.status(400).json({ statusCode: 400, message: 'Empty image' })
     if (fileSize > ORGANIZATION_IMAGE_MAX_SIZE)
-      return reply.status(413).json({ statusCode: 413, message: `Image too large (max ${ORGANIZATION_IMAGE_MAX_SIZE} bytes)` })
+      return reply
+        .status(413)
+        .json({ statusCode: 413, message: `Image too large (max ${ORGANIZATION_IMAGE_MAX_SIZE} bytes)` })
 
     const imageContent = await readRequestBody(req, ORGANIZATION_IMAGE_MAX_SIZE)
     const encodedFileName = req.headers['x-file-name']
@@ -354,5 +365,334 @@ const commitOnCatalog = async (mediaId, commitId) => {
       err.response?.data ?? err.response?.statusText ?? err.response
     )
     throw err
+  }
+}
+
+// -------------------------------------------------------------------------------------------------
+// Metadata media file upload
+// -------------------------------------------------------------------------------------------------
+/** Keys of the media connector parameters that describe the encryption of the file */
+const PARAM_ENCRYPTED = 'encrypted'
+const PARAM_PUB_KEY_CUT = 'pub_key_cut'
+const PARAM_PUB_KEY_NAME = 'pub_key_name'
+const PARAM_ORIGINAL_MIME_TYPE = 'original_mime_type'
+const PARAM_ENCRYPTED_MIME_TYPE = 'encrypted_mime_type'
+const ENCRYPTION_PARAMS = [
+  PARAM_ENCRYPTED,
+  PARAM_PUB_KEY_CUT,
+  PARAM_PUB_KEY_NAME,
+  PARAM_ORIGINAL_MIME_TYPE,
+  PARAM_ENCRYPTED_MIME_TYPE,
+]
+
+/**
+ * Remove the '+crypt' suffix of a file name or of a MIME type, so that a file can be uploaded
+ * again (e.g. after a failed commit) without stacking the suffixes.
+ * @param {string} value a file name or a MIME type
+ * @returns {string} the value without the encryption suffix
+ */
+const removeCryptSuffix = (value) =>
+  `${value ?? ''}`.endsWith(CRYPT_SUFFIX) ? `${value}`.slice(0, -CRYPT_SUFFIX.length) : `${value ?? ''}`
+
+/**
+ * Read the statuses sent back by Storage when a file is posted.
+ * Storage streams a JSON array of statuses and sends its HTTP headers before the file is
+ * processed: an error may then come with a 200 HTTP status, as the last element of the array.
+ * @param {*} data the body of the Storage response
+ * @returns {object[]} the list of statuses
+ */
+const readStorageStatuses = (data) => {
+  if (Array.isArray(data)) return data
+  try {
+    const statuses = JSON.parse(data)
+    if (Array.isArray(statuses)) return statuses
+  } catch {
+    // The error message inserted as is by Storage may break the JSON syntax
+  }
+  return [{ status: 'error', msg: `${data}` }]
+}
+
+/**
+ * Build the connector parameters of an uploaded media: the previous encryption parameters are
+ * replaced by the ones of the new file (same parameters as the ones set by the legacy console).
+ * @param {object[]} connectorParams the current connector parameters of the media
+ * @param {object} encryption the encryption information, undefined if the file is not encrypted
+ * @param {string} encryption.pubKeyName the name of the public key
+ * @param {string} encryption.pubKeyPem the PEM of the public key
+ * @param {string} encryption.originalType the MIME type of the original file
+ * @param {string} encryption.encryptedType the MIME type of the encrypted file
+ * @returns {object[]} the updated connector parameters, undefined if there are none
+ */
+const getUploadedMediaConnectorParams = (connectorParams, encryption) => {
+  const params = (connectorParams ?? []).filter((param) => !ENCRYPTION_PARAMS.includes(param?.key))
+  if (encryption)
+    params.push(
+      { key: PARAM_ENCRYPTED, value: true, type: 'BOOLEAN' },
+      { key: PARAM_PUB_KEY_CUT, value: getPubKeyCut(encryption.pubKeyPem), type: 'STRING' },
+      { key: PARAM_PUB_KEY_NAME, value: encryption.pubKeyName, type: 'STRING' },
+      { key: PARAM_ORIGINAL_MIME_TYPE, value: encryption.originalType, type: 'STRING' },
+      { key: PARAM_ENCRYPTED_MIME_TYPE, value: encryption.encryptedType, type: 'STRING' }
+    )
+  return params.length ? params : undefined
+}
+
+/**
+ * Stop forwarding the request body (e.g. when Storage rejected the file) and drain the rest of
+ * it, so that the client gets the error reply instead of a broken connection.
+ * @param {object} req the incoming request
+ * @param {object} stream the stream the request body was piped to
+ */
+const drainRequest = (req, stream) => {
+  req.unpipe(stream)
+  req.resume()
+}
+
+/**
+ * Tag an error with the RUDI module that raised it, so that the reply names the right module.
+ * @param {Error} err the error
+ * @param {string} rudiModule the RUDI module that raised the error
+ * @returns {Error} the tagged error
+ */
+const fromModule = (err, rudiModule) => {
+  if (!err.rudiModule) err.rudiModule = rudiModule
+  return err
+}
+
+/**
+ * Check that the file is sent as a raw stream with a known length.
+ * @param {object} req the incoming request
+ * @returns {object} the error to send back ({ statusCode, message }), undefined if the request is valid
+ */
+const checkUploadRequest = (req) => {
+  // A JSON body would be parsed (and consumed) by express.json()
+  if (!req.is('application/octet-stream'))
+    return { statusCode: 415, message: `The file should be sent as 'application/octet-stream'` }
+  const contentLength = req.headers['content-length']
+  if (contentLength === undefined) return { statusCode: 411, message: `The 'Content-Length' header is required` }
+  if (!Number(contentLength)) return { statusCode: 400, message: 'Empty file' }
+  return undefined
+}
+
+/**
+ * Get from the Catalog the media to upload and, if needed, the public key to encrypt its file.
+ * @param {string} mediaId the id of the media
+ * @param {string} pubKeyName the name of the public key, undefined if the file is not encrypted
+ * @returns {Promise<object>} { media, pubKeyPem }
+ */
+const getMediaToUpload = async (mediaId, pubKeyName) => {
+  let media, pubKeyPem
+  try {
+    media = (await axios.get(getCatalogAdminUrl('media', mediaId), getCatalogHeaders())).data
+    if (pubKeyName) {
+      const pubKeyUrl = getCatalogAdminUrl('pub_keys', encodeURIComponent(pubKeyName))
+      pubKeyPem = (await axios.get(pubKeyUrl, getCatalogHeaders())).data?.pem
+    }
+  } catch (err) {
+    throw fromModule(err, CATALOG)
+  }
+  if (media?.media_type !== 'FILE')
+    throw fromModule(RudiError.createRudiHttpError(400, `Media '${mediaId}' is not a FILE media`), MANAGER)
+  if (pubKeyName && !pubKeyPem)
+    throw fromModule(RudiError.createRudiHttpError(400, `No PEM found for the public key '${pubKeyName}'`), MANAGER)
+  return { media, pubKeyPem }
+}
+
+/**
+ * Describe the file as it will be stored: encrypted files get the '+crypt' suffix on their name
+ * and MIME type, and are bigger than the original ones.
+ * @param {object} media the media from the Catalog
+ * @param {number} fileSize the size of the original file
+ * @param {string} pubKeyName the name of the public key, undefined if the file is not encrypted
+ * @param {string} pubKeyPem the PEM of the public key, undefined if the file is not encrypted
+ * @returns {object} { name, type, size, encryptor, encryption }
+ */
+const getStoredFile = (media, fileSize, pubKeyName, pubKeyPem) => {
+  // The original values are used: the media may already describe a previously encrypted file
+  const originalType = removeCryptSuffix(media.file_type) || 'application/octet-stream'
+  const originalName = removeCryptSuffix(media.media_name) || media.media_id
+  if (!pubKeyPem) return { name: originalName, type: originalType, size: fileSize }
+
+  try {
+    const type = `${originalType}${CRYPT_SUFFIX}`
+    return {
+      name: `${originalName}${CRYPT_SUFFIX}`,
+      type,
+      size: getEncryptedFileSize(pubKeyPem, fileSize),
+      encryptor: createRsaOaepAesGcmEncryptor(pubKeyPem),
+      encryption: { pubKeyName, pubKeyPem, originalType, encryptedType: type },
+    }
+  } catch (err) {
+    const message = `The public key '${pubKeyName}' cannot be used to encrypt the file: ${err.message}`
+    throw fromModule(RudiError.createRudiHttpError(400, message), MANAGER)
+  }
+}
+
+/**
+ * Stream the request body to Storage: request body -> [encryption] -> checksum -> Storage.
+ * The file is never fully loaded in the Manager memory.
+ * @param {object} req the incoming request, whose body is the file
+ * @param {string} mediaId the id of the media
+ * @param {object} storedFile the description of the stored file (see getStoredFile)
+ * @returns {Promise<object>} { checksum, commitInfo }, commitInfo being undefined if Storage
+ * directly stored the file (nothing to commit)
+ */
+const streamFileToStorage = async (req, mediaId, storedFile) => {
+  let storageToken
+  try {
+    storageToken = await getStorageTokenForRequest(req)
+  } catch (err) {
+    throw fromModule(err, STORAGE)
+  }
+
+  const checksumStream = createChecksumPassThrough()
+  const firstStream = storedFile.encryptor ?? checksumStream
+  let streamError
+  if (storedFile.encryptor)
+    pipeline(storedFile.encryptor, checksumStream, (err) => {
+      if (err) streamError = err
+    })
+  // Closing the upload to Storage if the client stops sending the file
+  const abortUpload = (err) => {
+    if (req.complete) return
+    streamError = err ?? new Error('Request aborted by the client')
+    firstStream.destroy(streamError)
+  }
+  req.on('error', abortUpload)
+  req.on('close', () => abortUpload())
+  req.pipe(firstStream)
+
+  let storageStatuses
+  try {
+    const storageRes = await axios.post(getStorageUrl('post'), checksumStream, {
+      headers: {
+        Authorization: `Bearer ${storageToken}`,
+        Accept: 'application/json, text/plain, */*',
+        'Content-Type': 'application/octet-stream',
+        'Content-Length': storedFile.size,
+        file_metadata: JSON.stringify({
+          media_id: mediaId,
+          media_type: 'FILE',
+          media_name: encodeURI(storedFile.name),
+          file_type: storedFile.type,
+          file_size: storedFile.size,
+        }),
+      },
+      maxBodyLength: Infinity,
+      maxContentLength: Infinity,
+    })
+    storageStatuses = readStorageStatuses(storageRes.data)
+  } catch (err) {
+    drainRequest(req, firstStream)
+    if (!streamError) throw fromModule(err, STORAGE)
+    const message = `File upload interrupted: ${cleanErrMsg(streamError)}`
+    throw fromModule(RudiError.createRudiHttpError(400, message), MANAGER)
+  }
+
+  const lastStatus = storageStatuses.at(-1)
+  if (lastStatus?.status !== 'OK') {
+    const message = `File not stored by “${STORAGE}”: ${lastStatus?.msg ?? beautify(storageStatuses)}`
+    throw fromModule(RudiError.createRudiHttpError(500, message), STORAGE)
+  }
+  const checksum = checksumStream.getChecksum()
+  if (!checksum || checksumStream.getSize() !== storedFile.size) {
+    const message = `File only partially sent: ${checksumStream.getSize()}/${storedFile.size} bytes`
+    throw fromModule(RudiError.createRudiHttpError(500, message), MANAGER)
+  }
+  return { checksum, commitInfo: storageStatuses.find((s) => s.status === 'commit_ready') }
+}
+
+/**
+ * Update the media in the Catalog with the description of the stored file.
+ * @param {object} media the media from the Catalog
+ * @param {object} storedFile the description of the stored file (see getStoredFile)
+ * @param {object} checksum the checksum of the stored file ({ algo, hash })
+ */
+const updateUploadedMedia = async (media, storedFile, checksum) => {
+  const uploadedMedia = {
+    ...media,
+    media_name: storedFile.name,
+    file_type: storedFile.type,
+    file_size: storedFile.size,
+    checksum,
+    connector: {
+      ...media.connector,
+      connector_parameters: getUploadedMediaConnectorParams(
+        media.connector?.connector_parameters,
+        storedFile.encryption
+      ),
+    },
+  }
+  try {
+    await axios.put(getCatalogAdminUrl('media'), uploadedMedia, getCatalogHeaders())
+  } catch (err) {
+    throw fromModule(err, CATALOG)
+  }
+}
+
+/**
+ * Upload the file of a FILE media already declared in the Catalog (the metadata has to be saved
+ * first), then commit it so that the media becomes 'available' and the metadata can be sent to
+ * the Portal. Works the same for a new metadata and for an updated one.
+ *
+ * The request body is the raw content of the file:
+ * - 'Content-Type' must be 'application/octet-stream' (so that the body is not parsed),
+ * - 'Content-Length' is required.
+ * If the 'pub_key_name' query parameter is set, the file is encrypted with this public key
+ * (registered in the Catalog) before being stored, as the legacy console did in the browser.
+ *
+ * Steps:
+ *  1. get the media and, if needed, the public key from the Catalog
+ *  2. stream the file (encrypted if needed) to Storage, while computing its checksum
+ *  3. update the media in the Catalog (name, type, size, checksum, encryption parameters)
+ *  4. commit the file on Storage, then on the Catalog
+ * A step is only run if the previous one succeeded: a file that is not committed is eventually
+ * purged by Storage, so the upload can simply be run again.
+ *
+ * => POST /storage/upload/:id[?pub_key_name=<name>]
+ * @param {object} req the incoming request
+ * @param {object} reply the reply
+ * @returns the commit result: { status, media_id, commit_id, metadata_list, file_size, checksum }
+ */
+export async function uploadMetadataMediaFile(req, reply) {
+  const fun = 'uploadMetadataMediaFile'
+  const { id: mediaId } = req.params
+  const pubKeyName = req.query?.pub_key_name
+
+  const requestError = checkUploadRequest(req)
+  if (requestError) return reply.status(requestError.statusCode).json(requestError)
+
+  try {
+    // 1. Media and public key
+    const { media, pubKeyPem } = await getMediaToUpload(mediaId, pubKeyName)
+    const storedFile = getStoredFile(media, Number(req.headers['content-length']), pubKeyName, pubKeyPem)
+
+    // 2. File storage
+    const { checksum, commitInfo } = await streamFileToStorage(req, mediaId, storedFile)
+    logD(mod, fun, `File stored for media '${mediaId}'${pubKeyPem ? ` (encrypted with '${pubKeyName}')` : ''}`)
+
+    // 3. Media update
+    await updateUploadedMedia(media, storedFile, checksum)
+
+    // 4. Commits: no 'commit_ready' status means Storage directly stored the file
+    const commitId = commitInfo?.commit_uuid
+    if (commitInfo)
+      await commitOnStorage(mediaId, commitId, commitInfo.zone_name).catch((err) => {
+        throw fromModule(err, STORAGE)
+      })
+    const resCatalogCommit = await commitOnCatalog(mediaId, commitId).catch((err) => {
+      throw fromModule(err, CATALOG)
+    })
+
+    return reply.status(200).json({
+      status: 'OK',
+      media_id: mediaId,
+      commit_id: commitId,
+      metadata_list: resCatalogCommit?.metadata_list,
+      file_size: storedFile.size,
+      checksum,
+    })
+  } catch (err) {
+    logE(mod, fun, `Upload failed for media '${mediaId}': ${cleanErrMsg(err.response?.data ?? err)}`)
+    return treatAxiosError(err, err.rudiModule ?? STORAGE, req, reply)
   }
 }

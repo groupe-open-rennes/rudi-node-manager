@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core'
 import { HttpClient } from '@angular/common/http'
 import { Observable, map } from 'rxjs'
 import { API_ENDPOINTS } from '@/app/core/constantes/API_ENDPOINTS'
-import { DynamicFormDesc } from '../models/dynamicForm.type'
+import { DynamicFormDesc, MediaUploadResult } from '../models/dynamicForm.type'
 
 export type SortDirection = 'asc' | 'desc'
 
@@ -94,6 +94,22 @@ export class DynamicFormService {
   deleteRecord(record: Record<string, unknown>): Observable<void> {
     const id = record[METADATA_ID_KEY] as string
     return this.http.delete<void>(API_ENDPOINTS.catalog.objectById(METADATA_OBJECT_TYPE, id), {
+      withCredentials: true,
+    })
+  }
+
+  /**
+   * Uploads the file of a FILE media already saved in the Catalog with its metadata.
+   * The Manager stores it on Storage (encrypted if a public key is given) and commits it,
+   * which allows the metadata to be sent to the Portal.
+   * @param mediaId id of the media described in the metadata
+   * @param file file to upload, sent as a raw body
+   * @param pubKeyName name of the public key used to encrypt the file (no encryption if not set)
+   */
+  uploadMediaFile(mediaId: string, file: File, pubKeyName?: string): Observable<MediaUploadResult> {
+    return this.http.post<MediaUploadResult>(API_ENDPOINTS.storage.mediaUpload(mediaId), file, {
+      headers: { 'Content-Type': 'application/octet-stream' },
+      params: pubKeyName ? { pub_key_name: pubKeyName } : {},
       withCredentials: true,
     })
   }

@@ -1,4 +1,4 @@
-import { MediaValue } from '@/app/core/models/dynamicForm.type'
+import { MediaUploadResult, MediaValue } from '@/app/core/models/dynamicForm.type'
 import { interface_contract, interface_contract_code } from '@/app/core/models/mediaInterfaceContract.type'
 import { API_ENDPOINTS } from '@/app/core/constantes/API_ENDPOINTS'
 import { ConfService } from '@/app/core/services/conf.service'
@@ -14,6 +14,10 @@ import { DynamicFormComponent } from '@/app/shared/components/dynamic/dynamic-fo
 import { ButtonComponent } from '@/app/shared/components/button/button.component'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
 import { defaultChecksum } from '@/app/core/constantes/MEDIA'
+import { concatMap, finalize, from, Observable, switchMap, tap, toArray } from 'rxjs'
+
+/** Connector parameter holding the name of the public key that encrypted a file */
+const PUB_KEY_NAME_PARAM = 'pub_key_name'
 
 @Component({
   selector: 'app-metadata-form',
@@ -34,6 +38,7 @@ export class MetadataFormComponent implements OnInit {
   @Input() initialData?: Record<string, unknown>
   @ViewChild(DynamicFormComponent) dynamicForm?: DynamicFormComponent
   formValues: Record<string, unknown> = {}
+  private isSubmitting = false
 
   constructor() {
     effect(() => {
@@ -89,6 +94,7 @@ export class MetadataFormComponent implements OnInit {
   }
 
   onSubmit = (values: Record<string, unknown>): void => {
+    if (this.isSubmitting) return
     const files = (values['files'] as unknown[]) ?? []
     const services = (values['services'] as unknown[]) ?? []
     if (!files.length && !services.length) {
@@ -100,34 +106,127 @@ export class MetadataFormComponent implements OnInit {
     }
     const metadata = this.buildMetadata(values)
     const isEdit = Boolean(this.initialData?.['global_id'])
+    const uploads = this.getMediaFileUploads(values, metadata)
+    // The selected public key encrypts the new files (legacy console behaviour)
+    const pubKeyName =
+      typeof values['restricted_access'] === 'string' && values['restricted_access']
+        ? values['restricted_access']
+        : undefined
+    let isMetadataSaved = false
+
+    this.isSubmitting = true
     const request$ = isEdit ? this.store.updateRecord(metadata) : this.store.createRecord(metadata)
-    request$.subscribe({
-      next: () => {
-        this.snackBarService.openSnackBar(
-          {
-            message: this.translate.instant(
-              isEdit ? 'metadata.feedback.saveSuccessEdited' : 'metadata.feedback.saveSuccessCreated'
-            ),
-            level: Level.SUCCESS,
-            keepBeforeSecondRouteChange: true,
-          },
-          3000
-        )
-        this.router.navigate(['/metadata'])
-      },
-      error: (err) => {
-        console.error(err)
-        this.snackBarService.openSnackBar(
-          {
-            message: this.translate.instant(
-              isEdit ? 'metadata.feedback.saveErrorEdited' : 'metadata.feedback.saveErrorCreated'
-            ),
-            level: Level.ERROR,
-          },
-          3000
-        )
-      },
-    })
+    request$
+      .pipe(
+        tap(() => {
+          isMetadataSaved = true
+          if (uploads.length)
+            this.snackBarService.openSnackBar(
+              { message: this.translate.instant('metadata.feedback.mediaUploading'), level: Level.INFO },
+              3000
+            )
+        }),
+        // The files can only be uploaded once their media are declared in the saved metadata
+        switchMap(() => this.uploadMediaFiles(uploads, pubKeyName)),
+        finalize(() => (this.isSubmitting = false))
+      )
+      .subscribe({
+        next: () => {
+          this.snackBarService.openSnackBar(
+            {
+              message: this.translate.instant(
+                isEdit ? 'metadata.feedback.saveSuccessEdited' : 'metadata.feedback.saveSuccessCreated'
+              ),
+              level: Level.SUCCESS,
+              keepBeforeSecondRouteChange: true,
+            },
+            3000
+          )
+          this.router.navigate(['/metadata'])
+        },
+        error: (err) => {
+          console.error(err)
+          if (isMetadataSaved) {
+            // The metadata exists from now on: the form cannot be submitted again as is
+            this.snackBarService.openSnackBar(
+              {
+                message: this.translate.instant('metadata.feedback.mediaUploadError'),
+                level: Level.ERROR,
+                keepBeforeSecondRouteChange: true,
+              },
+              6000
+            )
+            this.router.navigate(['/metadata'])
+            return
+          }
+          this.snackBarService.openSnackBar(
+            {
+              message: this.translate.instant(
+                isEdit ? 'metadata.feedback.saveErrorEdited' : 'metadata.feedback.saveErrorCreated'
+              ),
+              level: Level.ERROR,
+            },
+            3000
+          )
+        },
+      })
+  }
+
+  /**
+   * Lists the new files to upload, with the id of the media that describes each of them.
+   * The files come first in 'available_formats', in the same order as in the form.
+   * @param values the submitted form values
+   * @param metadata the metadata built from these values (and saved)
+   */
+  private getMediaFileUploads(
+    values: Record<string, unknown>,
+    metadata: Record<string, unknown>
+  ): { mediaId: string; file: File }[] {
+    const files = (values['files'] as unknown[]) ?? []
+    const media = (metadata['available_formats'] as MediaValue[] | undefined) ?? []
+    return files.flatMap((file, i) => (file instanceof File ? [{ mediaId: media[i].media_id, file }] : []))
+  }
+
+  /**
+   * Uploads the files one after the other: Storage holds each file in memory while receiving it.
+   * @param uploads the files to upload, with the id of their media
+   * @param pubKeyName name of the public key used to encrypt the files (no encryption if not set)
+   */
+  private uploadMediaFiles(
+    uploads: { mediaId: string; file: File }[],
+    pubKeyName?: string
+  ): Observable<MediaUploadResult[]> {
+    return from(uploads).pipe(
+      concatMap(({ mediaId, file }) => this.dynamicFormService.uploadMediaFile(mediaId, file, pubKeyName)),
+      toArray()
+    )
+  }
+
+  /**
+   * Tells if the access to the metadata data is restricted, i.e. if its files are encrypted:
+   * a public key is selected and new files are uploaded, or the access was already restricted
+   * (legacy console behaviour).
+   * @param item the submitted form values
+   */
+  private isRestrictedAccess(item: Record<string, unknown>): boolean {
+    const hasNewFile = ((item['files'] as unknown[]) ?? []).some((f) => f instanceof File)
+    const initialAccess = this.initialData?.['access_condition'] as Record<string, unknown> | undefined
+    const initialConfidentiality = initialAccess?.['confidentiality'] as { restricted_access?: boolean } | undefined
+    return (Boolean(item['restricted_access']) && hasNewFile) || Boolean(initialConfidentiality?.restricted_access)
+  }
+
+  /**
+   * Gets the name of the public key that encrypted the files of a metadata, if any.
+   * @param availableFormats the media of the metadata
+   */
+  private getPubKeyName(availableFormats: Record<string, unknown>[]): string | undefined {
+    for (const media of availableFormats) {
+      if (media['media_type'] !== 'FILE') continue
+      const params = (media['connector'] as MediaValue['connector'] | undefined)?.connector_parameters ?? []
+      const pubKeyName = params.find((param) => param.key === PUB_KEY_NAME_PARAM)?.value
+      if (typeof pubKeyName === 'string' && pubKeyName) return pubKeyName
+    }
+    return undefined
   }
 
   private toMediaValue(raw: File | Partial<MediaValue>): MediaValue {
@@ -148,6 +247,8 @@ export class MetadataFormComponent implements OnInit {
         checksum: defaultChecksum
       }
     }
+    // A file already uploaded keeps its description (checksum, size, storage status, encryption parameters)
+    if (raw.media_type === 'FILE') return raw as MediaValue
     const code = raw.connector?.interface_contract as interface_contract_code
     const contract = this.enumService.getRawData<interface_contract>(API_ENDPOINTS.open.interfaceContract)
     const connector_parameters = (raw.connector_parameters ?? [])
@@ -267,7 +368,7 @@ export class MetadataFormComponent implements OnInit {
         access_constraint: item['access_constraint'] as { lang: string; text: string }[] | undefined,
         other_constraints: item['other_constraints'] as { lang: string; text: string }[] | undefined,
         confidentiality: {
-          restricted_access: Boolean(item['restricted_access']),
+          restricted_access: this.isRestrictedAccess(item),
         },
       },
       metadata_info: {
@@ -304,7 +405,6 @@ export class MetadataFormComponent implements OnInit {
     const datasetSize = item['dataset_size'] as { numbers_of_records?: number; number_of_fields?: number } | undefined
     const accessCondition = item['access_condition'] as Record<string, unknown> | undefined
     const licence = accessCondition?.['licence'] as Record<string, unknown> | undefined
-    const confidentiality = accessCondition?.['confidentiality'] as { restricted_access?: boolean } | undefined
     const metadataInfo = item['metadata_info'] as Record<string, unknown> | undefined
     const metadataDates = metadataInfo?.['metadata_dates'] as Record<string, string | undefined> | undefined
     const datasetDates = item['dataset_dates'] as Record<string, string | undefined> | undefined
@@ -352,7 +452,8 @@ export class MetadataFormComponent implements OnInit {
       mandatory_mention: accessCondition?.['mandatory_mention'],
       access_constraint: accessCondition?.['access_constraint'],
       other_constraints: accessCondition?.['other_constraints'],
-      restricted_access: confidentiality?.restricted_access,
+      // The field holds the name of the public key that encrypted the files
+      restricted_access: this.getPubKeyName(availableFormats),
       metadata_api_version: metadataInfo?.['api_version'],
       metadata_created: toDateTime(metadataDates?.['created']),
       metadata_updated: toDateTime(metadataDates?.['updated']),

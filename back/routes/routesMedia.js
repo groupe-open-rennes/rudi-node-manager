@@ -14,6 +14,7 @@ import {
   getDownloadById,
   getMediaInfoById,
   getStorageToken,
+  uploadMetadataMediaFile,
   uploadOrganizationImage,
 } from '../controllers/mediaController.js'
 import { ROLE_ADMIN, ROLE_EDIT } from '../database/scripts/databaseConstants.js'
@@ -33,6 +34,8 @@ storageApi.post('/api-commit', checkRolePerm([ROLE_EDIT, ROLE_ADMIN]), commitFil
 storageApi.post('/catalog-commit', checkRolePerm([ROLE_EDIT, ROLE_ADMIN]), commitFileOnCatalog)
 storageApi.post('/commit', checkRolePerm([ROLE_EDIT, ROLE_ADMIN]), commitMediaFile)
 storageApi.post('/organization-image', checkRolePerm([ROLE_EDIT, ROLE_ADMIN]), uploadOrganizationImage)
+// Upload (optionally encrypted) and commit of the file of a FILE media declared in a metadata
+storageApi.post('/upload/:id', checkRolePerm([ROLE_EDIT, ROLE_ADMIN]), uploadMetadataMediaFile)
 
 storageApi.get('/:id', getMediaInfoById)
 storageApi.get('/download/:id', getDownloadById)
