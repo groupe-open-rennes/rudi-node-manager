@@ -14,9 +14,9 @@ type Mode = 'add' | 'edit'
 
 @Component({
   selector: 'app-dialog-manage-contact',
-  imports: [DialogComponent, FormsModule, FormInputComponent, TranslateModule, SelectComponent],
+  imports: [DialogComponent, FormsModule, FormInputComponent, TranslateModule],
   templateUrl: './dialog-manage-contact.component.html',
-  styleUrl: './dialog-manage-contact.component.scss',
+  styleUrls: ['./dialog-manage-contact.component.scss'],
 })
 export class DialogManageContactComponent {
   private readonly contactsService = inject(ContactsService)
