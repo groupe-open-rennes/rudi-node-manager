@@ -296,7 +296,9 @@ export class MetadataFormComponent implements OnInit {
       ...((item['services'] as Partial<MediaValue>[]) ?? []).map((s) => this.toMediaValue(s)),
     ]
 
-    return {
+    // Every field managed by the form is set (undefined when emptied): otherwise the merge with the
+    // initial metadata would bring back the old value
+    return this.withInitialData({
       global_id: item['global_id'],
       local_id: item['local_id'],
       doi: item['doi'],
@@ -313,37 +315,26 @@ export class MetadataFormComponent implements OnInit {
               .filter(Boolean)
           : (item['keywords'] ?? []),
       dataset_update_frequency: item['dataset_update_frequency'],
-      producer: this.enumService
-        .getRawItems(API_ENDPOINTS.catalog.organizations)
-        .find((o) => o['organization_id'] === item['producer']) ??
-        this.initialData?.['producer'] ?? {
-          organization_id: item['producer'],
-          organization_name: null,
-          organization_caption: null,
-          organization_summary: null,
-          organization_status: null,
-          linked_producer_status: null,
-        },
-      ...(contacts?.length ? { contacts } : {}),
-      ...(available_formats.length ? { available_formats } : {}),
+      // The Catalog only needs the id: it gets the rest of the organization from its database
+      producer: { organization_id: item['producer'] },
+      contacts: contacts?.length ? contacts : undefined,
+      available_formats: available_formats.length ? available_formats : undefined,
       resource_languages: item['resource_languages'] ?? ['fr'],
-      ...(item['start_date'] || item['end_date']
-        ? {
-            temporal_spread: {
+      temporal_spread:
+        item['start_date'] || item['end_date']
+          ? {
               start_date: item['start_date'] as string | undefined,
               end_date: item['end_date'] as string | undefined,
-            },
-          }
-        : {}),
-      ...(item['numbers_of_records'] != null || item['number_of_fields'] != null
-        ? {
-            dataset_size: {
+            }
+          : undefined,
+      dataset_size:
+        item['numbers_of_records'] != null || item['number_of_fields'] != null
+          ? {
               numbers_of_records: item['numbers_of_records'] == null ? undefined : Number(item['numbers_of_records']),
               number_of_fields: item['number_of_fields'] == null ? undefined : Number(item['number_of_fields']),
-            },
-          }
-        : {}),
-      ...(item['geography'] ? { geography: item['geography'] } : {}),
+            }
+          : undefined,
+      geography: item['geography'] || undefined,
       dataset_dates: {
         created: item['created'] as string,
         updated: item['updated'] as string,
@@ -379,23 +370,55 @@ export class MetadataFormComponent implements OnInit {
           validated: item['metadata_validated'] as string | undefined,
           published: item['metadata_published'] as string | undefined,
         },
-        ...(item['metadata_provider']
-          ? { metadata_provider: item['metadata_provider'] as { organization_id: string; organization_name: string } }
-          : {}),
-        ...(item['metadata_contacts']
-          ? {
-              metadata_contacts: (item['metadata_contacts'] as string[]).map(
-                (id) =>
-                  (this.enumService
-                    .getRawItems(API_ENDPOINTS.catalog.objectList('contacts'))
-                    .find((c) => c['contact_id'] === id) ?? { contact_id: id }) as {
-                    contact_id: string
-                    contact_name: string
-                    email: string
-                  }
-              ),
-            }
-          : {}),
+        metadata_provider: item['metadata_provider']
+          ? { organization_id: item['metadata_provider'] as string }
+          : undefined,
+        metadata_contacts: (item['metadata_contacts'] as string[] | null)?.length
+          ? (item['metadata_contacts'] as string[]).map(
+              (id) =>
+                (this.enumService
+                  .getRawItems(API_ENDPOINTS.catalog.objectList('contacts'))
+                  .find((c) => c['contact_id'] === id) ?? { contact_id: id }) as {
+                  contact_id: string
+                  contact_name: string
+                  email: string
+                }
+            )
+          : undefined,
+      },
+    })
+  }
+
+  /**
+   * On edition, applies the form values over the initial metadata (legacy console behaviour), so that the
+   * fields the form doesn't manage (e.g. 'metadata_info.metadata_source', 'metadata_status') are kept:
+   * the Catalog sets to null every field missing from a PUT.
+   * @param built the metadata built from the form values
+   * @returns the metadata to send to the Catalog
+   */
+  private withInitialData(built: Record<string, unknown>): Record<string, unknown> {
+    const initial = this.initialData
+    if (!initial?.['global_id']) return built
+    const kept: Record<string, unknown> = { ...initial }
+    // Computed by the Catalog: its virtual setter would overwrite 'access_condition.confidentiality'
+    delete kept['restricted_access']
+
+    const initialAccess = (initial['access_condition'] as Record<string, unknown> | undefined) ?? {}
+    const builtAccess = built['access_condition'] as Record<string, unknown>
+    return {
+      ...kept,
+      ...built,
+      access_condition: {
+        ...initialAccess,
+        ...builtAccess,
+        confidentiality: {
+          ...((initialAccess['confidentiality'] as Record<string, unknown> | undefined) ?? {}),
+          ...(builtAccess['confidentiality'] as Record<string, unknown>),
+        },
+      },
+      metadata_info: {
+        ...((initial['metadata_info'] as Record<string, unknown> | undefined) ?? {}),
+        ...(built['metadata_info'] as Record<string, unknown>),
       },
     }
   }
@@ -459,7 +482,9 @@ export class MetadataFormComponent implements OnInit {
       metadata_updated: toDateTime(metadataDates?.['updated']),
       metadata_validated: toDate(metadataDates?.['validated']),
       metadata_published: toDate(metadataDates?.['published']),
-      metadata_provider: metadataInfo?.['metadata_provider'],
+      // The select holds the organization id
+      metadata_provider: (metadataInfo?.['metadata_provider'] as { organization_id?: string } | undefined)
+        ?.organization_id,
       metadata_contacts: Array.isArray(metadataInfo?.['metadata_contacts'])
         ? metadataInfo['metadata_contacts'].map((c) => c['contact_id'])
         : undefined,
