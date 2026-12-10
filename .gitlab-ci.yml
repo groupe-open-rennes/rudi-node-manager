@@ -21,7 +21,7 @@ build:front:
     - if: $CI_COMMIT_BRANCH !~ $BRANCHES_AUTO
       when: manual
   tags:
-    - nodejs-20
+    - nodejs-26
   variables:
     NODE_ENV: development
     PUBLIC_URL: http://68064ef1-1e5c-4384-8c50-626f52b78c5c
@@ -48,7 +48,7 @@ install_back:
     - if: $CI_COMMIT_BRANCH !~ $BRANCHES_AUTO
       when: manual
   tags:
-    - nodejs-20
+    - nodejs-26
   variables:
     NODE_ENV: production
   script:

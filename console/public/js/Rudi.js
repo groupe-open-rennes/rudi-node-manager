@@ -107,7 +107,8 @@ export class RudiForm {
   async init() {
     const here = 'init'
     const lexR = await this.importJSON('./js/LexicalResources.json', 'No lexical resources')
-    this.lexR = lexR[this.language]
+
+    this.lexR = this.language == 'en' ? lexR['en'] : lexR['fr']
     this.ok(here, 'lexR')
 
     await this.initNodeUrls()
