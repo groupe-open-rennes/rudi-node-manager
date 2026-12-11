@@ -89,7 +89,7 @@
                 [ariaLabel]="'organizations.actions.refresh' | translate: { organizationName: organization.organization_name }"
                 (clicked)="refreshOrganization(organization.organization_id)" />
               @if(confService.isPortalConnected()) {
-              <app-button icon="visibility" [text]="'common.actions.display' | translate" variant="secondary" size="s"
+              <app-button icon="visibility" [tooltip]="'common.actions.display' | translate" variant="secondary" size="s"
                 [ariaLabel]="'organizations.actions.view' | translate: { organizationName: organization.organization_name }"
                 (clicked)="openOrganizationDialog(organization)" />
               @if(isOrganizationEditableOnPortal(organization)) {
