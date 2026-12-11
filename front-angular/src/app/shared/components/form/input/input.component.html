@@ -7,6 +7,7 @@
       [type]="finalType" [placeholder]="placeholder??''" [attr.autocomplete]="autocomplete" [required]="required" [readonly]="readonly" [pattern]="pattern" />
     @if (type === 'password') {
     <app-button [icon]="hidePassword ? 'visibility' : 'visibility_off'"
+                [tooltip]="(hidePassword ? 'common.accessibility.showPassword' : 'common.accessibility.hidePassword') | translate"
       [ariaLabel]="(hidePassword ? 'common.accessibility.showPassword' : 'common.accessibility.hidePassword') | translate"
       variant="outline" size="s" (clicked)="hidePassword = !hidePassword">
     </app-button>
