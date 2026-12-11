@@ -19,7 +19,6 @@ import {
   createChecksumPassThrough,
   createRsaOaepAesGcmEncryptor,
   CRYPT_SUFFIX,
-  getEncryptedFileSize,
   getPubKeyCut,
 } from '../utils/mediaCrypto.js'
 import {
@@ -514,11 +513,12 @@ const getStoredFile = (media, fileSize, pubKeyName, pubKeyPem) => {
 
   try {
     const type = `${originalType}${CRYPT_SUFFIX}`
+    const encryptor = createRsaOaepAesGcmEncryptor(pubKeyPem)
     return {
       name: `${originalName}${CRYPT_SUFFIX}`,
       type,
-      size: getEncryptedFileSize(pubKeyPem, fileSize),
-      encryptor: createRsaOaepAesGcmEncryptor(pubKeyPem),
+      size: encryptor.getEncryptedSize(fileSize),
+      encryptor,
       encryption: { pubKeyName, pubKeyPem, originalType, encryptedType: type },
     }
   } catch (err) {

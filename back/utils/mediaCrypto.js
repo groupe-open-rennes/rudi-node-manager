@@ -63,16 +63,6 @@ const getRsaPublicKey = (pem) => {
 }
 
 /**
- * Compute the size of a file once encrypted with the given key.
- * The RSA-OAEP encrypted block has the length of the key modulus.
- * @param {string} pem PEM encoded RSA public key
- * @param {number} fileSize size (in bytes) of the original file
- * @returns {number} size (in bytes) of the encrypted file
- */
-export const getEncryptedFileSize = (pem, fileSize) =>
-  getRsaPublicKey(pem).asymmetricKeyDetails.modulusLength / 8 + fileSize + AES_GCM_TAG_SIZE
-
-/**
  * Get the excerpt of a public key that is stored in the media connector parameters
  * ('pub_key_cut'), i.e. the first 64 characters of its base64 content.
  * @param {string} pem PEM encoded public key
@@ -87,9 +77,9 @@ export const getPubKeyCut = (pem) =>
 /**
  * Create a Transform stream that encrypts the data that goes through it (RSA-OAEP + AES-GCM).
  * The output is: RSA-OAEP(AesKey + IV) | AES-GCM(data) | AES-GCM auth tag
+ * `getEncryptedSize(fileSize)` returns the size of the output for an input of `fileSize` bytes.
  * @param {string} pem PEM encoded RSA public key
  * @returns {Transform} the encrypting stream
- * @see {@link getEncryptedFileSize} to get the size of the output
  */
 export const createRsaOaepAesGcmEncryptor = (pem) => {
   const publicKey = getRsaPublicKey(pem)
@@ -112,7 +102,7 @@ export const createRsaOaepAesGcmEncryptor = (pem) => {
     isHeaderSent = true
   }
 
-  return new Transform({
+  const encryptor = new Transform({
     transform(chunk, encoding, callback) {
       try {
         pushHeaderOnce(this)
@@ -132,6 +122,9 @@ export const createRsaOaepAesGcmEncryptor = (pem) => {
       }
     },
   })
+  // AES-GCM does not change the data size: only the RSA header and the auth tag are added
+  encryptor.getEncryptedSize = (fileSize) => encryptedAesKeyAndIv.length + fileSize + AES_GCM_TAG_SIZE
+  return encryptor
 }
 
 /**
