@@ -329,7 +329,7 @@
       "urlLabel": "URL",
       "urlPlaceholder": "https://",
       "contractLabel": "Interface Contract",
-      "keyLabel": "Clé",
+      "keyLabel": "Attribut",
       "keyHelp": "Nom du paramètre",
       "valueLabel": "Valeur",
       "valueHelp": "Valeur du paramètre",

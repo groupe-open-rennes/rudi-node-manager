@@ -32,7 +32,12 @@
     <div class="dictionary">
       <div class="dict-header">
         @if (getMediaItemsAt(i).length > 0) {
-        <span>{{ 'dynamicForm.media.parameters' | translate }} ({{ getMediaItemsAt(i).length }})</span>
+        <button type="button" class="dict-toggle" [class.dict-toggle--collapsed]="collapsedParams.has(entry.media_id)"
+          [attr.aria-expanded]="!collapsedParams.has(entry.media_id)" [attr.aria-controls]="'params-' + entry.media_id"
+          (click)="toggleParams(entry.media_id)">
+          <mat-icon aria-hidden="true">chevron_right</mat-icon>
+          <span>{{ 'dynamicForm.media.parameters' | translate }} ({{ getMediaItemsAt(i).length }})</span>
+        </button>
         } @else {<div></div>}
         @if (!readOnly && allowMediaCustomFields(i)) {
         <app-button icon="add" [text]="'dynamicForm.media.addParameter' | translate" size="s" variant="outline"
@@ -40,7 +45,7 @@
         }
       </div>
       @if (getMediaItemsAt(i).length) {
-      <div class="dict-list">
+      <div class="dict-list" [id]="'params-' + entry.media_id" [class.dict-list--collapsed]="collapsedParams.has(entry.media_id)">
         @for (item of getMediaItemsAt(i); track $index; let j = $index) {
         <div class="dict-item" [class.dict-item-default]="item.isDefault">
           @if (item.isDefault) {

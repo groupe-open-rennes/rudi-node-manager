@@ -12,13 +12,14 @@ import {
 } from '@/app/core/models/mediaInterfaceContract.type'
 import { Component, EventEmitter, forwardRef, inject, Input, OnChanges, Output, SimpleChanges } from '@angular/core'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
+import { MatIconModule } from '@angular/material/icon'
 import { ButtonComponent } from '@/app/shared/components/button/button.component'
 import { DynamicFieldComponent } from '../dynamic-field.component'
 import { defaultChecksum } from '@/app/core/constantes/MEDIA'
 
 @Component({
   selector: 'app-media',
-  imports: [forwardRef(() => DynamicFieldComponent), ButtonComponent, TranslateModule],
+  imports: [forwardRef(() => DynamicFieldComponent), ButtonComponent, TranslateModule, MatIconModule],
   templateUrl: './media.component.html',
   styleUrl: './media.component.scss',
 })
@@ -30,6 +31,7 @@ export class MediaComponent implements OnChanges {
   @Input() mediaType = ''
   @Input() interfaceContractData: interface_contract | null = null
   @Output() valueChange = new EventEmitter<MediaValue[]>()
+  collapsedParams = new Set<string>()
 
   private readonly translate = inject(TranslateService)
 
@@ -170,7 +172,16 @@ export class MediaComponent implements OnChanges {
   }
 
   addMediaItem(i: number): void {
+    this.collapsedParams.delete(this.values[i].media_id)
     this.updateMedia(i, { connector_parameters: [...this.currentMediaParams(i), { key: '', value: '' }] })
+  }
+
+  toggleParams(mediaId: string): void {
+    if (this.collapsedParams.has(mediaId)) {
+      this.collapsedParams.delete(mediaId)
+    } else {
+      this.collapsedParams.add(mediaId)
+    }
   }
 
   removeMediaItem(i: number, j: number): void {
