@@ -91,6 +91,14 @@
         color: $text-dark;
         font-family: "Montserrat";
         font-weight: 500;
+
+        .type {
+          font-size: 12px;
+          font-style: italic;
+          font-weight: 400;
+          color: $primary-separator-light;
+          white-space: nowrap;
+        }
       }
 
       .infos {

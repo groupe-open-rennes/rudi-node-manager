@@ -13,7 +13,7 @@ import { MatIconModule } from '@angular/material/icon'
 import { DynamicFormComponent } from '@/app/shared/components/dynamic/dynamic-form/dynamic-form.component'
 import { ButtonComponent } from '@/app/shared/components/button/button.component'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
-import { defaultChecksum } from '@/app/core/constantes/MEDIA'
+import { defaultChecksum, defaultFileType } from '@/app/core/constantes/MEDIA'
 import { concatMap, finalize, from, Observable, switchMap, tap, toArray } from 'rxjs'
 
 /** Connector parameter holding the name of the public key that encrypted a file */
@@ -244,7 +244,7 @@ export class MetadataFormComponent implements OnInit {
           url: `${this.confService.currentConf?.storagePubUrl}/download/${mediaId}`,
           interface_contract: 'dwnl',
         },
-        file_type: raw.type || 'text/plain',
+        file_type: raw.type || defaultFileType,
         file_size: raw.size,
         checksum: defaultChecksum
       }

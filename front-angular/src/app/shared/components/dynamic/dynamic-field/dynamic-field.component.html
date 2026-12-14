@@ -111,7 +111,8 @@
     }
     @else if (field.type === 'FILE') {
     <app-file [files]="fileValues" [readOnly]="field.readOnly" [multi]="isMulti()" [required]="isRequired()"
-      [fieldName]="field.name" [maxFileSize]="getMaxFileSize()" (valueChange)="onFileChange($event)" />
+      [fieldName]="field.name" [maxFileSize]="getMaxFileSize()" [acceptedTypes]="options"
+      (valueChange)="onFileChange($event)" />
     }
     @else if (field.type === 'MEDIA') {
     <app-media [values]="mediaValues" [readOnly]="field.readOnly" [multi]="isMulti()" [placeholder]="field.placeholder"

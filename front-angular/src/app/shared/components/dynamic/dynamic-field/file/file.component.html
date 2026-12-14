@@ -11,7 +11,11 @@
   <div class="all-files">
     @for (file of fileDisplayItems; track file.name) {
     <div class="file-item">
-      <span class="name">{{ file.name }}</span>
+      <span class="name">{{ file.name }}
+        @if (file.type) {
+        <span class="type">({{ file.type }})</span>
+        }
+      </span>
       <div class="infos">
         <span class="size">{{ file.size | fileSize }}</span>
         <app-button icon="close" size="s" variant="outline" (clicked)="removeFile(file.raw)"></app-button>

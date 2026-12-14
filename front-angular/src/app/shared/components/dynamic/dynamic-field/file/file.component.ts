@@ -4,6 +4,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core'
 import { ButtonComponent } from '@/app/shared/components/button/button.component'
 import { FileSizePipe } from '@/app/shared/pipes/file-size.pipe'
 import { SnackBarService } from '@/app/core/services/snackbar.service'
+import { defaultFileType } from '@/app/core/constantes/MEDIA'
 
 @Component({
   selector: 'app-file',
@@ -20,20 +21,36 @@ export class FileComponent {
   @Input() required = false
   @Input() fieldName = ''
   @Input() maxFileSize: number | null = null
+  @Input() acceptedTypes: { value: string; label: string }[] = []
   @Output() valueChange = new EventEmitter<unknown[]>()
 
-  get fileDisplayItems(): { name: string; size: number; raw: unknown }[] {
+  get fileDisplayItems(): { name: string; type: string; size: number; raw: unknown }[] {
     return this.files.map((item) => {
-      if (item instanceof File) return { name: item.name, size: item.size, raw: item }
+      if (item instanceof File) return { name: item.name, type: item.type || defaultFileType, size: item.size, raw: item }
       const v = item as Record<string, unknown>
-      return { name: (v['media_name'] as string | undefined) ?? '', size: Number(v['file_size'] ?? 0), raw: item }
+      return {
+        name: (v['media_name'] as string | undefined) ?? '',
+        type: (v['file_type'] as string | undefined) ?? '',
+        size: Number(v['file_size'] ?? 0),
+        raw: item,
+      }
     })
   }
 
   onFileChange(event: Event): void {
     const input = event.target as HTMLInputElement
-    const newFiles = Array.from(input.files ?? [])
+    const selectedFiles = Array.from(input.files ?? [])
     input.value = ''
+    const isAccepted = (f: File) =>
+      !this.acceptedTypes.length || this.acceptedTypes.some((t) => t.value === (f.type || defaultFileType))
+    const refused = selectedFiles.filter((f) => !isAccepted(f))
+    if (refused.length > 0) {
+      const message = this.translateService.instant('dynamicForm.validator.fileTypeNotAllowed', {
+        files: refused.map((f) => `${f.name} (${f.type || defaultFileType})`).join(', '),
+      })
+      this.snackBarService.add(message)
+    }
+    const newFiles = selectedFiles.filter(isAccepted)
     const max = this.maxFileSize
     if (max !== null) {
       const tooLarge = newFiles.filter((f) => f.size > max)

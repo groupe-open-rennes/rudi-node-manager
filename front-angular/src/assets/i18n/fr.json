@@ -300,6 +300,7 @@
       "single": "Valeur unique",
       "maxFileSize": "Taille de fichier maximale",
       "fileTooLarge": "Fichier trop volumineux (max : {{max}})",
+      "fileTypeNotAllowed": "Type de fichier non autorisé sur ce nœud : {{files}}",
       "extensions": "Extensions de fichier autorisées",
       "emptyLang": "Toutes les langues doivent avoir un texte",
       "incompleteMedia": "Chaque média doit être complet",
@@ -317,7 +318,7 @@
       "requiredFilter": "Champs obligatoires",
       "noFields": "Aucun champ affichable dans cette section",
       "placeholder": "Remplir le champ",
-      "placeholderFile": "Uploader un fichier"
+      "placeholderFile": "Glissez-déposez votre fichier ici ou cliquez pour parcourir vos fichiers"
     },
     "media": {
       "typeLabel": "Type",
