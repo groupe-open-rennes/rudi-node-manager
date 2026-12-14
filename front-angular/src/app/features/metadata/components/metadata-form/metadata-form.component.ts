@@ -63,6 +63,8 @@ export class MetadataFormComponent implements OnInit {
         values['global_id'] = crypto.randomUUID()
         values['created'] = now
         values['metadata_created'] = now
+        values['resource_languages'] = ['fr-FR']
+        values['published'] = now.substring(0, 10)
       }
       values['updated'] = now
       values['metadata_updated'] = now

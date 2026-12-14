@@ -365,7 +365,7 @@
     "dialog": {
       "delete": {
         "title": "Supprimer la métadonnée",
-        "message": "Êtes-vous sûr de vouloir supprimer la métadonnée\"{{ title }}\" ?"
+        "message": "Êtes-vous sûr de vouloir supprimer définitivement la métadonnée \"{{ title }}\" ?"
       }
     },
     "feedback": {
@@ -437,8 +437,8 @@
     "add": "Ajouter un contact",
     "table": {
       "id": "Identifiant",
-      "name": "Nom",
-      "email": "Email",
+      "name": "Fonction du contact",
+      "email": "Adresse e-mail",
       "actions": "Actions",
       "empty": "Aucun contact trouvé."
     },
@@ -453,7 +453,8 @@
       },
       "manage": {
         "titleAdd": "Ajouter un contact",
-        "titleEdit": "Modifier le contact"
+        "titleEdit": "Modifier le contact",
+        "helper": "RGPD : Veillez à ne pas utiliser de données personnelles. Privilégiez par exemple : \"responsable de données\" / \"contact-data@organisation.fr\""
       }
     },
     "feedback": {
