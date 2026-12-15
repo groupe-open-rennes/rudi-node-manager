@@ -241,7 +241,7 @@ export class MetadataFormComponent implements OnInit {
         media_name: raw.name,
         media_dates: { created: now, updated: now },
         connector: {
-          url: `${this.confService.currentConf?.storagePubUrl}/download/${mediaId}`,
+          url: `${this.confService.currentConf?.storagePubUrl?.replace(/\/$/, '')}/download/${mediaId}`,
           interface_contract: 'dwnl',
         },
         file_type: raw.type || defaultFileType,
@@ -298,6 +298,10 @@ export class MetadataFormComponent implements OnInit {
       ...((item['services'] as Partial<MediaValue>[]) ?? []).map((s) => this.toMediaValue(s)),
     ]
 
+    const today = new Date().toISOString().substring(0, 10)
+    const withTimeIfToday = (date: unknown) =>
+      (date === today ? new Date().toISOString() : date) as string | undefined
+
     // Every field managed by the form is set (undefined when emptied): otherwise the merge with the
     // initial metadata would bring back the old value
     return this.withInitialData({
@@ -340,8 +344,8 @@ export class MetadataFormComponent implements OnInit {
       dataset_dates: {
         created: item['created'] as string,
         updated: item['updated'] as string,
-        validated: item['validated'] as string | undefined,
-        published: item['published'] as string | undefined,
+        validated: withTimeIfToday(item['validated']),
+        published: withTimeIfToday(item['published']),
         deleted: item['deleted'] as string | undefined,
       },
       storage_status: item['storage_status'] ?? 'pending',

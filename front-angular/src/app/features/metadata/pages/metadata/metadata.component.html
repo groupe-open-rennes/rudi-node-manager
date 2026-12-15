@@ -109,9 +109,11 @@
           <td>{{ getUpdatedAt(meta) }}</td>
           <td>
             <div class="tags">
-              <span class="tag">
+              <button type="button" [class]="'tag ' + getStatusClass(meta)"
+                [attr.aria-label]="'metadata.actions.showReport' | translate: { status: ('metadata.status.' + meta['metadata_status'] | translate), title: getTitle(meta) }"
+                (click)="openLatestReport(meta)">
                 {{ 'metadata.status.' + meta['metadata_status'] | translate }}
-              </span>
+              </button>
             </div>
           </td>
           <td>

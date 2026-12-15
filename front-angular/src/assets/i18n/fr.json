@@ -361,7 +361,8 @@
     },
     "actions": {
       "edit": "Modifier {{ title }}",
-      "delete": "Supprimer {{ title }}"
+      "delete": "Supprimer {{ title }}",
+      "showReport": "{{ status }} : voir le rapport d'intégration de {{ title }}"
     },
     "dialog": {
       "delete": {
@@ -378,7 +379,9 @@
       "saveErrorCreated": "Erreur lors de la création",
       "saveErrorEdited": "Erreur lors de la mise à jour",
       "mediaUploading": "Envoi des fichiers en cours…",
-      "mediaUploadError": "Métadonnée enregistrée, mais l'envoi des fichiers a échoué : modifiez la métadonnée pour supprimer puis ajouter de nouveau les fichiers concernés"
+      "mediaUploadError": "Métadonnée enregistrée, mais l'envoi des fichiers a échoué : modifiez la métadonnée pour supprimer puis ajouter de nouveau les fichiers concernés",
+      "noReport": "Aucun rapport d'intégration pour cette métadonnée",
+      "reportError": "Erreur lors du chargement du rapport d'intégration"
     },
     "detail": {
       "id": "Global ID",

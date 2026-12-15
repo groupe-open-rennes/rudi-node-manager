@@ -21,6 +21,8 @@ import { Level } from '@/app/shared/components/notification-template/notificatio
 import { DialogComponent } from '@/app/shared/components/dialog/dialog.component'
 import { ButtonComponent } from '@/app/shared/components/button/button.component'
 import { SelectComponent, SelectOption } from '@/app/shared/components/form/select/select.component'
+import { ReportsService } from '@/app/core/services/reports.service'
+import { DialogShowReportComponent } from '@/app/features/reports/components/dialog-show-report/dialog-show-report.component'
 
 @Component({
   selector: 'app-metadata',
@@ -33,6 +35,7 @@ export class MetadataComponent {
   readonly dynamicFormStore = inject(DynamicFormStore)
   private readonly dynamicFormService = inject(DynamicFormService)
   private readonly organizationsService = inject(OrganizationsService)
+  private readonly reportsService = inject(ReportsService)
   private readonly translateService = inject(TranslateService)
   private readonly snackBarService = inject(SnackBarService)
   private readonly dialog = inject(MatDialog)
@@ -305,6 +308,46 @@ export class MetadataComponent {
 
   editMetadata(meta: Record<string, unknown>): void {
     this.router.navigate(['/metadata/form', meta['global_id']])
+  }
+
+  getStatusClass(meta: Record<string, unknown>): string {
+    switch (meta['metadata_status']) {
+      case 'published':
+      case 'local':
+        return 'tag-success'
+      case 'sent':
+        return 'tag-warning'
+      case 'refused':
+      case 'incomplete':
+      case undefined:
+        return 'tag-error'
+      default:
+        return ''
+    }
+  }
+
+  openLatestReport(meta: Record<string, unknown>): void {
+    this.reportsService
+      .getReports({ resource_id: String(meta['global_id']), sort_by: 'submission_date', sort_dir: 'desc', limit: 1 })
+      .subscribe({
+        next: ([report]) => {
+          if (!report) {
+            this.snackBarService.openSnackBar(
+              { message: this.translateService.instant('metadata.feedback.noReport'), level: Level.INFO },
+              3000
+            )
+            return
+          }
+          this.dialog.open(DialogShowReportComponent, { ariaLabel: report.resource_title, data: { report } })
+        },
+        error: (err) => {
+          console.error(err)
+          this.snackBarService.openSnackBar(
+            { message: this.translateService.instant('metadata.feedback.reportError'), level: Level.ERROR },
+            3000
+          )
+        },
+      })
   }
 
   openDeleteDialog(meta: Record<string, unknown>): void {
