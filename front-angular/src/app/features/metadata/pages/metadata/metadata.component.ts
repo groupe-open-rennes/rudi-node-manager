@@ -2,6 +2,7 @@ import { Component, computed, effect, inject, signal, Signal } from '@angular/co
 import { toSignal } from '@angular/core/rxjs-interop'
 import { FormsModule } from '@angular/forms'
 import { MatIconModule } from '@angular/material/icon'
+import { MatTooltipModule } from '@angular/material/tooltip'
 import { MatDialog } from '@angular/material/dialog'
 import { Router } from '@angular/router'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
@@ -26,7 +27,7 @@ import { DialogShowReportComponent } from '@/app/features/reports/components/dia
 
 @Component({
   selector: 'app-metadata',
-  imports: [MatIconModule, FormsModule, TranslateModule, ButtonComponent, SelectComponent],
+  imports: [MatIconModule, MatTooltipModule, FormsModule, TranslateModule, ButtonComponent, SelectComponent],
   providers: [DynamicFormStore],
   templateUrl: './metadata.component.html',
   styleUrl: './metadata.component.scss',
@@ -167,6 +168,14 @@ export class MetadataComponent {
     this.selectedKeywords.set([])
     this.selectedStatuses.set([])
     this.selectedProducers.set([])
+  }
+
+  toggleStatus(status: string): void {
+    this.selectedStatuses.set(this.isStatusSelected(status) ? [] : [status])
+  }
+
+  isStatusSelected(status: string): boolean {
+    return this.selectedStatuses()[0] === status
   }
 
   search(): void {
@@ -310,8 +319,8 @@ export class MetadataComponent {
     this.router.navigate(['/metadata/form', meta['global_id']])
   }
 
-  getStatusClass(meta: Record<string, unknown>): string {
-    switch (meta['metadata_status']) {
+  getStatusClass(status: unknown): string {
+    switch (status) {
       case 'published':
       case 'local':
         return 'tag-success'
@@ -321,6 +330,22 @@ export class MetadataComponent {
       case 'incomplete':
       case undefined:
         return 'tag-error'
+      default:
+        return ''
+    }
+  }
+
+  getStatusTooltip(status: unknown): string {
+    switch (status) {
+      case 'published':
+      case 'local':
+        return 'metadata.statusTooltip.published'
+      case 'sent':
+        return 'metadata.statusTooltip.sent'
+      case 'refused':
+      case 'incomplete':
+      case undefined:
+        return 'metadata.statusTooltip.unpublished'
       default:
         return ''
     }

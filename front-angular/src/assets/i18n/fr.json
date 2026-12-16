@@ -397,6 +397,11 @@
       "undefined": "Indéfini",
       "sent": "Envoyé",
       "incomplete": "Incomplet"
+    },
+    "statusTooltip": {
+      "published": "Jeux de données publiés",
+      "unpublished": "Jeux de données non publiés",
+      "sent": "Jeux de données en cours de publication"
     }
   },
   "licences": {

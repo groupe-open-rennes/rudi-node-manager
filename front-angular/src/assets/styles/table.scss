@@ -1,5 +1,9 @@
 @use "@/assets/styles/constantes.scss" as *;
 
+$tag-success-color: #2e7d32;
+$tag-warning-color: #b45309;
+$tag-error-color: #c62828;
+
 .table-container {
   width: 100%;
   border: 1px solid $border-color;
@@ -149,18 +153,18 @@
           }
 
           .tag-success {
-            background: #2e7d32;
-            border-color: #2e7d32;
+            background: $tag-success-color;
+            border-color: $tag-success-color;
           }
 
           .tag-warning {
-            background: #b45309;
-            border-color: #b45309;
+            background: $tag-warning-color;
+            border-color: $tag-warning-color;
           }
 
           .tag-error {
-            background: #c62828;
-            border-color: #c62828;
+            background: $tag-error-color;
+            border-color: $tag-error-color;
           }
 
           button.tag {

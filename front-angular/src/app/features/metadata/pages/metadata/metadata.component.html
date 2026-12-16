@@ -16,8 +16,6 @@
           [model]="selectedThemes()" (modelChange)="selectedThemes.set($event)" [multiple]="false" />
         <app-select [options]="availableKeywords()" [placeholder]="'metadata.filter.keywords' | translate"
           [model]="selectedKeywords()" (modelChange)="selectedKeywords.set($event)" />
-        <app-select [options]="availableStatuses()" [placeholder]="'metadata.filter.status' | translate"
-          [model]="selectedStatuses()" (modelChange)="selectedStatuses.set($event)" [multiple]="false" />
         <app-select [options]="availableProducers()" [placeholder]="'metadata.filter.producer' | translate"
           [model]="selectedProducers()" (modelChange)="selectedProducers.set($event)" [multiple]="false" />
       </div>
@@ -26,6 +24,17 @@
         (clicked)="clearFilters()" />
       }
     </div>
+    @if (availableStatuses().length) {
+    <div class="status-filter" role="group" [attr.aria-label]="'metadata.filter.status' | translate">
+      @for (status of availableStatuses(); track status.value) {
+      <button type="button" [class]="'tag ' + getStatusClass(status.value)"
+        [class.selected]="isStatusSelected(status.value)" [attr.aria-pressed]="isStatusSelected(status.value)"
+        [matTooltip]="getStatusTooltip(status.value) | translate" (click)="toggleStatus(status.value)">
+        {{ status.label }}
+      </button>
+      }
+    </div>
+    }
   </div>
 
   @if (!dynamicFormStore.loading()) {
@@ -109,7 +118,7 @@
           <td>{{ getUpdatedAt(meta) }}</td>
           <td>
             <div class="tags">
-              <button type="button" [class]="'tag ' + getStatusClass(meta)"
+              <button type="button" [class]="'tag ' + getStatusClass(meta['metadata_status'])"
                 [attr.aria-label]="'metadata.actions.showReport' | translate: { status: ('metadata.status.' + meta['metadata_status'] | translate), title: getTitle(meta) }"
                 (click)="openLatestReport(meta)">
                 {{ 'metadata.status.' + meta['metadata_status'] | translate }}
