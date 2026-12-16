@@ -362,7 +362,8 @@
     "actions": {
       "edit": "Modifier {{ title }}",
       "delete": "Supprimer {{ title }}",
-      "showReport": "{{ status }} : voir le rapport d'intégration de {{ title }}"
+      "showReport": "{{ status }} : voir le rapport d'intégration de {{ title }}",
+      "showReportTooltip": "{{ category }} – cliquez pour voir le dernier rapport d'intégration"
     },
     "dialog": {
       "delete": {
@@ -446,7 +447,7 @@
     "add": "Ajouter un contact",
     "table": {
       "id": "Identifiant",
-      "name": "Fonction du contact",
+      "function": "Fonction du contact",
       "email": "Adresse e-mail",
       "actions": "Actions",
       "empty": "Aucun contact trouvé."

@@ -326,12 +326,8 @@ export class MetadataComponent {
         return 'tag-success'
       case 'sent':
         return 'tag-warning'
-      case 'refused':
-      case 'incomplete':
-      case undefined:
-        return 'tag-error'
       default:
-        return ''
+        return 'tag-error'
     }
   }
 
@@ -342,12 +338,8 @@ export class MetadataComponent {
         return 'metadata.statusTooltip.published'
       case 'sent':
         return 'metadata.statusTooltip.sent'
-      case 'refused':
-      case 'incomplete':
-      case undefined:
-        return 'metadata.statusTooltip.unpublished'
       default:
-        return ''
+        return 'metadata.statusTooltip.unpublished'
     }
   }
 

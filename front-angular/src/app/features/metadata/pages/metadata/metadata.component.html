@@ -119,6 +119,7 @@
           <td>
             <div class="tags">
               <button type="button" [class]="'tag ' + getStatusClass(meta['metadata_status'])"
+                [matTooltip]="'metadata.actions.showReportTooltip' | translate: { category: (getStatusTooltip(meta['metadata_status']) | translate) }"
                 [attr.aria-label]="'metadata.actions.showReport' | translate: { status: ('metadata.status.' + meta['metadata_status'] | translate), title: getTitle(meta) }"
                 (click)="openLatestReport(meta)">
                 {{ 'metadata.status.' + meta['metadata_status'] | translate }}
