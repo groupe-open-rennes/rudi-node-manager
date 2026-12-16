@@ -400,9 +400,12 @@
       "incomplete": "Incomplet"
     },
     "statusTooltip": {
-      "published": "Jeux de données publiés",
-      "unpublished": "Jeux de données non publiés",
-      "sent": "Jeux de données en cours de publication"
+      "local": "Jeux de données publiés (local)",
+      "refused": "Jeux de données non publiés (refusé)",
+      "published": "Jeux de données publiés (publié)",
+      "undefined": "Jeux de données non publiés (indéfini)",
+      "sent": "Jeux de données en cours de publication (envoyé)",
+      "incomplete": "Jeux de données non publiés (incomplet)"
     }
   },
   "licences": {

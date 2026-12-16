@@ -29,7 +29,7 @@
       @for (status of availableStatuses(); track status.value) {
       <button type="button" [class]="'tag ' + getStatusClass(status.value)"
         [class.selected]="isStatusSelected(status.value)" [attr.aria-pressed]="isStatusSelected(status.value)"
-        [matTooltip]="getStatusTooltip(status.value) | translate" (click)="toggleStatus(status.value)">
+        [matTooltip]="'metadata.statusTooltip.' + status.value | translate" (click)="toggleStatus(status.value)">
         {{ status.label }}
       </button>
       }
@@ -119,7 +119,7 @@
           <td>
             <div class="tags">
               <button type="button" [class]="'tag ' + getStatusClass(meta['metadata_status'])"
-                [matTooltip]="'metadata.actions.showReportTooltip' | translate: { category: (getStatusTooltip(meta['metadata_status']) | translate) }"
+                [matTooltip]="'metadata.actions.showReportTooltip' | translate: { category: ('metadata.statusTooltip.' + meta['metadata_status'] | translate) }"
                 [attr.aria-label]="'metadata.actions.showReport' | translate: { status: ('metadata.status.' + meta['metadata_status'] | translate), title: getTitle(meta) }"
                 (click)="openLatestReport(meta)">
                 {{ 'metadata.status.' + meta['metadata_status'] | translate }}

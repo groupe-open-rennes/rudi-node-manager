@@ -331,18 +331,6 @@ export class MetadataComponent {
     }
   }
 
-  getStatusTooltip(status: unknown): string {
-    switch (status) {
-      case 'published':
-      case 'local':
-        return 'metadata.statusTooltip.published'
-      case 'sent':
-        return 'metadata.statusTooltip.sent'
-      default:
-        return 'metadata.statusTooltip.unpublished'
-    }
-  }
-
   openLatestReport(meta: Record<string, unknown>): void {
     this.reportsService
       .getReports({ resource_id: String(meta['global_id']), sort_by: 'submission_date', sort_dir: 'desc', limit: 1 })
