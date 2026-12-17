@@ -97,12 +97,47 @@
         font-family: "Montserrat";
         font-weight: 600;
         color: $text-dark;
+
+        .dict-toggle {
+          display: flex;
+          flex-direction: row;
+          align-items: center;
+          gap: 4px;
+          padding: 0;
+          background: none;
+          border: none;
+          cursor: pointer;
+          font: inherit;
+          color: inherit;
+
+          &:focus-visible {
+            outline: 1px solid $secondary-color;
+            border-radius: 4px;
+          }
+
+          mat-icon {
+            transition: transform 0.2s ease;
+            transform: rotate(90deg);
+            font-size: 22px;
+            width: 22px;
+            height: 22px;
+            line-height: 22px;
+          }
+
+          &.dict-toggle--collapsed mat-icon {
+            transform: rotate(0deg);
+          }
+        }
       }
 
       .dict-list {
         display: flex;
         flex-direction: column;
         gap: 10px;
+
+        &.dict-list--collapsed {
+          display: none;
+        }
       }
 
       .dict-item {

@@ -41,6 +41,7 @@ export class DialogManageContactComponent {
       title: this.translate.instant(
         this.data.mode === 'edit' ? 'contacts.dialog.manage.titleEdit' : 'contacts.dialog.manage.titleAdd'
       ),
+      message: this.translate.instant('contacts.dialog.manage.helper'),
       confirmText: this.translate.instant('common.actions.save'),
       cancelText: this.translate.instant('common.actions.cancel'),
       isDanger: false,

@@ -13,7 +13,7 @@ import { MatIconModule } from '@angular/material/icon'
 import { DynamicFormComponent } from '@/app/shared/components/dynamic/dynamic-form/dynamic-form.component'
 import { ButtonComponent } from '@/app/shared/components/button/button.component'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
-import { defaultChecksum } from '@/app/core/constantes/MEDIA'
+import { defaultChecksum, defaultFileType } from '@/app/core/constantes/MEDIA'
 import { concatMap, finalize, from, Observable, switchMap, tap, toArray } from 'rxjs'
 
 /** Connector parameter holding the name of the public key that encrypted a file */
@@ -63,6 +63,8 @@ export class MetadataFormComponent implements OnInit {
         values['global_id'] = crypto.randomUUID()
         values['created'] = now
         values['metadata_created'] = now
+        values['resource_languages'] = ['fr-FR']
+        values['published'] = now.substring(0, 10)
       }
       values['updated'] = now
       values['metadata_updated'] = now
@@ -239,10 +241,10 @@ export class MetadataFormComponent implements OnInit {
         media_name: raw.name,
         media_dates: { created: now, updated: now },
         connector: {
-          url: `${this.confService.currentConf?.storagePubUrl}/download/${mediaId}`,
+          url: `${this.confService.currentConf?.storagePubUrl?.replace(/\/$/, '')}/download/${mediaId}`,
           interface_contract: 'dwnl',
         },
-        file_type: raw.type || 'text/plain',
+        file_type: raw.type || defaultFileType,
         file_size: raw.size,
         checksum: defaultChecksum
       }
@@ -296,6 +298,10 @@ export class MetadataFormComponent implements OnInit {
       ...((item['services'] as Partial<MediaValue>[]) ?? []).map((s) => this.toMediaValue(s)),
     ]
 
+    const today = new Date().toISOString().substring(0, 10)
+    const withTimeIfToday = (date: unknown) =>
+      (date === today ? new Date().toISOString() : date) as string | undefined
+
     // Every field managed by the form is set (undefined when emptied): otherwise the merge with the
     // initial metadata would bring back the old value
     return this.withInitialData({
@@ -338,8 +344,8 @@ export class MetadataFormComponent implements OnInit {
       dataset_dates: {
         created: item['created'] as string,
         updated: item['updated'] as string,
-        validated: item['validated'] as string | undefined,
-        published: item['published'] as string | undefined,
+        validated: withTimeIfToday(item['validated']),
+        published: withTimeIfToday(item['published']),
         deleted: item['deleted'] as string | undefined,
       },
       storage_status: item['storage_status'] ?? 'pending',

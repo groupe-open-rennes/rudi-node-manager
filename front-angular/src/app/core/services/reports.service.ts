@@ -15,6 +15,7 @@ export interface ReportQueryParams {
   offset?: number
   sort_by?: ReportSortField
   sort_dir?: SortDirection
+  resource_id?: string
 }
 
 type HttpParams = Record<string, string | number | boolean>

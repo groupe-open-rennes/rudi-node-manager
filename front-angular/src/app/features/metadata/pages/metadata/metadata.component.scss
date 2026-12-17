@@ -14,6 +14,55 @@
     }
   }
 
+  .status-filter {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+
+    .tag {
+      font: inherit;
+      font-size: 13px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+      cursor: pointer;
+      color: white;
+      background: $secondary-color;
+      border: 1px solid $secondary-color;
+
+      &:hover {
+        text-decoration: underline;
+      }
+
+      &:focus-visible {
+        outline: 2px solid $primary-color;
+        outline-offset: 2px;
+      }
+
+      &.selected {
+        font-weight: 700;
+        box-shadow: 0 0 0 2px $background-color, 0 0 0 4px $text-dark;
+      }
+    }
+
+    .tag-success {
+      background: $tag-success-color;
+      border-color: $tag-success-color;
+    }
+
+    .tag-warning {
+      background: $tag-warning-color;
+      border-color: $tag-warning-color;
+    }
+
+    .tag-error {
+      background: $tag-error-color;
+      border-color: $tag-error-color;
+    }
+  }
+
   .chevron-col {
     width: 40px;
     padding: 0 !important;

@@ -25,7 +25,7 @@
           <th
             [attr.aria-sort]="sortField() === 'contact_name' ? (sortDirection() === 'asc' ? 'ascending' : 'descending') : 'none'">
             <button class="sort-btn" (click)="toggleSort('contact_name')">
-              <span>{{ 'contacts.table.name' | translate }}</span>
+              <span>{{ 'contacts.table.function' | translate }}</span>
               @if (sortField() === 'contact_name') {
               <mat-icon aria-hidden="true">{{ arrowDirection() }}</mat-icon>
               <span class="sr-only">{{ (sortDirection() === 'asc' ? 'common.sort.ascending' : 'common.sort.descending')

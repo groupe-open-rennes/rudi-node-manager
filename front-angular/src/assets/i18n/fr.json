@@ -300,6 +300,7 @@
       "single": "Valeur unique",
       "maxFileSize": "Taille de fichier maximale",
       "fileTooLarge": "Fichier trop volumineux (max : {{max}})",
+      "fileTypeNotAllowed": "Type de fichier non autorisé sur ce nœud : {{files}}",
       "extensions": "Extensions de fichier autorisées",
       "emptyLang": "Toutes les langues doivent avoir un texte",
       "incompleteMedia": "Chaque média doit être complet",
@@ -317,7 +318,7 @@
       "requiredFilter": "Champs obligatoires",
       "noFields": "Aucun champ affichable dans cette section",
       "placeholder": "Remplir le champ",
-      "placeholderFile": "Uploader un fichier"
+      "placeholderFile": "Glissez-déposez votre fichier ici ou cliquez pour parcourir vos fichiers"
     },
     "media": {
       "typeLabel": "Type",
@@ -329,7 +330,7 @@
       "urlLabel": "URL",
       "urlPlaceholder": "https://",
       "contractLabel": "Interface Contract",
-      "keyLabel": "Clé",
+      "keyLabel": "Attribut",
       "keyHelp": "Nom du paramètre",
       "valueLabel": "Valeur",
       "valueHelp": "Valeur du paramètre",
@@ -360,12 +361,14 @@
     },
     "actions": {
       "edit": "Modifier {{ title }}",
-      "delete": "Supprimer {{ title }}"
+      "delete": "Supprimer {{ title }}",
+      "showReport": "{{ status }} : voir le rapport d'intégration de {{ title }}",
+      "showReportTooltip": "{{ category }} – cliquez pour voir le dernier rapport d'intégration"
     },
     "dialog": {
       "delete": {
         "title": "Supprimer la métadonnée",
-        "message": "Êtes-vous sûr de vouloir supprimer la métadonnée\"{{ title }}\" ?"
+        "message": "Êtes-vous sûr de vouloir supprimer définitivement la métadonnée \"{{ title }}\" ?"
       }
     },
     "feedback": {
@@ -377,7 +380,9 @@
       "saveErrorCreated": "Erreur lors de la création",
       "saveErrorEdited": "Erreur lors de la mise à jour",
       "mediaUploading": "Envoi des fichiers en cours…",
-      "mediaUploadError": "Métadonnée enregistrée, mais l'envoi des fichiers a échoué : modifiez la métadonnée pour supprimer puis ajouter de nouveau les fichiers concernés"
+      "mediaUploadError": "Métadonnée enregistrée, mais l'envoi des fichiers a échoué : modifiez la métadonnée pour supprimer puis ajouter de nouveau les fichiers concernés",
+      "noReport": "Aucun rapport d'intégration pour cette métadonnée",
+      "reportError": "Erreur lors du chargement du rapport d'intégration"
     },
     "detail": {
       "id": "Global ID",
@@ -393,6 +398,14 @@
       "undefined": "Indéfini",
       "sent": "Envoyé",
       "incomplete": "Incomplet"
+    },
+    "statusTooltip": {
+      "local": "Jeux de données publiés (local)",
+      "refused": "Jeux de données non publiés (refusé)",
+      "published": "Jeux de données publiés (publié)",
+      "undefined": "Jeux de données non publiés (indéfini)",
+      "sent": "Jeux de données en cours de publication (envoyé)",
+      "incomplete": "Jeux de données non publiés (incomplet)"
     }
   },
   "licences": {
@@ -437,8 +450,8 @@
     "add": "Ajouter un contact",
     "table": {
       "id": "Identifiant",
-      "name": "Nom",
-      "email": "Email",
+      "function": "Fonction du contact",
+      "email": "Adresse e-mail",
       "actions": "Actions",
       "empty": "Aucun contact trouvé."
     },
@@ -453,7 +466,8 @@
       },
       "manage": {
         "titleAdd": "Ajouter un contact",
-        "titleEdit": "Modifier le contact"
+        "titleEdit": "Modifier le contact",
+        "helper": "RGPD : Veillez à ne pas utiliser de données personnelles. Privilégiez par exemple : \"responsable de données\" / \"contact-data@organisation.fr\""
       }
     },
     "feedback": {
